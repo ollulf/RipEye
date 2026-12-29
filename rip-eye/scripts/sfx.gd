@@ -11,7 +11,7 @@ const STEP_RANGE := 60.0
 const VARIANTS := {
 	&"step_sand": 4, &"step_wood": 4, &"step_rock": 4, &"step_cardboard": 4,
 	&"jump": 3, &"land": 3, &"voice_jump": 4, &"voice_hit": 3, &"voice_score": 3, &"struggle": 3,
-	&"rocket_fire": 3, &"explosion": 3, &"pumpkin": 3, &"reload_tube": 3, &"web_shot": 3, &"web_hit": 3,
+	&"rocket_fire": 3, &"rocket_fire_big": 3, &"rocket_fire_fast": 3, &"explosion": 3, &"explosion_big": 3, &"pumpkin": 3, &"reload_tube": 3, &"web_shot": 3, &"web_hit": 3,
 	&"dash": 3, &"reload_done": 0, &"hook_shot": 0, &"hook_hit": 0, &"hook_free": 0, &"hook_reel": 0, &"empty": 0, &"web_free": 0, &"hit_confirm": 0, &"button_press": 0,
 	&"match_start": 0, &"match_win": 0, &"match_lose": 0, &"wind_loop": 0, &"rush_loop": 0, &"rocket_loop": 0,
 }
