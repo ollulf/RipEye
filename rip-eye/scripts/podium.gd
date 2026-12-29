@@ -274,7 +274,7 @@ func _build_list(layer: CanvasLayer) -> void:
 	for i in range(MAX_ON_STAGE, _results.size()):
 		var info := _results[i]
 		var own := info.id == NetworkManager.my_id()
-		for text: String in [PLACES[place_of(_results, i)], info.name + ("  (you)" if own else ""), _points(info.score)]:
+		for text: String in [PLACES[place_of(_results, i)], info.name + ("  (you)" if own else ""), str(info.score)]:
 			var label := _make_label(text, 20, OWN_COLOR if own else Color.WHITE)
 			label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 			grid.add_child(label)
