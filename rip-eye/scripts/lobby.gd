@@ -1,10 +1,12 @@
 extends Control
 
-const PANEL_WIDTH := 420.0
-const CONTROLS_TEXT := "WASD move   Mouse look   Space jump\nLeft and right click fire rockets"
+const LIST_WIDTH := 330.0
+const CONTROLS_TEXT := "WASD move   Mouse look   Space jump\nLeft and right click fire rockets   R reload   E use ability"
 
 var _list: VBoxContainer
+var _maps: Array[Button] = []
 var _status: Label
+var _bot_button: Button
 var _start_button: Button
 
 
@@ -19,7 +21,6 @@ func _build() -> void:
 	center.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(center)
 	var panel := PanelContainer.new()
-	panel.custom_minimum_size = Vector2(PANEL_WIDTH, 0)
 	center.add_child(panel)
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 14)
@@ -34,8 +35,22 @@ func _build() -> void:
 		address.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		address.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		box.add_child(address)
+	var columns := HBoxContainer.new()
+	columns.add_theme_constant_override("separation", 28)
+	box.add_child(columns)
+	var left := VBoxContainer.new()
+	left.custom_minimum_size = Vector2(LIST_WIDTH, 0)
+	left.add_theme_constant_override("separation", 12)
+	columns.add_child(left)
 	_list = VBoxContainer.new()
-	box.add_child(_list)
+	left.add_child(_list)
+	_bot_button = Button.new()
+	_bot_button.text = "Add bot"
+	_bot_button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	_bot_button.custom_minimum_size = Vector2(150, 34)
+	_bot_button.pressed.connect(NetworkManager.add_bot)
+	left.add_child(_bot_button)
+	_build_abilities(columns)
 	_status = Label.new()
 	_status.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	box.add_child(_status)
@@ -61,23 +76,68 @@ func _build() -> void:
 	buttons.add_child(leave)
 
 
+func _build_abilities(columns: HBoxContainer) -> void:
+	var right := VBoxContainer.new()
+	right.add_theme_constant_override("separation", 10)
+	columns.add_child(right)
+	var caption := Label.new()
+	caption.text = "CHOOSE YOUR ABILITY"
+	caption.theme_type_variation = &"CapsLabel"
+	right.add_child(caption)
+	var picker := AbilityPicker.new()
+	picker.vertical = true
+	picker.setup(false)
+	right.add_child(picker)
+	var map_caption := Label.new()
+	map_caption.text = "MAP"
+	map_caption.theme_type_variation = &"CapsLabel"
+	right.add_child(map_caption)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 10)
+	right.add_child(row)
+	for i in Level.MAPS.size():
+		var button := Button.new()
+		button.text = Level.MAPS[i].name
+		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		button.custom_minimum_size = Vector2(0, 38)
+		button.pressed.connect(NetworkManager.choose_map.bind(i))
+		row.add_child(button)
+		_maps.append(button)
+
+
 func _refresh() -> void:
 	for child in _list.get_children():
 		child.queue_free()
 	for info: PlayerInfo in NetworkManager.players.values():
-		var row := Label.new()
-		row.text = info.name
+		var row := HBoxContainer.new()
+		var label := Label.new()
+		label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		label.text = info.name
 		if info.id == 1:
-			row.text += "  (host)"
+			label.text += "  (host)"
 		if info.id == NetworkManager.my_id():
-			row.text += "  (you)"
-		row.add_theme_color_override("font_color", info.color())
+			label.text += "  (you)"
+		if info.is_bot():
+			label.text += "  (bot)"
+		label.text += "  -  %s" % PlayerInfo.ABILITY_NAMES[info.ability]
+		label.add_theme_color_override("font_color", info.color())
+		row.add_child(label)
+		if info.is_bot() and NetworkManager.is_host():
+			var remove := Button.new()
+			remove.text = "Remove"
+			remove.pressed.connect(NetworkManager.remove_bot.bind(info.id))
+			row.add_child(remove)
 		_list.add_child(row)
+	for i in _maps.size():
+		_maps[i].theme_type_variation = &"ButtonPrimary" if NetworkManager.map == i else &""
+		_maps[i].disabled = not NetworkManager.is_host() and NetworkManager.map != i
 	var count := NetworkManager.players.size()
+	_bot_button.visible = NetworkManager.is_host()
+	_bot_button.disabled = not NetworkManager.can_add_bot()
 	_start_button.visible = NetworkManager.is_host()
 	_start_button.disabled = count < GameManager.MIN_PLAYERS
 	if count < GameManager.MIN_PLAYERS:
-		_status.text = "Waiting for more players..."
+		_status.text = "Add a bot or wait for more players" if NetworkManager.is_host() else "Waiting for more players..."
 	elif NetworkManager.is_host():
 		_status.text = "%d players are ready" % count
 	else:

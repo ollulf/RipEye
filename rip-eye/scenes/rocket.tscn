@@ -1,50 +1,69 @@
-[gd_scene load_steps=9 format=3]
+[gd_scene load_steps=10 format=3]
 
 [ext_resource type="Script" path="res://scripts/rocket.gd" id="1_y2y7n"]
-[ext_resource type="Material" path="res://materials/pumpkin_fine.tres" id="2_8kmw3"]
-[ext_resource type="ArrayMesh" path="res://models/rocket.obj" id="3_m1h3n"]
-[ext_resource type="Material" path="res://materials/smoke.tres" id="4_g6bar"]
+[ext_resource type="ArrayMesh" path="res://models/rocket_body.res" id="2_8kmw3"]
+[ext_resource type="Material" path="res://materials/flame.tres" id="3_m1h3n"]
+[ext_resource type="Material" path="res://materials/rocket_puff.tres" id="4_y2y7n"]
 
-[sub_resource type="PhysicsMaterial" id="PhysicsMaterial_qolsk"]
-friction = 0.6
+[sub_resource type="CylinderMesh" id="CylinderMesh_qolsk"]
+top_radius = 0.0
+bottom_radius = 0.17
+height = 1.1
+radial_segments = 10
+rings = 1
 
-[sub_resource type="SphereShape3D" id="SphereShape3D_fa8w1"]
-radius = 0.35
+[sub_resource type="CylinderMesh" id="CylinderMesh_fa8w1"]
+top_radius = 0.0
+bottom_radius = 0.09
+height = 0.65
+radial_segments = 10
+rings = 1
 
 [sub_resource type="QuadMesh" id="QuadMesh_1nvrn"]
-material = ExtResource("4_g6bar")
+material = ExtResource("4_y2y7n")
 
-[sub_resource type="Gradient" id="Gradient_hhimn"]
-colors = PackedColorArray(1, 1, 1, 0.7, 1, 1, 1, 0)
+[sub_resource type="Curve" id="Curve_hhimn"]
+_data = [Vector2(0, 0.26923078), 0.0, 0.0, 0, 0, Vector2(1, 1), 0.0, 0.0, 0, 0]
+point_count = 2
 
-[node name="Rocket" type="RigidBody3D"]
-collision_layer = 8
-collision_mask = 5
-mass = 0.75
-physics_material_override = SubResource("PhysicsMaterial_qolsk")
-freeze_mode = 1
-continuous_cd = true
+[sub_resource type="Gradient" id="Gradient_t2h4l"]
+offsets = PackedFloat32Array(0, 0.12, 1)
+colors = PackedColorArray(1, 0.66, 0.25, 0.9, 0.95, 0.92, 0.88, 0.75, 0.85, 0.84, 0.83, 0)
+
+[node name="Rocket" type="Node3D"]
 script = ExtResource("1_y2y7n")
 
-[node name="Shape" type="CollisionShape3D" parent="."]
-shape = SubResource("SphereShape3D_fa8w1")
+[node name="Mesh" type="MeshInstance3D" parent="."]
+mesh = ExtResource("2_8kmw3")
 
-[node name="Visual" type="Node3D" parent="."]
+[node name="Flame" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.95)
 
-[node name="Mesh" type="MeshInstance3D" parent="Visual"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.1392)
-material_override = ExtResource("2_8kmw3")
-mesh = ExtResource("3_m1h3n")
+[node name="Outer" type="MeshInstance3D" parent="Flame"]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0, 0.55)
+material_override = ExtResource("3_m1h3n")
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_qolsk")
 
-[node name="Smoke" type="CPUParticles3D" parent="Visual"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 2.7)
-amount = 40
-lifetime = 0.8
+[node name="Inner" type="MeshInstance3D" parent="Flame"]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0, 0.325)
+material_override = ExtResource("3_m1h3n")
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_fa8w1")
+
+[node name="Trail" type="CPUParticles3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 1.3)
+cast_shadow = 0
+amount = 110
+lifetime = 1.2
 mesh = SubResource("QuadMesh_1nvrn")
 direction = Vector3(0, 0, 1)
-spread = 12.0
-gravity = Vector3(0, 1, 0)
-initial_velocity_min = 2.0
-initial_velocity_max = 5.0
-scale_amount_max = 2.0
-color_ramp = SubResource("Gradient_hhimn")
+spread = 16.0
+gravity = Vector3(0, 0.8, 0)
+initial_velocity_min = 1.0
+initial_velocity_max = 4.0
+angle_max = 360.0
+scale_amount_min = 1.82
+scale_amount_max = 2.6
+scale_amount_curve = SubResource("Curve_hhimn")
+color_ramp = SubResource("Gradient_t2h4l")

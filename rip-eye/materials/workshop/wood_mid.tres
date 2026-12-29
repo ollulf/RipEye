@@ -1,0 +1,11 @@
+[gd_resource type="ShaderMaterial" load_steps=2 format=3]
+
+[ext_resource type="Shader" path="res://shaders/flat.gdshader" id="1_ascwn"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_ascwn")
+shader_parameter/color = Color(0.69803923, 0.42745098, 0.24313726, 1)
+shader_parameter/glow = null
+shader_parameter/hole_color = null
+shader_parameter/holes = null

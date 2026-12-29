@@ -1,0 +1,11 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/web_splat.gd" id="1_xd272"]
+[ext_resource type="ArrayMesh" path="res://models/web_flat.res" id="3_iwy00"]
+
+[node name="WebSplat" type="Node3D"]
+script = ExtResource("1_xd272")
+
+[node name="Mesh" type="MeshInstance3D" parent="."]
+cast_shadow = 0
+mesh = ExtResource("3_iwy00")

@@ -1,16 +1,86 @@
 extends CanvasLayer
 
+const BLOCKED_ALPHA := 0.35
+
+var _respawn: Control
+var _respawn_time: Label
+
 @onready var _scores: HBoxContainer = %Scores
 @onready var _banner: Label = %Banner
+@onready var _ammo: Label = %Ammo
+@onready var _web: Label = %Web
+@onready var _stuck: Label = %Stuck
+@onready var _crosshair: Control = $Crosshair
 
 
 func _ready() -> void:
+	_build_respawn()
 	NetworkManager.players_changed.connect(_refresh)
-	GameManager.match_began.connect(_banner.hide)
+	GameManager.match_began.connect(_on_match_began)
 	GameManager.match_finished.connect(_on_match_finished)
 	_banner.text = "Waiting for players..."
 	_banner.visible = GameManager.state == GameManager.State.LOADING
 	_refresh()
+
+
+func _process(_delta: float) -> void:
+	var me := Spider.local
+	var alive := me != null and not me.dead
+	_ammo.visible = alive
+	_web.visible = alive
+	_crosshair.visible = alive
+	_respawn.visible = me != null and me.dead and GameManager.state == GameManager.State.PLAYING
+	_stuck.visible = me != null and me.stuck
+	if me == null:
+		return
+	_respawn_time.text = "Respawn in %d" % ceili(me.respawn_left)
+	_ammo.modulate.a = BLOCKED_ALPHA if me.grapple.is_busy() else 1.0
+	if me.reload_left > 0.0:
+		_ammo.text = "Reloading %.1f" % me.reload_left
+	else:
+		_ammo.text = "Rockets %d / %d" % [me.ammo, Spider.MAGAZINE_SIZE]
+	_web.text = _ability_text(me)
+	_stuck.text = "Stuck in a web!\nPress Space %d times" % me.struggles_left
+
+
+func _build_respawn() -> void:
+	_respawn = CenterContainer.new()
+	_respawn.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_respawn.anchor_top = 0.45
+	_respawn.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_respawn.hide()
+	add_child(_respawn)
+	var panel := PanelContainer.new()
+	_respawn.add_child(panel)
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 14)
+	panel.add_child(box)
+	_respawn_time = Label.new()
+	_respawn_time.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_respawn_time.add_theme_font_size_override("font_size", 34)
+	box.add_child(_respawn_time)
+	var picker := AbilityPicker.new()
+	picker.setup(true)
+	box.add_child(picker)
+
+
+func _ability_text(me: Spider) -> String:
+	match me.ability:
+		PlayerInfo.Ability.HOOK:
+			return _hook_text(me)
+		PlayerInfo.Ability.THRUSTERS:
+			return "Thrusters ready [E]" if me.dash_cooldown <= 0.0 else "Thrusters %.1f" % me.dash_cooldown
+	return _web_text(me)
+
+
+func _web_text(me: Spider) -> String:
+	return "Web ready [E]" if me.web_left <= 0.0 else "Web %.1f" % me.web_left
+
+
+func _hook_text(me: Spider) -> String:
+	if me.grapple.is_busy():
+		return "Let go [E]"
+	return "Hook ready [E]" if me.grapple.is_ready() else "Hook %.1f" % me.grapple.cooldown_left
 
 
 func _refresh() -> void:
@@ -23,7 +93,13 @@ func _refresh() -> void:
 		_scores.add_child(label)
 
 
+func _on_match_began() -> void:
+	_banner.hide()
+	Sfx.play(&"match_start", 0.0, -8.0)
+
+
 func _on_match_finished(winner_id: int) -> void:
+	Sfx.play(&"match_win" if winner_id == NetworkManager.my_id() else &"match_lose", 0.0, -6.0)
 	var winner: PlayerInfo = NetworkManager.players.get(winner_id)
 	_banner.text = "%s wins!" % (winner.name if winner else "Nobody")
 	_banner.show()

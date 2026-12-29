@@ -1,123 +1,850 @@
 class_name Spider
-extends RigidBody3D
+extends CharacterBody3D
 
-const MOVE_FORCE := 100.0
-const MAX_SPEED := 100.0
-const JUMP_IMPULSE := 30.0
-const JUMP_COOLDOWN := 3.0
+enum Air { NONE, FALL, JUMP }
+
+const RUN_SPEED := 24.0
+const RUN_ACCELERATION := 110.0
+const GRAVITY := 22.0
+const AIR_ACCELERATION := 14.0
+const MAX_FALL_SPEED := 70.0
+const RIDE_HEIGHT := 1.55
+const RIDE_STIFFNESS := 14.0
+const PROBE_LENGTH := 3.4
+const EDGE_REACH := 1.8
+const GRIP_SLACK := 1.75
+const GRIP_MIN_SPEED := 0.1
+const ATTACH_DISTANCE := 2.1
+const JUMP_SPEED := 25.0
+const JUMP_WORLD_LIFT := 0.35
+const DETACH_TIME := 0.15
+const ALIGN_SPEED := 11.0
+const AIR_ALIGN_SPEED := 5.0
+const LANDING_LOOKAHEAD := 0.45
+const STEP_INTERVAL_MSEC := 45
+const LAND_LOUD_SPEED := 30.0
+const CROUCH_DEPTH := 0.6
 const TURN_PER_PIXEL := 0.003
-const PITCH_LIMIT := deg_to_rad(60.0)
-const HIT_RADIUS := 2.4
+const PITCH_DOWN_LIMIT := deg_to_rad(-70.0)
+const PITCH_UP_LIMIT := deg_to_rad(55.0)
+const HIT_RADIUS := 1.9
+const PUSH_RADIUS := 1.8
 const FOLLOW_SPEED := 22.0
 const SNAP_DISTANCE := 25.0
 const SAFE_MSEC := 2000
 const FALL_LIMIT := -50.0
-const WORLD_AND_PROPS := 7
-const WORLD_AND_SPIDERS := 3
+const AIM_DISTANCE := 1000.0
+const AIM_CLEARANCE := 1.5
+const AIM_SPEED := 20.0
+const LAUNCHER_DOWN_LIMIT := deg_to_rad(-35.0)
+const LAUNCHER_UP_LIMIT := deg_to_rad(75.0)
+const MAGAZINE_SIZE := 8
+const NO_TUBE := -1
+const MUZZLE_OFFSET := Vector3(0.0, 0.0, -0.3)
+const KICK_DISTANCE := 0.3
+const KICK_RECOVERY := 9.0
+const RELOAD_TIME := 2.0
+const WEB_COOLDOWN := 3.0
+const WEB_START := Vector3(0.0, 2.1, 1.5)
+const RAISE_ANGLE := deg_to_rad(-44.0)
+const RAISE_LIFT := 0.55
+const RAISE_TIME := 0.07
+const RAISE_HOLD := 0.16
+const RAISE_LOWER_TIME := 0.34
+const DASH_SPEED := 80.0
+const DASH_TIME := 0.2
+const DASH_LEAVE_SPEED := 30.0
+const DASH_COOLDOWN := 2.5
+const DASH_LEAN := deg_to_rad(24.0)
+const LEAN_SPEED := 16.0
+const RESPAWN_TIME := 9.0
+const BODY_LAYER := 2
+const DEAD_TURN_SPEED := 0.12
+const PULL_STALL_TIME := 0.3
+const HOOK_LEAVE_SPEED := 42.0
+const HOOK_ARRIVE_SPEED := 16.0
+const WEB_THROW_SCALE := Vector3(1.45, 1.25, 1.45)
+const WEB_LOOSE := 0.9
+const STRING_START := Vector3(1.35, 0.35, -1.0)
+const STUCK_TIME := 6.0
+const STRUGGLES_TO_FREE := 6
+const WEB_IMMUNE_MSEC := 1500
+const STUCK_FALL_DAMPING := 6.0
+const WORLD_MASK := 1
+const AIM_MASK := 7
+const CAMERA_MARGIN := 0.4
+const CAMERA_OFFSET := Vector3(0.0, 3.3, 7.8)
+const CAMERA_CLOSE_LIFT := 0.6
+const CAMERA_MIN_REACH := 0.36
+const CAMERA_MASK := 5
+const CAMERA_FOV := 65.0
+const CAMERA_UP_FOV := 88.0
+const ORBIT_FREE_PITCH := deg_to_rad(5.0)
+const ORBIT_UP_SHARE := 0.75
+const LEVEL_ANGLE := deg_to_rad(35.0)
+const TILT_ANGLE := deg_to_rad(65.0)
+const CAMERA_PULL_SPEED := 18.0
+const CAMERA_RETURN_SPEED := 2.5
+const CAMERA_MAX_LAG := 0.8
+const CAMERA_SIDE_SPEED := 22.0
+const CAMERA_HEIGHT_SPEED := 7.0
+const VIEW_CALM_ANGLE := deg_to_rad(6.0)
+const VIEW_FAST_ANGLE := deg_to_rad(50.0)
+const VIEW_SLOW_SPEED := 1.5
+const VIEW_FAST_SPEED := 9.0
+
+static var local: Spider
 
 var player_id := 0
 var slot := 0
 var life := 0
-var yaw := 0.0
 var spawn := Vector3.ZERO
 var is_local := false
+var is_simulated := false
+var ability := PlayerInfo.Ability.WEB
+var steering := Vector2.ZERO
+var active := false
+var orientation := Basis.IDENTITY
+var airborne := true
+var jumped := false
+var aim := Vector3.FORWARD
+var ammo := MAGAZINE_SIZE
+var reload_left := 0.0
+var web_left := 0.0
+var stuck := false
+var struggles_left := 0
+var dead := false
+var dash_cooldown := 0.0
+var respawn_left := 0.0
+var motion := Vector3.ZERO
 
-var _safe_until := 0
 var _pitch := 0.0
-var _jump_left := 0.0
+var _up := Vector3.UP
+var _air_time := 0.0
+var _landing_dip := 0.0
+var _raise := 0.0
+var _dip := 0.0
+var _dash_left := 0.0
+var _dash_side := 1.0
+var _lean := 0.0
+var _raise_tween: Tween
+var _loaded: Array[bool] = []
+var _kick := 0.0
+var _filled := MAGAZINE_SIZE
+var _last_step := 0
+var _safe_until := 0
+var _web_immune_until := 0
+var _stuck_left := 0.0
 var _target := Vector3.ZERO
+var _target_orientation := Basis.IDENTITY
+var _view := Basis.IDENTITY
+var _focus := Vector3.ZERO
+var _camera_reach := 1.0
+var _pull_best := INF
+var _pull_stalled := 0.0
+var _thread_anchor := Vector3.ZERO
+var _grip_shape := SphereShape3D.new()
+
+@onready var grapple: Grapple = $Grapple
 
 @onready var _pivot: Node3D = $Pivot
+@onready var _body: Node3D = $Pivot/Body
+@onready var _legs: SpiderLegs = $Pivot/Body/Legs
+@onready var _launcher: Node3D = $Pivot/Body/Launcher
+@onready var _pod: Node3D = $Pivot/Body/Launcher/Pod
+@onready var _tips: Node3D = $Pivot/Body/Launcher/Pod/Tips
+@onready var _thrusters: Node3D = $Pivot/Body/Thrusters
+@onready var _left_thruster: Thruster = $Pivot/Body/Thrusters/Left
+@onready var _right_thruster: Thruster = $Pivot/Body/Thrusters/Right
+@onready var _web: Node3D = $Pivot/Web
+@onready var _blast: CPUParticles3D = $Pivot/Body/Launcher/Pod/Blast
 @onready var _camera: Camera3D = $Pivot/Camera
 @onready var _name_label: Label3D = $Pivot/NameLabel
+@onready var _thread: MeshInstance3D = $Thread
 
 
 func setup(info: PlayerInfo, spawn_position: Vector3) -> void:
+	_grip_shape.radius = PROBE_LENGTH
 	player_id = info.id
 	slot = info.slot
+	ability = info.ability
+	_thrusters.visible = ability == PlayerInfo.Ability.THRUSTERS
 	is_local = info.id == NetworkManager.my_id()
+	is_simulated = is_local or (info.is_bot() and NetworkManager.is_host())
 	spawn = spawn_position
-	position = spawn_position
-	_target = spawn_position
-	yaw = atan2(spawn_position.x, spawn_position.z)
+	if is_local:
+		local = self
+	_legs.stepped.connect(_on_step)
+	_fill_magazine()
 	_name_label.text = info.name
 	_name_label.modulate = info.color()
 	_name_label.visible = not is_local
 	_camera.current = is_local
-	freeze = true
-	collision_mask = WORLD_AND_PROPS if NetworkManager.is_host() else WORLD_AND_SPIDERS
-	_update_pivot()
+	_reset_to_spawn()
 
 
 func begin() -> void:
-	freeze = not is_local
+	active = true
 
 
-func respawn(new_life: int) -> void:
+func die(new_life: int) -> void:
 	life = new_life
+	Sfx.play_at(&"voice_hit", global_position, 2.0, 20.0)
+	release()
+	grapple.clear()
+	dead = true
+	active = false
+	_stop_dash()
+	dash_cooldown = 0.0
+	respawn_left = RESPAWN_TIME
+	velocity = Vector3.ZERO
+	motion = Vector3.ZERO
+	steering = Vector2.ZERO
+	_target = position
+	_show_alive(false)
+
+
+func respawn() -> void:
+	dead = false
+	respawn_left = 0.0
+	var info: PlayerInfo = NetworkManager.players.get(player_id)
+	if info:
+		ability = info.ability
+	_thrusters.visible = ability == PlayerInfo.Ability.THRUSTERS
+	_fill_magazine()
+	reload_left = 0.0
+	web_left = 0.0
 	_safe_until = Time.get_ticks_msec() + SAFE_MSEC
-	_target = spawn
-	_snap()
-	linear_velocity = Vector3.ZERO
+	_reset_to_spawn()
+	_show_alive(true)
+	active = true
 
 
 func is_safe() -> bool:
-	return Time.get_ticks_msec() < _safe_until
+	return dead or Time.get_ticks_msec() < _safe_until
 
 
-func barrel(left: bool) -> Vector3:
-	var marker: Marker3D = $Pivot/BarrelLeft if left else $Pivot/BarrelRight
-	return global_position + Basis(Vector3.UP, yaw) * marker.position
+func next_tube(left: bool) -> int:
+	var half := floori(MAGAZINE_SIZE / 2.0)
+	for i in MAGAZINE_SIZE:
+		var tube := i if left else (i + half) % MAGAZINE_SIZE
+		if _loaded[tube]:
+			return tube
+	return NO_TUBE
 
 
-func apply_remote(new_position: Vector3, new_yaw: float) -> void:
+func muzzle(tube: int) -> Vector3:
+	var tip: Node3D = _tips.get_child(tube)
+	return global_position + orientation * (_launcher.transform * (tip.position + MUZZLE_OFFSET))
+
+
+func apply_remote(new_position: Vector3, turn: Quaternion, air: int, new_aim: Vector3) -> void:
+	if dead:
+		return
 	_target = new_position
-	yaw = new_yaw
+	_target_orientation = Basis(turn.normalized())
+	var now_airborne := air != Air.NONE
+	if now_airborne and not airborne:
+		_thread_anchor = global_position
+	if airborne and not now_airborne:
+		_land_sound(motion.length())
+		_landing_dip = 0.6
+	if air == Air.JUMP and not jumped:
+		_jump_voice()
+	airborne = now_airborne
+	jumped = air == Air.JUMP
+	if new_aim.length() > 0.5:
+		aim = new_aim.normalized()
+
+
+func air_state() -> int:
+	if not airborne:
+		return Air.NONE
+	return Air.JUMP if jumped else Air.FALL
+
+
+func face(direction: Vector3) -> void:
+	var flat := direction.slide(_view.y)
+	if flat.length() < 0.01:
+		return
+	_view = _basis_facing(flat.normalized(), _view.y)
+	_pitch = clampf(PI * 0.5 - direction.angle_to(_view.y), PITCH_DOWN_LIMIT, PITCH_UP_LIMIT)
+	_follow_view()
+
+
+func jump() -> void:
+	if stuck:
+		_struggle()
+		return
+	if not active or airborne:
+		return
+	var direction := (_up + Vector3.UP * JUMP_WORLD_LIFT).normalized()
+	var run := velocity.slide(_up)
+	_leave_surface()
+	jumped = true
+	velocity = run + direction * JUMP_SPEED
+	_jump_voice()
+
+
+func web_start() -> Vector3:
+	return global_position + orientation * WEB_START
+
+
+func can_fire() -> bool:
+	return ammo > 0 and reload_left <= 0.0 and not dead and not grapple.is_busy()
+
+
+func use_rocket(tube: int) -> void:
+	_loaded[tube] = false
+	_tips.get_child(tube).hide()
+	_kick = KICK_DISTANCE
+	_blast.restart()
+	Sfx.play_at(&"rocket_fire", _launcher.global_position, -2.0, 20.0)
+	ammo = _loaded.count(true)
+	if ammo == 0:
+		start_reload()
+
+
+func start_reload() -> void:
+	if reload_left > 0.0 or ammo == MAGAZINE_SIZE:
+		return
+	reload_left = RELOAD_TIME
+	_filled = 0
+
+
+func use_web() -> void:
+	web_left = WEB_COOLDOWN
+	Sfx.play_at(&"web_shot", global_position)
+	if _raise_tween:
+		_raise_tween.kill()
+	_raise_tween = create_tween()
+	_raise_tween.tween_property(self, "_raise", 1.0, RAISE_TIME).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	_raise_tween.tween_interval(RAISE_HOLD)
+	_raise_tween.tween_property(self, "_raise", 0.0, RAISE_LOWER_TIME).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+
+
+func string_start() -> Vector3:
+	return _pivot.global_transform * STRING_START
+
+
+func fire_hook(at: Vector3) -> void:
+	if ability != PlayerInfo.Ability.HOOK or stuck or not active or GameManager.state != GameManager.State.PLAYING:
+		return
+	if grapple.is_busy():
+		_drop_hook(HOOK_LEAVE_SPEED)
+		return
+	if not grapple.is_ready():
+		return
+	var direction := (at - global_position).normalized()
+	var end := global_position + direction * Grapple.RANGE
+	var hit := get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(global_position, end, AIM_MASK, [get_rid()]))
+	var kind := Grapple.Kind.NOTHING
+	var index := 0
+	var target: Node3D
+	if hit:
+		end = hit.position
+		kind = Grapple.Kind.WORLD
+		if hit.collider is Spider:
+			kind = Grapple.Kind.SPIDER
+			target = hit.collider
+			index = hit.collider.player_id
+		elif hit.collider is RigidBody3D:
+			kind = Grapple.Kind.PROP
+			target = hit.collider
+			index = hit.collider.get_index()
+	_pull_best = INF
+	_pull_stalled = 0.0
+	grapple.fire(end, kind, target)
+	GameManager.send_hook(player_id, true, end, kind, index)
+
+
+func dash(side: float) -> void:
+	if ability != PlayerInfo.Ability.THRUSTERS or dash_cooldown > 0.0 or stuck or not active or GameManager.state != GameManager.State.PLAYING:
+		return
+	start_dash(side)
+	GameManager.send_dash(player_id, side)
+
+
+func start_dash(side: float) -> void:
+	_dash_side = side
+	_dash_left = DASH_TIME
+	dash_cooldown = DASH_COOLDOWN
+	var burning := _left_thruster if side > 0.0 else _right_thruster
+	burning.burn(DASH_TIME)
+	Sfx.play_at(&"dash", global_position, 0.0, 18.0)
+
+
+func can_be_stuck() -> bool:
+	return not stuck and not is_safe() and Time.get_ticks_msec() >= _web_immune_until
+
+
+func stick() -> void:
+	stuck = true
+	struggles_left = STRUGGLES_TO_FREE
+	_stuck_left = STUCK_TIME
+	_web.show()
+	_web.scale = WEB_THROW_SCALE
+	_stop_dash()
+	grapple.clear()
+	Sfx.play_at(&"web_hit", global_position)
+	Sfx.play_at(&"struggle", global_position)
+
+
+func release() -> void:
+	if not stuck:
+		return
+	stuck = false
+	_web_immune_until = Time.get_ticks_msec() + WEB_IMMUNE_MSEC
+	_web.hide()
+	Sfx.play_at(&"web_free", global_position)
+
+
+func knock(push: Vector3) -> void:
+	if not active or stuck or push.length() < 1.0:
+		return
+	_leave_surface()
+	velocity += push
+
+
+func look_direction() -> Vector3:
+	return -(_view * Basis(Vector3.RIGHT, _pitch)).z
+
+
+func launcher_position() -> Vector3:
+	return _launcher.global_position
+
+
+func aim_point() -> Vector3:
+	var from := _camera.global_position
+	var direction := look_direction()
+	var near := from.distance_to(_pivot.global_position) + AIM_CLEARANCE
+	var query := PhysicsRayQueryParameters3D.create(from + direction * near, from + direction * AIM_DISTANCE, AIM_MASK, [get_rid()])
+	var hit := get_world_3d().direct_space_state.intersect_ray(query)
+	return hit.position if hit else from + direction * AIM_DISTANCE
+
+
+func _exit_tree() -> void:
+	if local == self:
+		local = null
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if not is_local or PauseMenu.is_open():
+	if not is_local or dead or PauseMenu.is_open():
 		return
 	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
-		yaw = wrapf(yaw - event.relative.x * TURN_PER_PIXEL, -PI, PI)
-		_pitch = clampf(_pitch - event.relative.y * TURN_PER_PIXEL, -PITCH_LIMIT, PITCH_LIMIT)
+		_view = Basis(_view.y, -event.relative.x * TURN_PER_PIXEL) * _view
+		_pitch = clampf(_pitch - event.relative.y * TURN_PER_PIXEL, PITCH_DOWN_LIMIT, PITCH_UP_LIMIT)
 	elif event.is_action_pressed("fire_left"):
-		GameManager.request_fire(true)
+		_pull_trigger(true)
 	elif event.is_action_pressed("fire_right"):
-		GameManager.request_fire(false)
+		_pull_trigger(false)
+	elif event.is_action_pressed("jump"):
+		jump()
+	elif event.is_action_pressed("reload"):
+		GameManager.request_reload()
+	elif event.is_action_pressed("web"):
+		match ability:
+			PlayerInfo.Ability.HOOK:
+				fire_hook(aim_point())
+			PlayerInfo.Ability.THRUSTERS:
+				var held := Input.get_axis("move_left", "move_right")
+				dash(signf(held) if held != 0.0 else _dash_side)
+			_:
+				GameManager.request_web(aim_point())
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
+	if is_simulated:
+		_align(delta)
+	else:
+		orientation = orientation.slerp(_target_orientation, 1.0 - exp(-FOLLOW_SPEED * delta)).orthonormalized()
+	_landing_dip = move_toward(_landing_dip, 0.0, delta * 2.5)
 	_update_pivot()
+	_dip = lerpf(_dip, -CROUCH_DEPTH * _landing_dip, 1.0 - exp(-20.0 * delta))
+	_body.position.y = _dip + RAISE_LIFT * _raise
+	var lean := -DASH_LEAN * _dash_side if _dash_left > 0.0 else 0.0
+	_lean = lerpf(_lean, lean, 1.0 - exp(-LEAN_SPEED * delta))
+	_body.rotation = Vector3(RAISE_ANGLE * _raise, 0.0, _lean)
+	var pull := (grapple.anchor() - global_position).normalized() if grapple.is_pulling() else Vector3.ZERO
+	_legs.animate(delta, motion, airborne, pull)
+	_update_thread()
+	if is_local:
+		if dead:
+			_view = Basis(_view.y, DEAD_TURN_SPEED * delta) * _view
+		_update_camera(delta)
+		aim = (aim_point() - _launcher.global_position).normalized()
+	_turn_launcher(delta)
+	if stuck:
+		var tightness := WEB_LOOSE + (1.0 - WEB_LOOSE) * struggles_left / STRUGGLES_TO_FREE
+		_web.scale = _web.scale.lerp(Vector3.ONE * tightness, 1.0 - exp(-14.0 * delta))
 
 
 func _physics_process(delta: float) -> void:
-	if not is_local:
+	_count_down(delta)
+	if not is_simulated:
+		var before := position
 		if position.distance_to(_target) > SNAP_DISTANCE:
 			_snap()
 		else:
 			position = position.lerp(_target, 1.0 - exp(-FOLLOW_SPEED * delta))
+			motion = motion.lerp((position - before) / delta, 0.3)
 		return
-	if freeze:
+	if not active:
 		return
-	_jump_left = maxf(_jump_left - delta, 0.0)
 	if global_position.y < FALL_LIMIT:
-		respawn(life)
+		_reset_to_spawn()
 		return
-	if PauseMenu.is_open() or GameManager.state != GameManager.State.PLAYING:
-		return
-	var move := Input.get_vector("move_left", "move_right", "move_up", "move_down")
-	apply_central_force(Basis(Vector3.UP, yaw) * Vector3(move.x, 0.0, move.y) * MOVE_FORCE)
-	if Input.is_action_pressed("jump") and _jump_left <= 0.0:
-		_jump_left = JUMP_COOLDOWN
-		apply_central_impulse(Vector3.UP * JUMP_IMPULSE)
-
-
-func _integrate_forces(state: PhysicsDirectBodyState3D) -> void:
+	var move := Vector2.ZERO
 	if not is_local:
+		move = steering
+	elif not PauseMenu.is_open() and GameManager.state == GameManager.State.PLAYING:
+		move = Input.get_vector("move_left", "move_right", "move_up", "move_down")
+	if stuck:
+		move = Vector2.ZERO
+	elif _dash_left > 0.0:
+		move = Vector2(_dash_side, 0.0)
+	if grapple.is_pulling():
+		_pull(delta)
+	elif airborne:
+		_fly(delta, move)
+	else:
+		_crawl(delta, move)
+	motion = velocity
+
+
+func _pull_trigger(left: bool) -> void:
+	if not can_fire():
+		Sfx.play(&"empty", 0.05, -8.0)
+	GameManager.request_fire(left, aim_point())
+
+
+func _jump_voice() -> void:
+	Sfx.play_at(&"jump", global_position, -3.0)
+	Sfx.play_at(&"voice_jump", global_position, -5.0)
+
+
+func _land_sound(speed: float) -> void:
+	var strength := clampf(speed / LAND_LOUD_SPEED, 0.15, 1.0)
+	Sfx.play_at(&"land", global_position, linear_to_db(strength))
+
+
+func _on_step(at: Vector3, surface: StringName) -> void:
+	var now := Time.get_ticks_msec()
+	if not active or now - _last_step < STEP_INTERVAL_MSEC:
 		return
-	state.transform.basis = Basis(Vector3.UP, yaw)
-	state.linear_velocity = state.linear_velocity.limit_length(MAX_SPEED)
+	_last_step = now
+	Sfx.play_step(surface, at, 0.0 if is_local else -3.0)
+
+
+func _count_down(delta: float) -> void:
+	web_left = maxf(web_left - delta, 0.0)
+	respawn_left = maxf(respawn_left - delta, 0.0)
+	dash_cooldown = maxf(dash_cooldown - delta, 0.0)
+	if _dash_left > 0.0:
+		_dash_left -= delta
+		if _dash_left <= 0.0 and is_simulated:
+			velocity = velocity.limit_length(DASH_LEAVE_SPEED)
+	if reload_left > 0.0:
+		reload_left = maxf(reload_left - delta, 0.0)
+		var filled := roundi((1.0 - reload_left / RELOAD_TIME) * MAGAZINE_SIZE)
+		while _filled < filled:
+			_tips.get_child(_filled).show()
+			Sfx.play_at(&"reload_tube", _launcher.global_position, 1.0, 9.0, 0.85 + 0.05 * _filled)
+			_filled += 1
+		if reload_left == 0.0:
+			_fill_magazine()
+			Sfx.play_at(&"reload_done", _launcher.global_position, -4.0, 9.0)
+	if stuck and is_simulated:
+		_stuck_left -= delta
+		if _stuck_left <= 0.0:
+			_break_free()
+
+
+func _fill_magazine() -> void:
+	ammo = MAGAZINE_SIZE
+	_loaded.resize(MAGAZINE_SIZE)
+	_loaded.fill(true)
+	_filled = MAGAZINE_SIZE
+	for tip: Node3D in _tips.get_children():
+		tip.show()
+
+
+func _struggle() -> void:
+	struggles_left -= 1
+	_landing_dip = 0.7
+	Sfx.play_at(&"struggle", global_position)
+	if struggles_left <= 0:
+		_break_free()
+
+
+func _break_free() -> void:
+	release()
+	if is_local:
+		GameManager.request_free()
+	else:
+		GameManager.free_bot(player_id)
+
+
+func _crawl(delta: float, move: Vector2) -> void:
+	var frame := _turn_between(orientation.y, _up, orientation.x) * orientation
+	var wish := frame * Vector3(move.x, 0.0, move.y)
+	var surface := _probe(wish, frame)
+	if surface.is_empty():
+		_leave_surface()
+		return
+	var turn := _turn_between(_up, surface.normal, frame.x)
+	_up = surface.normal
+	wish = (turn * wish).slide(_up).normalized() * wish.length()
+	var reach := float(surface.nearest)
+	var grip := clampf(remap(reach, GRIP_SLACK, PROBE_LENGTH * 0.8, 1.0, GRIP_MIN_SPEED), GRIP_MIN_SPEED, 1.0)
+	var along := (turn * velocity).slide(_up).move_toward(wish * RUN_SPEED, RUN_ACCELERATION * delta)
+	if _dash_left > 0.0:
+		along = wish * DASH_SPEED
+	var correction := clampf((RIDE_HEIGHT - surface.height) * RIDE_STIFFNESS, -RIDE_STIFFNESS, RIDE_STIFFNESS)
+	velocity = along * grip + _up * correction
+	if reach > GRIP_SLACK:
+		velocity += (surface.closest - global_position).normalized() * (reach - RIDE_HEIGHT) * RIDE_STIFFNESS
+	move_and_slide()
+	velocity = velocity.slide(_up)
+
+
+func _fly(delta: float, move: Vector2) -> void:
+	_air_time += delta
+	velocity += Vector3.DOWN * GRAVITY * delta
+	velocity += orientation * Vector3(move.x, 0.0, move.y) * AIR_ACCELERATION * delta
+	if stuck:
+		var fall := Vector3(0.0, velocity.y, 0.0)
+		velocity = fall + (velocity - fall) * exp(-STUCK_FALL_DAMPING * delta)
+	velocity = velocity.limit_length(MAX_FALL_SPEED)
+	if _dash_left > 0.0:
+		velocity = orientation.x * _dash_side * DASH_SPEED
+	var incoming := velocity
+	move_and_slide()
+	if _air_time < DETACH_TIME:
+		return
+	for i in get_slide_collision_count():
+		var collision := get_slide_collision(i)
+		if collision.get_collider() is StaticBody3D:
+			_land(collision.get_normal(), incoming)
+			return
+	var surface := _probe(incoming.normalized(), orientation)
+	if not surface.is_empty() and surface.nearest < ATTACH_DISTANCE and incoming.dot(surface.normal) < 1.0:
+		_land(surface.normal, incoming)
+		return
+	var ahead := _ray(global_position, incoming * LANDING_LOOKAHEAD)
+	_up = ahead.normal if ahead else Vector3.UP
+
+
+func _pull(delta: float) -> void:
+	var offset := grapple.anchor() - global_position
+	var distance := offset.length()
+	if distance < _pull_best - 0.05:
+		_pull_best = distance
+		_pull_stalled = 0.0
+	else:
+		_pull_stalled += delta
+	if distance <= grapple.arrive_distance() or _pull_stalled > PULL_STALL_TIME or grapple.lost_target():
+		_drop_hook(HOOK_ARRIVE_SPEED)
+		return
+	if not airborne:
+		_leave_surface()
+	velocity = velocity.move_toward(offset / distance * Grapple.PULL_SPEED, Grapple.PULL_ACCELERATION * delta)
+	move_and_slide()
+	var ahead := _ray(global_position, velocity * LANDING_LOOKAHEAD)
+	_up = ahead.normal if ahead else Vector3.UP
+
+
+func _drop_hook(speed: float) -> void:
+	velocity = velocity.limit_length(speed)
+	if airborne:
+		_air_time = DETACH_TIME
+	grapple.let_go()
+	GameManager.send_hook(player_id, false)
+
+
+func _stop_dash() -> void:
+	_dash_left = 0.0
+	_left_thruster.stop()
+	_right_thruster.stop()
+
+
+func _land(normal: Vector3, incoming: Vector3) -> void:
+	_dash_left = 0.0
+	_up = normal
+	airborne = false
+	_land_sound(-incoming.dot(normal))
+	jumped = false
+	velocity = incoming.slide(normal).limit_length(RUN_SPEED)
+	_landing_dip = clampf(-incoming.dot(normal) / 30.0, 0.0, 1.0)
+
+
+func _leave_surface() -> void:
+	if not airborne:
+		_thread_anchor = global_position - _up * RIDE_HEIGHT
+	airborne = true
+	_air_time = 0.0
+	jumped = false
+
+
+func _probe(wish: Vector3, frame: Basis) -> Dictionary:
+	var down := -frame.y
+	var center := global_position
+	var hits: Array[Dictionary] = []
+	hits.append(_ray(center, down * PROBE_LENGTH))
+	for i in 8:
+		var side := frame * Vector3(cos(TAU * i / 8.0), 0.0, sin(TAU * i / 8.0))
+		hits.append(_ray(center, (down + side).normalized() * PROBE_LENGTH))
+	if wish.length() > 0.1:
+		var ahead := wish.normalized()
+		hits.append(_ray(center, ahead * PROBE_LENGTH))
+		hits.append(_ray(center, ahead * PROBE_LENGTH))
+		hits.append(_ray(center + ahead * EDGE_REACH, (down - ahead * 0.8).normalized() * PROBE_LENGTH))
+	var touch := _closest_point(center)
+	if touch != center:
+		hits.append({"position": touch, "normal": (center - touch).normalized()})
+	var normal := Vector3.ZERO
+	var point := Vector3.ZERO
+	var total := 0.0
+	var nearest := INF
+	var closest := center
+	for hit in hits:
+		if hit.is_empty():
+			continue
+		var distance := center.distance_to(hit.position)
+		var weight := pow(clampf(1.0 - distance / PROBE_LENGTH, 0.01, 1.0), 2.0)
+		normal += hit.normal * weight
+		point += hit.position * weight
+		total += weight
+		if distance < nearest:
+			nearest = distance
+			closest = hit.position
+	if total <= 0.0 or normal.length() < 0.001:
+		return {}
+	normal = normal.normalized()
+	return {"normal": normal, "height": (center - point / total).dot(normal), "nearest": nearest, "closest": closest}
+
+
+func _closest_point(center: Vector3) -> Vector3:
+	var query := PhysicsShapeQueryParameters3D.new()
+	query.shape = _grip_shape
+	query.transform = Transform3D(Basis.IDENTITY, center)
+	query.collision_mask = WORLD_MASK
+	var info := get_world_3d().direct_space_state.get_rest_info(query)
+	return info.point if info else center
+
+
+func _ray(from: Vector3, offset: Vector3, mask := WORLD_MASK) -> Dictionary:
+	var query := PhysicsRayQueryParameters3D.create(from, from + offset, mask)
+	var hit := get_world_3d().direct_space_state.intersect_ray(query)
+	if hit and hit.normal.dot(offset) > 0.0:
+		hit.normal = -hit.normal
+	return hit
+
+
+func _align(delta: float) -> void:
+	var speed := AIR_ALIGN_SPEED if airborne else ALIGN_SPEED
+	var turn := Quaternion(_turn_between(orientation.y, _up, orientation.x))
+	orientation = Basis(Quaternion.IDENTITY.slerp(turn, 1.0 - exp(-speed * delta))) * orientation
+	var view_up := _level_up()
+	var tilt := _view.y.angle_to(view_up)
+	var view_speed := lerpf(VIEW_SLOW_SPEED, VIEW_FAST_SPEED, smoothstep(VIEW_CALM_ANGLE, VIEW_FAST_ANGLE, tilt))
+	var swing := Quaternion(_turn_between(_view.y, view_up, _view.x))
+	_view = (Basis(Quaternion.IDENTITY.slerp(swing, 1.0 - exp(-view_speed * delta))) * _view).orthonormalized()
+	_follow_view()
+
+
+func _level_up() -> Vector3:
+	var follow := smoothstep(LEVEL_ANGLE, TILT_ANGLE, orientation.y.angle_to(Vector3.UP))
+	var level := Quaternion(_turn_between(Vector3.UP, orientation.y, orientation.x))
+	return Basis(Quaternion.IDENTITY.slerp(level, follow)) * Vector3.UP
+
+
+func _follow_view() -> void:
+	orientation = (_turn_between(_view.y, orientation.y, _view.x) * _view).orthonormalized()
+
+
+func _turn_launcher(delta: float) -> void:
+	var frame := orientation * _body.basis
+	var local := frame.inverse() * aim
+	var pitch := clampf(asin(clampf(local.y, -1.0, 1.0)), LAUNCHER_DOWN_LIMIT, LAUNCHER_UP_LIMIT)
+	var yaw := atan2(-local.x, -local.z) if Vector2(local.x, local.z).length() > 0.05 else 0.0
+	var forward := Quaternion(Vector3.UP, yaw) * Quaternion(Vector3.RIGHT, pitch) * Vector3.FORWARD
+	var upright := frame.inverse() * _level_up()
+	var goal := Quaternion.IDENTITY
+	if forward.cross(upright).length() > 0.05:
+		goal = Basis.looking_at(forward, upright).get_rotation_quaternion()
+	_kick = _kick * exp(-KICK_RECOVERY * delta)
+	_pod.position.z = _kick
+	_launcher.quaternion = _launcher.quaternion.slerp(goal, 1.0 - exp(-AIM_SPEED * delta))
+
+
+func _update_pivot() -> void:
+	_pivot.global_transform = Transform3D(orientation, get_global_transform_interpolated().origin)
+
+
+func _update_camera(delta: float) -> void:
+	var center := _pivot.global_position
+	var lag := _focus - center
+	var height := _view.y * lag.dot(_view.y)
+	lag = (lag - height) * exp(-CAMERA_SIDE_SPEED * delta) + height * exp(-CAMERA_HEIGHT_SPEED * delta)
+	_focus = center + lag.limit_length(CAMERA_MAX_LAG)
+	var frame := _view * Basis(Vector3.RIGHT, _pitch)
+	var above := maxf(_pitch - ORBIT_FREE_PITCH, 0.0)
+	var orbit := _view * Basis(Vector3.RIGHT, _pitch - above * (1.0 - ORBIT_UP_SHARE))
+	var full := orbit * CAMERA_OFFSET
+	var hit := _ray(center, _focus + full - center, CAMERA_MASK)
+	var reach := 1.0
+	if hit:
+		reach = clampf((center.distance_to(hit.position) - CAMERA_MARGIN) / full.length(), CAMERA_MIN_REACH, 1.0)
+	if reach < _camera_reach:
+		_camera_reach = lerpf(_camera_reach, reach, 1.0 - exp(-CAMERA_PULL_SPEED * delta))
+	else:
+		_camera_reach = minf(reach, _camera_reach + delta * CAMERA_RETURN_SPEED)
+	var offset := CAMERA_OFFSET * _camera_reach + Vector3.UP * CAMERA_CLOSE_LIFT * (1.0 - _camera_reach)
+	_camera.global_transform = Transform3D(frame, center.lerp(_focus, _camera_reach * _camera_reach) + orbit * offset)
+	_camera.fov = lerpf(CAMERA_FOV, CAMERA_UP_FOV, above / (PITCH_UP_LIMIT - ORBIT_FREE_PITCH))
+
+
+func _update_thread() -> void:
+	_thread.visible = airborne and active and motion.length() > 1.0 and not grapple.is_busy()
+	if not _thread.visible:
+		return
+	var tail := _pivot.global_transform * Vector3(0.0, 0.0, 1.9)
+	var length := tail.distance_to(_thread_anchor)
+	if length < 0.5 or length > 120.0:
+		_thread.visible = false
+		return
+	var along := (tail - _thread_anchor) / length
+	var side := along.cross(Vector3.RIGHT if absf(along.x) < 0.9 else Vector3.UP).normalized()
+	_thread.global_transform = Transform3D(Basis(side, along * length, side.cross(along)), (tail + _thread_anchor) * 0.5)
+
+
+func _show_alive(alive: bool) -> void:
+	collision_layer = BODY_LAYER if alive else 0
+	_body.visible = alive
+	_name_label.visible = alive and not is_local
+
+
+func _reset_to_spawn() -> void:
+	position = spawn
+	_target = spawn
+	velocity = Vector3.ZERO
+	motion = Vector3.ZERO
+	var inward := Vector3(-spawn.x, 0.0, -spawn.z)
+	orientation = _basis_facing(inward.normalized() if inward.length() > 0.1 else Vector3.FORWARD, Vector3.UP)
+	_target_orientation = orientation
+	_up = Vector3.UP
+	_pitch = 0.0
+	_view = orientation
+	_focus = spawn
+	aim = -orientation.z
+	jumped = false
+	airborne = true
+	_air_time = 0.0
+	_thread_anchor = spawn
+	_snap()
+	_update_pivot()
+	_legs.snap()
 
 
 func _snap() -> void:
@@ -125,6 +852,13 @@ func _snap() -> void:
 	reset_physics_interpolation()
 
 
-func _update_pivot() -> void:
-	_pivot.global_transform = Transform3D(Basis(Vector3.UP, yaw), get_global_transform_interpolated().origin)
-	_camera.rotation.x = _pitch
+static func _basis_facing(forward: Vector3, up: Vector3) -> Basis:
+	return Basis(forward.cross(up).normalized(), up, -forward).orthonormalized()
+
+
+static func _turn_between(from: Vector3, to: Vector3, fallback_axis: Vector3) -> Basis:
+	if from.dot(to) < -0.999:
+		return Basis(fallback_axis.normalized(), PI)
+	if from.dot(to) > 0.99999:
+		return Basis.IDENTITY
+	return Basis(from.cross(to).normalized(), from.angle_to(to))

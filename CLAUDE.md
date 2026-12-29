@@ -2,6 +2,12 @@
 
 Godot 4.5 3D multiplayer game (GDScript, GL Compatibility, Jolt), spiders with rocket launchers, everyone against everyone; the game project is in `rip-eye/`. The folder layout and the general systems (settings, options menu, theme, transitions) come from `F:/Fork/CardGame`.
 
+## Team
+- The session the user talks to is the producer; the roles are artist, game designer, programmer, sound designer and writer. Setup as in Rauchen Game.
+- Brief, status board, reports and generators are in `%LOCALAPPDATA%/ripeye-team` (`team-brief.md`, `team-status.md`). Every session reads both before a task.
+- Each role is its own session in its own worktree and works on `task/<slug>` branches. The producer turns feedback into assignments, checks finished branches (import, network test), merges them and logs the merge.
+- Small fixes and questions the producer handles directly. Nobody pushes unless the user asks.
+
 ## Conventions
 - Write no comments in code.
 - UI text in the game is English.
@@ -9,15 +15,30 @@ Godot 4.5 3D multiplayer game (GDScript, GL Compatibility, Jolt), spiders with r
 - Test runs by agents are `--headless`, or use `--write-movie` when a picture is needed, so they never take focus or play sound.
 
 ## Game
-- Rebuild of the Unity game in `Downloads/SpiderGame` (level, models, textures and values are taken from that build). Known values: move force 100 N, mass 2, drag 0.5, top speed 100, jump every 3 s even in the air, rockets 80 m/s for 5 s. Rockets fly level along the spider's yaw, bounce, and stay dangerous until they expire.
+- Rebuild of the Unity game in `Downloads/SpiderGame` (level, models and textures are taken from that build). Movement, pounce and rockets are our own and differ from the original.
+- `scripts/spider.gd`: a CharacterBody3D that sticks to layer 1. `_probe` mixes rays with an exact closest-point query; without that query spiders fall off thin branches. `orientation` is the full rotation, there is no yaw. `_view` is the calm camera frame that the mouse turns; the body follows its heading, the camera orbits the spider so it always stays in the picture. `aim` turns `Launcher` and is sent to everyone. The jump is instant and only works from a surface.
+- `scripts/spider_legs.gd`: skeleton with two bones per leg, inverse kinematics and stepping, computed on every peer from the motion, never sent. `models/spider_rigged.res` is the skinned body.
+- Rockets fly straight to the crosshair at 80 m/s and explode on the first impact. `scripts/explosion.gd` holds kill radius and push. A shooter is pushed but not killed by their own rocket.
+- `Launcher` is the pivot, `Mount` stays on the body, `Tips` holds one rocket per tube in the order left half, right half. The host picks the tube (`next_tube`) and sends its number; -1 means a web.
+- Magazine (8 rockets, 2 s reload) and web cooldown (3 s) run on every peer in `spider.gd`; the host decides whether a shot counts. Each player picks an ability in the lobby (`PlayerInfo.ability`, saved in `Settings`), used with E. Web: `WebBall`, a `Rocket` with other values: the host lands it, `stick()` holds the victim, the victim reports breaking free.
+- Sounds: `scripts/sfx.gd` (autoload) picks a random variant by name (`Sfx.play`, `Sfx.play_at`, `Sfx.play_step`); add a sound as `sounds/<name>_<n>.wav` plus its count in `VARIANTS`. World sounds use the `World` bus, which sends to `SFX`. Footsteps come from `SpiderLegs.stepped`, their surface from the group under `Static` (`Level.SURFACES`). Wind and falling air are in `scripts/wind.gd`.
+- The web leaves from the raised abdomen (`WEB_START`, `_raise`). While the hook is busy `can_fire` is false, and `SpiderLegs` drags the legs behind (`_drag_pose`).
+- A hit calls `Spider.die`: the spider is hidden and not sent for `RESPAWN_TIME` (9 s), then the host sends `respawn_spider`. Only then, and in the lobby, the host accepts a new ability (`GameManager.is_waiting`). `AbilityPicker` holds the buttons for the lobby and the respawn panel.
+- Grappling hook: `scripts/grapple.gd` holds rope, tip and state on every peer. The owner fires and is pulled at once (`Spider.fire_hook`, `_pull`); `GameManager.send_hook` only tells the others so they draw the rope. It can hold on to the world, props and spiders.
+- Thrusters: `Spider.dash` moves the owner at once (`start_dash`: 80 m/s for 0.2 s, cooldown 2.5 s); `GameManager.send_dash` tells the others so they show flame and sound (`scripts/thruster.gd`, `scenes/thruster.tscn`).
+- Fur is 16 shells in one mesh (`models/spider_fur.res`, `shaders/fur.gdshader`): rest position in CUSTOM0, shell and hair length in UV2. Models face outward with clockwise triangles.
 - `scenes/level.tscn`: nodes under `Static` get their collision from their mesh at start (`scripts/level.gd`), so they can be moved freely in the editor. `Props` are the pumpkins and one gravestone with physics.
+- Maps: `Level.MAPS` lists name and scene; the host picks one in the lobby (`NetworkManager.map`), and `arena.gd` loads it. Every map needs `Static`, `Props` (bodies with a `Mesh` child) and `Spawns`; nodes under `Decor` have no collision. `scenes/workshop.tscn` uses `models/workshop/` and `materials/workshop/`, 1 m stands for 1 cm.
+- The workshop is flat coloured: `shaders/flat.gdshader` with one colour per material, no textures.
+- Eyes: `shaders/googly_eye.gdshader`; `scripts/spider_eyes.gd` blinks all eyes of a spider together at random, on each peer by itself.
 - The terrain surface is `textures/terrain_height.res` (shader) and `models/terrain_shape.res` (collision); both must change together.
 
 ## Networking
-- The host is server and player at once. Each player moves their own spider and sends its position 30 times a second; the host owns rockets, hits, scores and props, and sends them to everyone.
+- The host is server and player at once. Each player moves their own spider and sends position, rotation, air state and aim 30 times a second; the host owns rockets, hits, scores and props, and sends them to everyone.
 - `life` counts a spider's respawns, so positions sent before a respawn are ignored.
 - `scripts/network_manager.gd` (autoload): host, join, leave, player list. `_create_host_peer` and `_create_client_peer` are the only places that know ENet; Steam replaces those two (plus the address field in the start menu).
 - `scripts/game_manager.gd` (autoload): match flow (lobby, loading, playing, finished) and every match RPC. Keep RPCs on autoloads, because scenes load at different times on each peer.
+- Bots are players with a negative id (`PlayerInfo.is_bot`), added by the host in the lobby. The host simulates their spider (`Spider.is_simulated`, `steering`) and `scripts/bot_brain.gd` (moods: hunt, stroll, rest) steers it with the same requests a player sends; other peers see a normal remote spider. A joining player takes the place of a bot when the game is full.
 - Raise `PROTOCOL_VERSION` when an RPC changes.
 
 ## Network test
@@ -25,3 +46,7 @@ Start one host and two bots in separate processes (the host sets 2 hits to win);
 - `<godot> --headless --path rip-eye res://tools/net_test.tscn -- --host --name=Anna --players=3`
 - `<godot> --headless --path rip-eye res://tools/net_test.tscn -- --name=Ben` (and once more with another name)
 - `--leave-after=<seconds>` makes a bot leave during the match.
+- `--hook` gives a test player the grappling hook and `--thrusters` the thrusters, otherwise it has the web.
+- `--bots=<n>` on the host adds bots, `--score=<n>` changes the hits to win; with bots `--players=1` is enough and no second process is needed.
+- `--map=<n>` on the host picks the map (0 box, 1 workshop).
+- `--port=<port>` (on all of them) keeps the test away from a game that is already open on the default port.

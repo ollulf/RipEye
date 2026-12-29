@@ -1,13 +1,25 @@
 extends Node
 
-const TIME_LIMIT := 50.0
+const TIME_LIMIT := 90.0
 
 var _role := "join"
 var _bot_name := "Bot"
 var _expected := 2
+var _bots := 0
+var _bot_shots := 0
+var _bot_hits := 0
 var _rounds := 0
 var _shots := 0
+var _rockets := 0
+var _webs := 0
+var _freed := 0
+var _hooks := 0
+var _dashes := 0
+var _hook_top_speed := 0.0
 var _next_log := 0.0
+var _died_at := -1.0
+var _swapped := false
+var _hooked_shots := 0
 var _elapsed := 0.0
 var _leave_after := -1.0
 
@@ -17,10 +29,22 @@ func _ready() -> void:
 		if arg == "--host":
 			_role = "host"
 			GameManager.score_to_win = 2
+		elif arg.begins_with("--port="):
+			NetworkManager.port = int(arg.get_slice("=", 1))
 		elif arg.begins_with("--name="):
 			_bot_name = arg.get_slice("=", 1)
 		elif arg.begins_with("--leave-after="):
 			_leave_after = float(arg.get_slice("=", 1))
+		elif arg == "--hook":
+			Settings.ability = PlayerInfo.Ability.HOOK
+		elif arg.begins_with("--map="):
+			Settings.map = int(arg.get_slice("=", 1))
+		elif arg == "--thrusters":
+			Settings.ability = PlayerInfo.Ability.THRUSTERS
+		elif arg.begins_with("--bots="):
+			_bots = int(arg.get_slice("=", 1))
+		elif arg.begins_with("--score="):
+			GameManager.score_to_win = int(arg.get_slice("=", 1))
 		elif arg.begins_with("--players="):
 			_expected = int(arg.get_slice("=", 1))
 	GameManager.match_began.connect(func() -> void: _log("match began"))
@@ -29,6 +53,14 @@ func _ready() -> void:
 	NetworkManager.joined.connect(func() -> void: _log("joined"))
 	NetworkManager.join_failed.connect(_on_failed)
 	NetworkManager.session_ended.connect(_on_failed)
+	GameManager.web_landed.connect(func(_id: int, _at: Vector3, _normal: Vector3, victim: int) -> void: _webs += int(victim != 0))
+	GameManager.spider_freed.connect(func(_id: int) -> void: _freed += 1)
+	GameManager.rocket_fired.connect(func(_id: int, _by: int, _start: Vector3, _dir: Vector3, tube: int) -> void: _rockets += int(tube >= 0))
+	GameManager.rocket_fired.connect(func(_id: int, by: int, _start: Vector3, _dir: Vector3, _tube: int) -> void: _bot_shots += int(by < 0))
+	GameManager.spider_hit.connect(func(by: int, _victim: int, _life: int) -> void: _bot_hits += int(by < 0))
+	GameManager.hook_changed.connect(func(_id: int, on: bool, _at: Vector3, _kind: int, _index: int) -> void: _hooks += int(on))
+	GameManager.rocket_fired.connect(_on_rocket_fired)
+	GameManager.spider_dashed.connect(func(_id: int, _side: float) -> void: _dashes += 1)
 	_start.call_deferred()
 
 
@@ -37,6 +69,8 @@ func _start() -> void:
 	tree.current_scene = null
 	if _role == "host":
 		NetworkManager.host(_bot_name)
+		for i in _bots:
+			NetworkManager.add_bot()
 	else:
 		NetworkManager.join("127.0.0.1", _bot_name)
 
@@ -54,7 +88,7 @@ func _process(delta: float) -> void:
 			await get_tree().create_timer(1.0 if _role == "join" else 2.0).timeout
 			get_tree().quit()
 		return
-	if _rounds == 0 and _role == "host" and NetworkManager.players.size() >= _expected and not SceneTransition.is_running():
+	if _rounds == 0 and _role == "host" and NetworkManager.players.size() >= _expected + _bots and not SceneTransition.is_running():
 		GameManager.start_match()
 	if GameManager.state == GameManager.State.PLAYING:
 		if _leave_after >= 0.0:
@@ -74,27 +108,61 @@ func _drive() -> void:
 			me = spider
 	if me == null:
 		return
+	if me.dead:
+		if _died_at < 0.0:
+			_died_at = _elapsed
+			_swapped = false
+		elif not _swapped and _elapsed - _died_at > 2.0:
+			_swapped = true
+			NetworkManager.choose_ability((me.ability + 1) % PlayerInfo.Ability.size() as PlayerInfo.Ability)
+		return
+	if _died_at >= 0.0:
+		_log("respawned after %.1f s with %s" % [_elapsed - _died_at, PlayerInfo.ABILITY_NAMES[me.ability]])
+		_died_at = -1.0
 	for spider: Spider in spiders:
-		if spider != me and (target == null or me.position.distance_to(spider.position) < me.position.distance_to(target.position)):
+		if spider != me and not spider.dead and (target == null or me.position.distance_to(spider.position) < me.position.distance_to(target.position)):
 			target = spider
 	if target == null:
 		return
 	var offset := target.position - me.position
 	if _elapsed > _next_log:
 		_next_log = _elapsed + 5.0
-		_log("at %s, nearest %.0f m, speed %.0f, shots %d" % [me.position.round(), offset.length(), me.linear_velocity.length(), _shots])
-	me.yaw = atan2(-offset.x, -offset.z) + randf_range(-0.04, 0.04)
+		_log("at %s, nearest %.0f m, speed %.0f, shots %d" % [me.position.round(), offset.length(), me.velocity.length(), _shots])
+	me.face((offset + Vector3(randf_range(-1, 1), randf_range(-1, 1), randf_range(-1, 1)) * offset.length() * 0.03).normalized())
 	Input.action_press("move_up", 1.0 if offset.length() > 25.0 else 0.2)
-	Input.action_press("jump")
+	if randf() < 0.02:
+		me.jump()
+	if me.stuck and randf() < 0.1:
+		me.jump()
+	if me.grapple.is_pulling():
+		_hook_top_speed = maxf(_hook_top_speed, me.velocity.length())
+	if me.ability == PlayerInfo.Ability.HOOK and randf() < 0.02:
+		me.fire_hook(target.global_position + Vector3.UP * randf_range(0.0, 6.0))
+	if me.ability == PlayerInfo.Ability.THRUSTERS and randf() < 0.03:
+		me.dash(1.0 if randf() < 0.5 else -1.0)
+	if offset.length() < 70.0 and randf() < 0.05:
+		GameManager.request_web(target.global_position)
 	if offset.length() < 90.0 and randf() < 0.08:
 		_shots += 1
-		GameManager.request_fire(randf() < 0.5)
+		GameManager.request_fire(randf() < 0.5, me.aim_point())
+
+
+func _on_rocket_fired(_id: int, by: int, _from: Vector3, _dir: Vector3, tube: int) -> void:
+	if tube == Spider.NO_TUBE:
+		return
+	for spider: Spider in get_tree().root.find_children("*", "Spider", true, false):
+		if spider.player_id == by and spider.grapple.is_busy():
+			_hooked_shots += 1
 
 
 func _on_match_finished(winner_id: int) -> void:
+	_log("rockets fired while hooked %d" % _hooked_shots)
 	_rounds += 1
 	var scores := NetworkManager.players.values().map(func(info: PlayerInfo) -> String: return "%s=%d" % [info.name, info.score])
-	_log("finished, shots %d, winner %s, scores %s" % [_shots, NetworkManager.players[winner_id].name, ", ".join(scores)])
+	_log("dashes seen %d" % _dashes)
+	_log("hooks seen %d, own pull top speed %.0f" % [_hooks, _hook_top_speed])
+	_log("bots shot %d, hit %d" % [_bot_shots, _bot_hits])
+	_log("finished, rockets %d, webs stuck %d, freed %d, winner %s, scores %s" % [_rockets, _webs, _freed, NetworkManager.players[winner_id].name, ", ".join(scores)])
 
 
 func _on_failed(reason: String) -> void:

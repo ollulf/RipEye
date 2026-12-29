@@ -11,6 +11,8 @@ var volumes := {}
 var muted := false
 var fullscreen := false
 var player_name := ""
+var ability := 0
+var map := 0
 var last_address := "127.0.0.1"
 var enabled := Engine.get_write_movie_path() == "" and DisplayServer.get_name() != "headless"
 
@@ -34,6 +36,8 @@ func load_settings() -> void:
 	muted = cfg.get_value("audio", "muted", false) == true
 	fullscreen = cfg.get_value("display", "fullscreen", false) == true
 	player_name = str(cfg.get_value("player", "name", ""))
+	ability = clampi(int(cfg.get_value("player", "ability", 0)), 0, PlayerInfo.ABILITY_NAMES.size() - 1)
+	map = clampi(int(cfg.get_value("player", "map", 0)), 0, Level.MAPS.size() - 1)
 	last_address = str(cfg.get_value("player", "last_address", "127.0.0.1"))
 
 func save_settings() -> void:
@@ -46,6 +50,8 @@ func save_settings() -> void:
 	cfg.set_value("audio", "muted", muted)
 	cfg.set_value("display", "fullscreen", fullscreen)
 	cfg.set_value("player", "name", player_name)
+	cfg.set_value("player", "ability", ability)
+	cfg.set_value("player", "map", map)
 	cfg.set_value("player", "last_address", last_address)
 	cfg.save(SETTINGS_PATH)
 

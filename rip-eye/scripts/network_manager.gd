@@ -11,9 +11,12 @@ const NAME_MAX := 16
 const DEFAULT_NAME := "Player"
 const CONNECT_TIMEOUT := 8.0
 const REJECT_GRACE := 1.0
-const PROTOCOL_VERSION := 2
+const PROTOCOL_VERSION := 10
+const BOT_NAMES := ["Webster", "Fluffy", "Itsy", "Bitsy", "Tickles", "Fang", "Silky", "Boris"]
 
+var port := PORT
 var players: Dictionary[int, PlayerInfo] = {}
+var map := 0
 
 var _attempt := 0
 var _connecting := false
@@ -43,10 +46,12 @@ func host(player_name: String) -> void:
 	_reset()
 	var peer := _create_host_peer()
 	if peer == null:
-		join_failed.emit("Could not host. Is port %d already in use?" % PORT)
+		join_failed.emit("Could not host. Is port %d already in use?" % port)
 		return
 	multiplayer.multiplayer_peer = peer
 	players[1] = PlayerInfo.create(1, clean_name(player_name), 0)
+	players[1].ability = Settings.ability as PlayerInfo.Ability
+	map = Settings.map
 	joined.emit()
 	players_changed.emit()
 
@@ -75,6 +80,46 @@ func leave() -> void:
 	_reset()
 
 
+func choose_ability(ability: PlayerInfo.Ability) -> void:
+	Settings.ability = ability
+	Settings.save_settings()
+	if is_host():
+		_set_ability(1, ability)
+	elif in_session():
+		_request_ability.rpc_id(1, ability)
+
+
+func choose_map(index: int) -> void:
+	if not is_host() or GameManager.state != GameManager.State.LOBBY or index < 0 or index >= Level.MAPS.size():
+		return
+	map = index
+	Settings.map = index
+	Settings.save_settings()
+	sync_players()
+
+
+func can_add_bot() -> bool:
+	return is_host() and GameManager.state == GameManager.State.LOBBY and players.size() < MAX_PLAYERS
+
+
+func add_bot() -> void:
+	if not can_add_bot():
+		return
+	var id := -1
+	while players.has(id):
+		id -= 1
+	players[id] = PlayerInfo.create(id, _free_bot_name(), _free_slot())
+	players[id].ability = PlayerInfo.Ability.values().pick_random()
+	sync_players()
+
+
+func remove_bot(id: int) -> void:
+	if not is_host() or GameManager.state != GameManager.State.LOBBY or not players.has(id) or not players[id].is_bot():
+		return
+	players.erase(id)
+	sync_players()
+
+
 func local_addresses() -> Array[String]:
 	var result: Array[String] = []
 	for address in IP.get_local_addresses():
@@ -90,7 +135,7 @@ func sync_players() -> void:
 	var data := []
 	for info: PlayerInfo in players.values():
 		data.append(info.to_array())
-	_receive_players.rpc(data)
+	_receive_players.rpc(data, map)
 	players_changed.emit()
 
 
@@ -101,14 +146,14 @@ static func clean_name(text: String) -> String:
 
 func _create_host_peer() -> MultiplayerPeer:
 	var peer := ENetMultiplayerPeer.new()
-	return peer if peer.create_server(PORT, MAX_PLAYERS) == OK else null
+	return peer if peer.create_server(port, MAX_PLAYERS) == OK else null
 
 
 func _create_client_peer(address: String) -> MultiplayerPeer:
 	if address == "":
 		return null
 	var peer := ENetMultiplayerPeer.new()
-	return peer if peer.create_client(address, PORT) == OK else null
+	return peer if peer.create_client(address, port) == OK else null
 
 
 func _reset() -> void:
@@ -131,6 +176,25 @@ func _free_slot() -> int:
 		if not used.has(slot):
 			return slot
 	return 0
+
+
+func _set_ability(id: int, ability: int) -> void:
+	var allowed := GameManager.state == GameManager.State.LOBBY or GameManager.is_waiting(id)
+	if not allowed or not players.has(id) or not PlayerInfo.Ability.values().has(ability):
+		return
+	players[id].ability = ability as PlayerInfo.Ability
+	sync_players()
+
+
+func _free_bot_name() -> String:
+	var used := players.values().map(func(info: PlayerInfo) -> String: return info.name)
+	var free := BOT_NAMES.filter(func(bot_name: String) -> bool: return not used.has(bot_name))
+	return free.pick_random() if not free.is_empty() else "Bot"
+
+
+func _last_bot() -> int:
+	var ids := players.keys().filter(func(id: int) -> bool: return players[id].is_bot())
+	return ids.back() if not ids.is_empty() else 0
 
 
 func _on_connected_to_server() -> void:
@@ -166,7 +230,7 @@ func _register(player_name: String, version: int) -> void:
 	var reason := ""
 	if version != PROTOCOL_VERSION:
 		reason = "You and the host have different game versions"
-	elif players.size() >= MAX_PLAYERS:
+	elif players.size() >= MAX_PLAYERS and _last_bot() == 0:
 		reason = "The game is full"
 	elif GameManager.state != GameManager.State.LOBBY:
 		reason = "The match is already running"
@@ -174,8 +238,16 @@ func _register(player_name: String, version: int) -> void:
 		_reject.rpc_id(id, reason)
 		_drop_later(id)
 		return
+	if players.size() >= MAX_PLAYERS:
+		players.erase(_last_bot())
 	players[id] = PlayerInfo.create(id, clean_name(player_name), _free_slot())
 	sync_players()
+
+
+@rpc("any_peer", "call_remote", "reliable")
+func _request_ability(ability: int) -> void:
+	if is_host():
+		_set_ability(multiplayer.get_remote_sender_id(), ability)
 
 
 func _drop_later(id: int) -> void:
@@ -191,7 +263,8 @@ func _reject(reason: String) -> void:
 
 
 @rpc("authority", "call_remote", "reliable")
-func _receive_players(data: Array) -> void:
+func _receive_players(data: Array, new_map: int) -> void:
+	map = clampi(new_map, 0, Level.MAPS.size() - 1)
 	players.clear()
 	for entry: Array in data:
 		var info := PlayerInfo.from_array(entry)
@@ -200,5 +273,6 @@ func _receive_players(data: Array) -> void:
 		return
 	if _connecting:
 		_connecting = false
+		_request_ability.rpc_id(1, Settings.ability)
 		joined.emit()
 	players_changed.emit()

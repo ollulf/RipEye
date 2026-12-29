@@ -2,7 +2,18 @@ class_name Level
 extends Node3D
 
 const WORLD_LAYER := 1
+const MAPS := [
+	{"name": "Box", "scene": "res://scenes/level.tscn"},
+	{"name": "Workshop", "scene": "res://scenes/workshop.tscn"},
+]
 const FRICTION := 0.6
+const SURFACES_META := &"surfaces"
+const DEFAULT_SURFACE := &"sand"
+const SURFACES := {"TreeGroup": &"wood", "DeadTreeGroup": &"wood", "GoalGroup": &"wood", "PumpkinGroup": &"wood", "BoxGroup": &"cardboard", "WoodGroup": &"wood"}
+
+static var is_outdoor := true
+
+@export var outdoor := true
 
 @onready var props: Node3D = $Props
 
@@ -11,11 +22,13 @@ const FRICTION := 0.6
 
 
 func _ready() -> void:
+	is_outdoor = outdoor
 	var body := StaticBody3D.new()
 	body.collision_layer = WORLD_LAYER
 	body.collision_mask = 0
 	body.physics_material_override = PhysicsMaterial.new()
 	body.physics_material_override.friction = FRICTION
+	var surfaces: Array[StringName] = []
 	for node: MeshInstance3D in _static.find_children("*", "MeshInstance3D"):
 		var shape := ConcavePolygonShape3D.new()
 		shape.backface_collision = true
@@ -23,7 +36,14 @@ func _ready() -> void:
 		var collision := CollisionShape3D.new()
 		collision.shape = shape
 		body.add_child(collision)
+		surfaces.append(SURFACES.get(String(node.get_parent().name), &"rock"))
+	body.set_meta(SURFACES_META, surfaces)
 	add_child(body)
+
+
+static func surface_of(hit: Dictionary) -> StringName:
+	var surfaces: Array = hit.collider.get_meta(SURFACES_META, [])
+	return surfaces[hit.shape] if hit.shape < surfaces.size() else DEFAULT_SURFACE
 
 
 func spawn_point(slot: int) -> Vector3:

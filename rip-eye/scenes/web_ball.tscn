@@ -1,0 +1,10 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/web_ball.gd" id="1_etlgy"]
+[ext_resource type="ArrayMesh" path="res://models/web_flying.res" id="2_6j7vh"]
+
+[node name="WebBall" type="Node3D"]
+script = ExtResource("1_etlgy")
+
+[node name="Web" type="MeshInstance3D" parent="."]
+mesh = ExtResource("2_6j7vh")

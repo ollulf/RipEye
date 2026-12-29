@@ -1,63 +1,95 @@
 class_name Rocket
-extends RigidBody3D
+extends Node3D
 
 const SPEED := 80.0
 const LIFE_TIME := 5.0
 const HIT_RADIUS := 0.5
-const TURN_MIN_SPEED := 4.0
-const CORRECTION_SPEED := 12.0
+const BLOCK_MASK := 5
+const TUBE_SCALE := 0.45
+const FLIGHT_SCALE := 1.2
+const TRAIL_TIME := 1.5
+const LOOP_DB := -4.0
+const GROW_TIME := 0.25
 
 var rocket_id := 0
 var owner_id := 0
-var last_position := Vector3.ZERO
 
-var _life_left := LIFE_TIME
-var _simulated := false
+var speed := SPEED
+var hit_radius := HIT_RADIUS
+
 var _velocity := Vector3.ZERO
-var _target := Vector3.ZERO
+var _life_left := LIFE_TIME
+var _stopped := false
 
-@onready var _visual: Node3D = $Visual
+@onready var _flame: Node3D = get_node_or_null("Flame")
+@onready var _trail: CPUParticles3D = get_node_or_null("Trail")
 
 
-func launch(id: int, shooter_id: int, start: Vector3, direction: Vector3, simulated: bool) -> void:
+func _ready() -> void:
+	scale = Vector3.ONE * TUBE_SCALE
+	create_tween().tween_property(self, "scale", Vector3.ONE * FLIGHT_SCALE, GROW_TIME)
+	var loop := AudioStreamPlayer3D.new()
+	loop.stream = Sfx.looped(&"rocket_loop")
+	loop.bus = Sfx.WORLD_BUS
+	loop.unit_size = 9.0
+	loop.max_distance = 150.0
+	loop.volume_db = LOOP_DB
+	loop.pitch_scale = randf_range(0.9, 1.15)
+	loop.doppler_tracking = AudioStreamPlayer3D.DOPPLER_TRACKING_PHYSICS_STEP
+	add_child(loop)
+	loop.play()
+
+
+func _process(_delta: float) -> void:
+	_flame.scale = Vector3(1.0, 1.0, 1.0) * randf_range(0.75, 1.25)
+
+
+func launch(id: int, shooter_id: int, start: Vector3, direction: Vector3) -> void:
 	rocket_id = id
 	owner_id = shooter_id
 	position = start
-	last_position = start
-	_target = start
-	_simulated = simulated
-	_velocity = direction * SPEED
-	freeze = not simulated
-	if simulated:
-		linear_velocity = _velocity
-	else:
-		collision_layer = 0
-		collision_mask = 0
-	_visual.look_at(global_position + direction)
+	_velocity = direction * speed
+	var up := Vector3.UP if absf(direction.y) < 0.98 else Vector3.RIGHT
+	basis = Basis.looking_at(direction, up).scaled(scale)
 	reset_physics_interpolation()
 
 
-func current_velocity() -> Vector3:
-	return linear_velocity if _simulated else _velocity
-
-
-func apply_remote(new_position: Vector3, new_velocity: Vector3) -> void:
-	_target = new_position
-	_velocity = new_velocity
-
-
-func swept_distance(point: Vector3) -> float:
-	return Geometry3D.get_closest_point_to_segment(point, last_position, global_position).distance_to(point)
-
-
-func _physics_process(delta: float) -> void:
+func advance(delta: float, spiders: Array, from := position) -> Dictionary:
+	if _stopped:
+		return {}
 	_life_left -= delta
-	if _life_left <= 0.0:
-		queue_free()
-		return
-	if not _simulated:
-		_target += _velocity * delta
-		position = (position + _velocity * delta).lerp(_target, 1.0 - exp(-CORRECTION_SPEED * delta))
-	var velocity := current_velocity()
-	if velocity.length() > TURN_MIN_SPEED and absf(velocity.normalized().y) < 0.98:
-		_visual.global_basis = Basis.looking_at(velocity)
+	var next := position + _velocity * delta
+	var hit := get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(from, next, BLOCK_MASK))
+	var end: Vector3 = hit.position if hit else next
+	var impact := {}
+	if hit:
+		impact = {"position": end, "normal": hit.normal, "victim": 0}
+	var best := INF
+	for spider: Spider in spiders:
+		if spider.player_id == owner_id:
+			continue
+		var closest := Geometry3D.get_closest_point_to_segment(spider.global_position, from, end)
+		var along := from.distance_to(closest)
+		if closest.distance_to(spider.global_position) <= Spider.HIT_RADIUS + hit_radius and along < best:
+			best = along
+			impact = {"position": closest, "normal": Vector3.ZERO, "victim": spider.player_id}
+	if impact.is_empty() and _life_left <= 0.0:
+		impact = {"position": next, "normal": Vector3.ZERO, "victim": 0}
+	position = end
+	return impact
+
+
+func stop() -> void:
+	_stopped = true
+	hide()
+
+
+func finish() -> void:
+	if _trail:
+		var at := _trail.global_transform
+		remove_child(_trail)
+		get_parent().add_child(_trail)
+		_trail.global_transform = at
+		_trail.emitting = false
+		get_tree().create_timer(TRAIL_TIME).timeout.connect(_trail.queue_free)
+	queue_free()

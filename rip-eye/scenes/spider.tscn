@@ -1,68 +1,416 @@
-[gd_scene load_steps=11 format=3]
+[gd_scene load_steps=32 format=3]
 
-[ext_resource type="Script" path="res://scripts/spider.gd" id="1_047qd"]
-[ext_resource type="Material" path="res://materials/copper_fine.tres" id="2_wj5t3"]
-[ext_resource type="ArrayMesh" path="res://models/spider_head.obj" id="3_wghsh"]
-[ext_resource type="Material" path="res://materials/leather.tres" id="4_1byya"]
-[ext_resource type="ArrayMesh" path="res://models/spider_body.obj" id="5_it4vu"]
-[ext_resource type="ArrayMesh" path="res://models/spider_barrel_top.obj" id="6_8qx0x"]
-[ext_resource type="ArrayMesh" path="res://models/spider_barrel_back.obj" id="7_oaama"]
-[ext_resource type="ArrayMesh" path="res://models/spider_thread.obj" id="8_aopah"]
+[ext_resource type="Script" path="res://scripts/spider.gd" id="1_8qx0x"]
+[ext_resource type="Script" path="res://scripts/spider_legs.gd" id="2_oaama"]
+[ext_resource type="Material" path="res://materials/fur.tres" id="3_aopah"]
+[ext_resource type="ArrayMesh" path="res://models/spider_rigged.res" id="4_1wupe"]
+[ext_resource type="ArrayMesh" path="res://models/spider_fur.res" id="5_lyt7p"]
+[ext_resource type="Script" path="res://scripts/spider_eyes.gd" id="20_eyes"]
+[ext_resource type="Shader" path="res://shaders/googly_eye.gdshader" id="6_1wupe"]
+[ext_resource type="ArrayMesh" path="res://models/launcher_pod.res" id="7_oaama"]
+[ext_resource type="ArrayMesh" path="res://models/launcher_tip.res" id="8_aopah"]
+[ext_resource type="ArrayMesh" path="res://models/launcher_mount.res" id="9_1wupe"]
+[ext_resource type="Material" path="res://materials/rocket_puff.tres" id="9_it4vu"]
+[ext_resource type="PackedScene" path="res://scenes/thruster.tscn" id="11_1wupe"]
+[ext_resource type="ArrayMesh" path="res://models/web_trap.res" id="11_8qx0x"]
+[ext_resource type="Script" path="res://scripts/grapple.gd" id="13_aopah"]
+[ext_resource type="Material" path="res://materials/silk.tres" id="13_qt6rs"]
+[ext_resource type="Material" path="res://materials/grapple_rope.tres" id="14_1wupe"]
+[ext_resource type="ArrayMesh" path="res://models/grapple_hook.res" id="15_lyt7p"]
 
-[sub_resource type="PhysicsMaterial" id="PhysicsMaterial_1wupe"]
-friction = 0.6
+[sub_resource type="SphereShape3D" id="SphereShape3D_riq2y"]
+radius = 1.0
 
-[sub_resource type="ConvexPolygonShape3D" id="ConvexPolygonShape3D_lyt7p"]
-points = PackedVector3Array(-0.30985942, -0.12337045, -1.7197655, -0.31186175, -0.45787337, -1.7112746, -2.0268502, -1.5956384, -1.5924025, -0.5341195, -0.17747751, -1.7031881, -0.41448072, 0.062211707, -1.684589, 0.30935836, -0.12337045, -1.7197655, 0.3113607, -0.45787337, -1.7112746, -2.0358603, -1.6682024, -1.5600562, -2.0593877, -1.650504, -1.5612692, -2.0683982, -1.584008, -1.5806769, -1.9537653, -1.0123442, -1.594424, -1.9212277, -1.2864192, -1.599276, 2.0263488, -1.5956384, -1.5924025, -0.6347361, 0.14185528, -1.6110015, -0.46203598, 0.25942418, -1.5297316, -0.22826494, 0.1433723, -1.6211096, 0.41397965, 0.062211707, -1.684589, -1.7980849, -0.4975687, -1.5317533, -1.559308, 0.037939306, -1.4533138, 0.53361845, -0.17747751, -1.7031881, -2.036361, -1.6778103, -1.5317533, 2.0353596, -1.6682024, -1.5600562, -2.5519588, -1.4922282, -0.5516638, -2.5569646, -1.4712428, -0.5848186, -2.087921, -1.5604942, -1.5390313, -2.520923, -1.3223219, -0.6212081, -1.8426365, -0.4980744, -1.4711043, 1.9207264, -1.2864192, -1.599276, 1.9532644, -1.0123442, -1.594424, 2.067897, -1.584008, -1.5806769, 2.0588865, -1.650504, -1.5612692, -0.24878873, 0.6300829, -1.2204213, -0.16919637, 0.63589805, -1.2268904, 0.4615347, 0.25942418, -1.5297316, 0.22776386, 0.1433723, -1.6211096, 0.6342351, 0.14185528, -1.6110015, 1.5588068, 0.037939306, -1.4533138, 1.7975836, -0.4975687, -1.5317533, -1.7415193, -0.14814846, -1.3926647, -1.6774449, -0.14941266, -1.4626133, -1.6464089, 0.03616939, -1.3817478, -0.44902083, 0.7888642, -0.88644683, -2.1109476, -1.6297714, 2.2705412, -2.4878845, -1.5273726, 0.37828907, -2.5214233, -1.5162476, -0.5484292, 2.0358598, -1.6778103, -1.5317533, -2.533938, -1.50487, 0.37262854, -2.5424478, -1.4922282, 0.39931414, -2.5519588, -1.3301599, -0.5447902, -2.2395966, -0.5630534, -0.5229565, 1.8421352, -0.4980744, -1.4711043, 2.5204215, -1.3223219, -0.6212081, 2.0874197, -1.5604942, -1.5390313, 2.5569642, -1.4712428, -0.5848186, 2.5514574, -1.4922282, -0.5516638, -0.2497899, 0.7822906, -0.9826767, -1.969635e-07, 0.76737314, -1.0235138, 0.1686953, 0.63589805, -1.2268904, 0.24828765, 0.6300829, -1.2204213, 1.645908, 0.03616939, -1.3817478, 1.6769439, -0.14941266, -1.4626133, 0.44851977, 0.7888642, -0.88644683, 1.741018, -0.14814846, -1.3926647, -1.8806806, 0.12769637, -0.4174271, -0.4735493, 0.7883586, -0.8642089, -0.27932417, 0.8700248, -0.71258605, -2.0688987, -1.6130842, 2.346959, -2.1720183, -1.6057519, 2.285097, -2.4968948, -1.5243385, 0.4106352, 2.1104465, -1.6297714, 2.2705412, 2.5209222, -1.5162476, -0.5484292, 2.4873834, -1.5273726, 0.37828907, -2.528932, -1.3395149, 0.40740067, -2.2025537, -1.5501277, 2.3546412, -2.4423316, -1.0262502, -0.45745552, -2.2601204, -0.56103075, -0.43157855, 2.2390954, -0.5630534, -0.5229565, 2.5514574, -1.3301599, -0.5447902, 2.5419464, -1.4922282, 0.39931414, 2.5334368, -1.50487, 0.37262854, -1.969635e-07, 0.8922744, -0.7085428, 0.24928883, 0.7822906, -0.9826767, 1.8801795, 0.12769637, -0.4174271, 0.4730482, 0.7883586, -0.8642089, 0.2788229, 0.8700248, -0.71258605, -1.883684, 0.10519387, 0.3418997, -0.50909036, 0.8116196, -0.39842376, -0.5080892, 0.8088383, -0.6349553, -0.27031368, 0.88999885, -0.3895285, -2.079411, -1.582238, 2.3886046, -2.1610055, -1.5402671, 2.4108427, 2.0683978, -1.6130842, 2.346959, 2.496394, -1.5243385, 0.4106352, 2.1715171, -1.6057519, 2.285097, -2.1845329, -1.4181471, 2.3255296, -1.980296, -0.103649184, 0.35524237, 2.2596195, -0.56103075, -0.43157855, 2.4418306, -1.0262502, -0.45745552, 2.528431, -1.3395149, 0.40740067, 2.2020526, -1.5501277, 2.3546412, -1.969635e-07, 0.9051692, -0.38548523, 0.2698126, 0.88999885, -0.3895285, 1.8831828, 0.10519387, 0.3418997, 0.50758815, 0.8088383, -0.6349553, 0.50858927, 0.8116196, -0.39842376, -1.874173, 0.10165424, 0.4082094, -0.4795563, 0.7759696, 0.8970411, -0.26030204, 0.8371561, 0.86873823, -1.969635e-07, 0.8664852, 0.8618646, 2.0789096, -1.582238, 2.3886046, -2.1344748, -1.4148602, 2.3946695, 2.1605043, -1.5402671, 2.4108427, -2.0013206, -0.9165191, 2.0239015, -1.7019734, -0.11831371, 1.5718634, 1.979795, -0.103649184, 0.35524237, 2.1840315, -1.4181471, 2.3255296, 0.25980097, 0.8371561, 0.86873823, 0.47905502, 0.7759696, 0.8970411, 1.8736718, 0.10165424, 0.4082094, -1.6684345, -0.01490344, 1.4566301, -1.630891, 0.03945632, 1.3701041, -0.3944576, 0.6677555, 1.5217268, -0.19973183, 0.7618107, 1.4695687, -1.969635e-07, 0.7734412, 1.4703772, 0.19923075, 0.7618107, 1.4695687, -1.9037074, -0.8790993, 2.1298351, 2.1339736, -1.4148602, 2.3946695, -1.969635e-07, 0.07687623, 2.184824, -1.969635e-07, 0.29456857, 2.1338785, -0.39045295, 0.20481151, 2.061504, -0.272316, 0.48166773, 1.9389926, 2.0008192, -0.9165191, 2.0239015, 1.7014722, -0.11831371, 1.5718634, 0.39395654, 0.6677555, 1.5217268, 1.6303899, 0.03945632, 1.3701041, 1.6679332, -0.01490344, 1.4566301, -0.37293264, 0.6427246, 1.5936971, -0.18972017, 0.738297, 1.5407302, -1.969635e-07, 0.7473991, 1.5423474, 0.18921909, 0.738297, 1.5407302, 1.9032061, -0.8790993, 2.1298351, 0.27181494, 0.48166773, 1.9389926, 0.38995188, 0.20481151, 2.061504, -1.969635e-07, 0.5969613, 1.8597447, -0.16919637, 0.6295771, 1.7558323, 0.37243158, 0.6427246, 1.5936971, 0.1686953, 0.6295771, 1.7558323)
+[sub_resource type="Skin" id="Skin_vy0aq"]
+bind_count = 17
+bind/0/name = &""
+bind/0/bone = 0
+bind/0/pose = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+bind/1/name = &""
+bind/1/bone = 1
+bind/1/pose = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.65, 0.58, 0.65)
+bind/2/name = &""
+bind/2/bone = 2
+bind/2/pose = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.52, 0.06, 1.26)
+bind/3/name = &""
+bind/3/bone = 3
+bind/3/pose = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.65, 0.54, 0.22)
+bind/4/name = &""
+bind/4/bone = 4
+bind/4/pose = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.85, 0, 0.39)
+bind/5/name = &""
+bind/5/bone = 5
+bind/5/pose = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.65, 0.49, -0.26)
+bind/6/name = &""
+bind/6/bone = 6
+bind/6/pose = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.8, 0, -0.34)
+bind/7/name = &""
+bind/7/bone = 7
+bind/7/pose = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.65, 0.41, -0.77)
+bind/8/name = &""
+bind/8/bone = 8
+bind/8/pose = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.59, 0.06, -1.34)
+bind/9/name = &""
+bind/9/bone = 9
+bind/9/pose = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.65, 0.58, 0.65)
+bind/10/name = &""
+bind/10/bone = 10
+bind/10/pose = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.52, 0.06, 1.26)
+bind/11/name = &""
+bind/11/bone = 11
+bind/11/pose = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.65, 0.54, 0.22)
+bind/12/name = &""
+bind/12/bone = 12
+bind/12/pose = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.85, 0, 0.39)
+bind/13/name = &""
+bind/13/bone = 13
+bind/13/pose = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.65, 0.49, -0.26)
+bind/14/name = &""
+bind/14/bone = 14
+bind/14/pose = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.8, 0, -0.34)
+bind/15/name = &""
+bind/15/bone = 15
+bind/15/pose = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.65, 0.41, -0.77)
+bind/16/name = &""
+bind/16/bone = 16
+bind/16/pose = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.59, 0.06, -1.34)
 
-[node name="Spider" type="RigidBody3D"]
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_lyt7p"]
+render_priority = 0
+shader = ExtResource("6_1wupe")
+shader_parameter/white = null
+shader_parameter/dark = null
+shader_parameter/gaze = Vector3(-0.05, 0.12, -1)
+shader_parameter/pupil = 0.8
+
+[sub_resource type="SphereMesh" id="SphereMesh_pvl2l"]
+radius = 1.0
+height = 2.0
+radial_segments = 24
+rings = 12
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_du6yn"]
+render_priority = 0
+shader = ExtResource("6_1wupe")
+shader_parameter/white = null
+shader_parameter/dark = null
+shader_parameter/gaze = Vector3(0.05, 0.12, -1)
+shader_parameter/pupil = 0.8
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_1b6q5"]
+render_priority = 0
+shader = ExtResource("6_1wupe")
+shader_parameter/white = null
+shader_parameter/dark = null
+shader_parameter/gaze = Vector3(0.6, 0.1, -1)
+shader_parameter/pupil = 0.85
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_riq2y"]
+render_priority = 0
+shader = ExtResource("6_1wupe")
+shader_parameter/white = null
+shader_parameter/dark = null
+shader_parameter/gaze = Vector3(-0.6, 0.1, -1)
+shader_parameter/pupil = 0.85
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_vy0aq"]
+render_priority = 0
+shader = ExtResource("6_1wupe")
+shader_parameter/white = null
+shader_parameter/dark = null
+shader_parameter/gaze = Vector3(1, 0.7, 0)
+shader_parameter/pupil = 0.8
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_jnfey"]
+render_priority = 0
+shader = ExtResource("6_1wupe")
+shader_parameter/white = null
+shader_parameter/dark = null
+shader_parameter/gaze = Vector3(-1, 0.7, 0)
+shader_parameter/pupil = 0.8
+
+[sub_resource type="QuadMesh" id="QuadMesh_8qx0x"]
+material = ExtResource("9_it4vu")
+
+[sub_resource type="Curve" id="Curve_oaama"]
+_data = [Vector2(0, 0.29411766), 0.0, 0.0, 0, 0, Vector2(1, 1), 0.0, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="Gradient" id="Gradient_aopah"]
+offsets = PackedFloat32Array(0, 0.12, 1)
+colors = PackedColorArray(1, 0.6, 0.2, 0.9, 0.95, 0.92, 0.88, 0.7, 0.8, 0.8, 0.8, 0)
+
+[sub_resource type="BoxMesh" id="BoxMesh_jnfey"]
+size = Vector3(0.05, 1, 0.05)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_du6yn"]
+top_radius = 0.1
+bottom_radius = 0.1
+height = 1.0
+radial_segments = 7
+rings = 60
+cap_top = false
+cap_bottom = false
+
+[node name="Spider" type="CharacterBody3D"]
 collision_layer = 2
-collision_mask = 7
-mass = 2.0
-physics_material_override = SubResource("PhysicsMaterial_1wupe")
-can_sleep = false
-lock_rotation = true
-freeze_mode = 1
-continuous_cd = true
-linear_damp = 0.5
-script = ExtResource("1_047qd")
+collision_mask = 3
+motion_mode = 1
+script = ExtResource("1_8qx0x")
 
 [node name="Shape" type="CollisionShape3D" parent="."]
-shape = SubResource("ConvexPolygonShape3D_lyt7p")
+shape = SubResource("SphereShape3D_riq2y")
 
 [node name="Pivot" type="Node3D" parent="."]
 physics_interpolation_mode = 2
 top_level = true
 
-[node name="SpiderHead" type="MeshInstance3D" parent="Pivot"]
-transform = Transform3D(0.0129082, 0, 0, 0, 0.0129082, 0, 0, 0, 0.0129082, 0, -0.66671276, 0)
-material_override = ExtResource("2_wj5t3")
-mesh = ExtResource("3_wghsh")
+[node name="Body" type="Node3D" parent="Pivot"]
 
-[node name="SpiderBody" type="MeshInstance3D" parent="Pivot"]
-transform = Transform3D(0.0129082, 0, 0, 0, 0.0129082, 0, 0, 0, 0.0129082, 0, 0, 0)
-material_override = ExtResource("4_1byya")
-mesh = ExtResource("5_it4vu")
+[node name="Legs" type="Skeleton3D" parent="Pivot/Body"]
+bones/0/name = "body"
+bones/0/parent = -1
+bones/0/rest = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+bones/0/enabled = true
+bones/0/position = Vector3(0, 0, 0)
+bones/0/rotation = Quaternion(0, 0, 0, 1)
+bones/0/scale = Vector3(1, 1, 1)
+bones/1/name = "leg_0_upper"
+bones/1/parent = -1
+bones/1/rest = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.65, -0.58, -0.65)
+bones/1/enabled = true
+bones/1/position = Vector3(0.65, -0.58, -0.65)
+bones/1/rotation = Quaternion(0, 0, 0, 1)
+bones/1/scale = Vector3(1, 1, 1)
+bones/2/name = "leg_0_lower"
+bones/2/parent = -1
+bones/2/rest = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.52, -0.06, -1.26)
+bones/2/enabled = true
+bones/2/position = Vector3(1.52, -0.06, -1.26)
+bones/2/rotation = Quaternion(0, 0, 0, 1)
+bones/2/scale = Vector3(1, 1, 1)
+bones/3/name = "leg_1_upper"
+bones/3/parent = -1
+bones/3/rest = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.65, -0.54, -0.22)
+bones/3/enabled = true
+bones/3/position = Vector3(0.65, -0.54, -0.22)
+bones/3/rotation = Quaternion(0, 0, 0, 1)
+bones/3/scale = Vector3(1, 1, 1)
+bones/4/name = "leg_1_lower"
+bones/4/parent = -1
+bones/4/rest = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.85, 0, -0.39)
+bones/4/enabled = true
+bones/4/position = Vector3(1.85, 0, -0.39)
+bones/4/rotation = Quaternion(0, 0, 0, 1)
+bones/4/scale = Vector3(1, 1, 1)
+bones/5/name = "leg_2_upper"
+bones/5/parent = -1
+bones/5/rest = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.65, -0.49, 0.26)
+bones/5/enabled = true
+bones/5/position = Vector3(0.65, -0.49, 0.26)
+bones/5/rotation = Quaternion(0, 0, 0, 1)
+bones/5/scale = Vector3(1, 1, 1)
+bones/6/name = "leg_2_lower"
+bones/6/parent = -1
+bones/6/rest = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.8, 0, 0.34)
+bones/6/enabled = true
+bones/6/position = Vector3(1.8, 0, 0.34)
+bones/6/rotation = Quaternion(0, 0, 0, 1)
+bones/6/scale = Vector3(1, 1, 1)
+bones/7/name = "leg_3_upper"
+bones/7/parent = -1
+bones/7/rest = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.65, -0.41, 0.77)
+bones/7/enabled = true
+bones/7/position = Vector3(0.65, -0.41, 0.77)
+bones/7/rotation = Quaternion(0, 0, 0, 1)
+bones/7/scale = Vector3(1, 1, 1)
+bones/8/name = "leg_3_lower"
+bones/8/parent = -1
+bones/8/rest = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.59, -0.06, 1.34)
+bones/8/enabled = true
+bones/8/position = Vector3(1.59, -0.06, 1.34)
+bones/8/rotation = Quaternion(0, 0, 0, 1)
+bones/8/scale = Vector3(1, 1, 1)
+bones/9/name = "leg_4_upper"
+bones/9/parent = -1
+bones/9/rest = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.65, -0.58, -0.65)
+bones/9/enabled = true
+bones/9/position = Vector3(-0.65, -0.58, -0.65)
+bones/9/rotation = Quaternion(0, 0, 0, 1)
+bones/9/scale = Vector3(1, 1, 1)
+bones/10/name = "leg_4_lower"
+bones/10/parent = -1
+bones/10/rest = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.52, -0.06, -1.26)
+bones/10/enabled = true
+bones/10/position = Vector3(-1.52, -0.06, -1.26)
+bones/10/rotation = Quaternion(0, 0, 0, 1)
+bones/10/scale = Vector3(1, 1, 1)
+bones/11/name = "leg_5_upper"
+bones/11/parent = -1
+bones/11/rest = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.65, -0.54, -0.22)
+bones/11/enabled = true
+bones/11/position = Vector3(-0.65, -0.54, -0.22)
+bones/11/rotation = Quaternion(0, 0, 0, 1)
+bones/11/scale = Vector3(1, 1, 1)
+bones/12/name = "leg_5_lower"
+bones/12/parent = -1
+bones/12/rest = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.85, 0, -0.39)
+bones/12/enabled = true
+bones/12/position = Vector3(-1.85, 0, -0.39)
+bones/12/rotation = Quaternion(0, 0, 0, 1)
+bones/12/scale = Vector3(1, 1, 1)
+bones/13/name = "leg_6_upper"
+bones/13/parent = -1
+bones/13/rest = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.65, -0.49, 0.26)
+bones/13/enabled = true
+bones/13/position = Vector3(-0.65, -0.49, 0.26)
+bones/13/rotation = Quaternion(0, 0, 0, 1)
+bones/13/scale = Vector3(1, 1, 1)
+bones/14/name = "leg_6_lower"
+bones/14/parent = -1
+bones/14/rest = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.8, 0, 0.34)
+bones/14/enabled = true
+bones/14/position = Vector3(-1.8, 0, 0.34)
+bones/14/rotation = Quaternion(0, 0, 0, 1)
+bones/14/scale = Vector3(1, 1, 1)
+bones/15/name = "leg_7_upper"
+bones/15/parent = -1
+bones/15/rest = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.65, -0.41, 0.77)
+bones/15/enabled = true
+bones/15/position = Vector3(-0.65, -0.41, 0.77)
+bones/15/rotation = Quaternion(0, 0, 0, 1)
+bones/15/scale = Vector3(1, 1, 1)
+bones/16/name = "leg_7_lower"
+bones/16/parent = -1
+bones/16/rest = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.59, -0.06, 1.34)
+bones/16/enabled = true
+bones/16/position = Vector3(-1.59, -0.06, 1.34)
+bones/16/rotation = Quaternion(0, 0, 0, 1)
+bones/16/scale = Vector3(1, 1, 1)
+script = ExtResource("2_oaama")
 
-[node name="SpiderBarrelTop" type="MeshInstance3D" parent="Pivot"]
-transform = Transform3D(0.033890866, 0, 0, 0, 0.0024048495, 0.004283855, 0, -0.0008460494, 0.012176625, 0, 0.71582794, 0.10157013)
-material_override = ExtResource("2_wj5t3")
-mesh = ExtResource("6_8qx0x")
+[node name="Mesh" type="MeshInstance3D" parent="Pivot/Body/Legs"]
+material_override = ExtResource("3_aopah")
+mesh = ExtResource("4_1wupe")
+skin = SubResource("Skin_vy0aq")
 
-[node name="SpiderBarrelBack" type="MeshInstance3D" parent="Pivot"]
-transform = Transform3D(0, 0, -0.0129082, -0.0220475, -0.0019361388, 0, -0.025739048, 0.0016584534, 0, 0, -0.56966496, 1.7465067)
-material_override = ExtResource("2_wj5t3")
+[node name="Fur" type="MeshInstance3D" parent="Pivot/Body/Legs"]
+material_override = ExtResource("3_aopah")
+cast_shadow = 0
+mesh = ExtResource("5_lyt7p")
+skin = SubResource("Skin_vy0aq")
+
+[node name="Eyes" type="Node3D" parent="Pivot/Body"]
+script = ExtResource("20_eyes")
+
+[node name="Eye1" type="MeshInstance3D" parent="Pivot/Body/Eyes"]
+transform = Transform3D(0.43, 0, 0, 0, 0.43, 0, 0, 0, 0.43, 0.42, 0.74, -1.06)
+material_override = SubResource("ShaderMaterial_lyt7p")
+mesh = SubResource("SphereMesh_pvl2l")
+
+[node name="Eye2" type="MeshInstance3D" parent="Pivot/Body/Eyes"]
+transform = Transform3D(0.43, 0, 0, 0, 0.43, 0, 0, 0, 0.43, -0.42, 0.74, -1.06)
+material_override = SubResource("ShaderMaterial_du6yn")
+mesh = SubResource("SphereMesh_pvl2l")
+
+[node name="Eye3" type="MeshInstance3D" parent="Pivot/Body/Eyes"]
+transform = Transform3D(0.2, 0, 0, 0, 0.2, 0, 0, 0, 0.2, 0.86, 0.66, -0.7)
+material_override = SubResource("ShaderMaterial_1b6q5")
+mesh = SubResource("SphereMesh_pvl2l")
+
+[node name="Eye4" type="MeshInstance3D" parent="Pivot/Body/Eyes"]
+transform = Transform3D(0.2, 0, 0, 0, 0.2, 0, 0, 0, 0.2, -0.86, 0.66, -0.7)
+material_override = SubResource("ShaderMaterial_riq2y")
+mesh = SubResource("SphereMesh_pvl2l")
+
+[node name="Eye5" type="MeshInstance3D" parent="Pivot/Body/Eyes"]
+transform = Transform3D(0.11, 0, 0, 0, 0.11, 0, 0, 0, 0.11, 0.5220731, 0.79947275, -0.36677518)
+material_override = SubResource("ShaderMaterial_vy0aq")
+mesh = SubResource("SphereMesh_pvl2l")
+
+[node name="Eye6" type="MeshInstance3D" parent="Pivot/Body/Eyes"]
+transform = Transform3D(0.11, 0, 0, 0, 0.11, 0, 0, 0, 0.11, -0.5199553, 0.8013721, -0.3668619)
+material_override = SubResource("ShaderMaterial_jnfey")
+mesh = SubResource("SphereMesh_pvl2l")
+
+[node name="Launcher" type="Node3D" parent="Pivot/Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.58, 1)
+
+[node name="Pod" type="MeshInstance3D" parent="Pivot/Body/Launcher"]
 mesh = ExtResource("7_oaama")
 
-[node name="SpiderThread" type="MeshInstance3D" parent="Pivot"]
-transform = Transform3D(0.0129082, 0, 0, 0, 0.0129082, 0, 0, 0, 0.0129082, 0, 1.6279459, 0.819396)
-material_override = ExtResource("4_1byya")
+[node name="Tips" type="Node3D" parent="Pivot/Body/Launcher/Pod"]
+
+[node name="Tip1" type="MeshInstance3D" parent="Pivot/Body/Launcher/Pod/Tips"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.57, 0.71, -1.09)
 mesh = ExtResource("8_aopah")
+
+[node name="Tip2" type="MeshInstance3D" parent="Pivot/Body/Launcher/Pod/Tips"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.57, 0.37, -1.09)
+mesh = ExtResource("8_aopah")
+
+[node name="Tip3" type="MeshInstance3D" parent="Pivot/Body/Launcher/Pod/Tips"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.215, 0.71, -1.09)
+mesh = ExtResource("8_aopah")
+
+[node name="Tip4" type="MeshInstance3D" parent="Pivot/Body/Launcher/Pod/Tips"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.215, 0.37, -1.09)
+mesh = ExtResource("8_aopah")
+
+[node name="Tip5" type="MeshInstance3D" parent="Pivot/Body/Launcher/Pod/Tips"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.215, 0.71, -1.09)
+mesh = ExtResource("8_aopah")
+
+[node name="Tip6" type="MeshInstance3D" parent="Pivot/Body/Launcher/Pod/Tips"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.215, 0.37, -1.09)
+mesh = ExtResource("8_aopah")
+
+[node name="Tip7" type="MeshInstance3D" parent="Pivot/Body/Launcher/Pod/Tips"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.57, 0.71, -1.09)
+mesh = ExtResource("8_aopah")
+
+[node name="Tip8" type="MeshInstance3D" parent="Pivot/Body/Launcher/Pod/Tips"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.57, 0.37, -1.09)
+mesh = ExtResource("8_aopah")
+
+[node name="Blast" type="CPUParticles3D" parent="Pivot/Body/Launcher/Pod"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.54, 0.95)
+cast_shadow = 0
+emitting = false
+amount = 16
+lifetime = 0.7
+one_shot = true
+explosiveness = 0.9
+mesh = SubResource("QuadMesh_8qx0x")
+direction = Vector3(0, 0, 1)
+spread = 16.0
+gravity = Vector3(0, 0.8, 0)
+initial_velocity_min = 3.0
+initial_velocity_max = 10.0
+damping_min = 8.0
+damping_max = 14.0
+angle_max = 360.0
+scale_amount_min = 1.19
+scale_amount_max = 1.7
+scale_amount_curve = SubResource("Curve_oaama")
+color_ramp = SubResource("Gradient_aopah")
+
+[node name="Mount" type="MeshInstance3D" parent="Pivot/Body"]
+mesh = ExtResource("9_1wupe")
+
+[node name="Thrusters" type="Node3D" parent="Pivot/Body"]
+visible = false
+
+[node name="Left" parent="Pivot/Body/Thrusters" instance=ExtResource("11_1wupe")]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -1.45, 0.7, 0.55)
+
+[node name="Right" parent="Pivot/Body/Thrusters" instance=ExtResource("11_1wupe")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 1.45, 0.7, 0.55)
 
 [node name="Camera" type="Camera3D" parent="Pivot"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.025817871, 3.394886, 6.221751)
-fov = 60.0
-near = 0.3
+fov = 65.0
+near = 0.2
 far = 2000.0
 
 [node name="NameLabel" type="Label3D" parent="Pivot"]
@@ -70,8 +418,30 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.5, 0)
 pixel_size = 0.03
 billboard = 1
 
-[node name="BarrelLeft" type="Marker3D" parent="Pivot"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.19362259, 1.5167122, -2.9430695)
+[node name="Web" type="Node3D" parent="Pivot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.5, 0)
+visible = false
 
-[node name="BarrelRight" type="Marker3D" parent="Pivot"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.2710724, 1.49477, -2.9430685)
+[node name="Mesh" type="MeshInstance3D" parent="Pivot/Web"]
+mesh = ExtResource("11_8qx0x")
+
+[node name="Thread" type="MeshInstance3D" parent="."]
+physics_interpolation_mode = 2
+top_level = true
+visible = false
+material_override = ExtResource("13_qt6rs")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_jnfey")
+
+[node name="Grapple" type="Node3D" parent="."]
+physics_interpolation_mode = 2
+top_level = true
+script = ExtResource("13_aopah")
+
+[node name="Rope" type="MeshInstance3D" parent="Grapple"]
+material_override = ExtResource("14_1wupe")
+extra_cull_margin = 2.0
+mesh = SubResource("CylinderMesh_du6yn")
+
+[node name="Tip" type="MeshInstance3D" parent="Grapple"]
+mesh = ExtResource("15_lyt7p")
