@@ -46,6 +46,8 @@ func _ready() -> void:
 			_leave_after = float(arg.get_slice("=", 1))
 		elif arg == "--hook":
 			Settings.ability = PlayerInfo.Ability.HOOK
+		elif arg.begins_with("--weapon="):
+			Settings.weapon = int(arg.get_slice("=", 1))
 		elif arg.begins_with("--map="):
 			Settings.map = int(arg.get_slice("=", 1))
 		elif arg.begins_with("--colors="):
@@ -60,14 +62,16 @@ func _ready() -> void:
 			_expected = int(arg.get_slice("=", 1))
 	GameManager.match_began.connect(_on_match_began)
 	GameManager.match_finished.connect(_on_match_finished)
+	GameManager.match_caught_up.connect(func(_spiders: Dictionary, _props: PackedFloat32Array) -> void: _log_launchers.call_deferred("caught up"))
+	GameManager.spider_respawned.connect(func(id: int) -> void: _log_launchers.call_deferred("%s respawned" % NetworkManager.players[id].name))
 	GameManager.spider_hit.connect(func(attacker: int, victim: int, _life: int) -> void: _log("%s hit %s" % [NetworkManager.players[attacker].name, NetworkManager.players[victim].name]))
 	NetworkManager.joined.connect(func() -> void: _log("joined"))
 	NetworkManager.join_failed.connect(_on_failed)
 	NetworkManager.session_ended.connect(_on_failed)
 	GameManager.web_landed.connect(func(_id: int, _at: Vector3, _normal: Vector3, victim: int) -> void: _webs += int(victim != 0))
 	GameManager.spider_freed.connect(func(_id: int) -> void: _freed += 1)
-	GameManager.rocket_fired.connect(func(_id: int, _by: int, _start: Vector3, _dir: Vector3, tube: int) -> void: _rockets += int(tube >= 0))
-	GameManager.rocket_fired.connect(func(_id: int, by: int, _start: Vector3, _dir: Vector3, _tube: int) -> void: _bot_shots += int(by < 0))
+	GameManager.rocket_fired.connect(func(_id: int, _by: int, _start: Vector3, _dir: Vector3, tube: int, _weapon: int) -> void: _rockets += int(tube >= 0))
+	GameManager.rocket_fired.connect(func(_id: int, by: int, _start: Vector3, _dir: Vector3, _tube: int, _weapon: int) -> void: _bot_shots += int(by < 0))
 	GameManager.spider_hit.connect(func(by: int, _victim: int, _life: int) -> void: _bot_hits += int(by < 0))
 	GameManager.hook_changed.connect(func(_id: int, _life: int, on: bool, _at: Vector3, _kind: int, _index: int) -> void: _hooks += int(on))
 	GameManager.rocket_fired.connect(_on_rocket_fired)
@@ -129,6 +133,7 @@ func _drive() -> void:
 		elif not _swapped and _elapsed - _died_at > 2.0:
 			_swapped = true
 			NetworkManager.choose_ability((me.ability + 1) % PlayerInfo.Ability.size() as PlayerInfo.Ability)
+			NetworkManager.choose_weapon((me.weapon.kind + 1) % Weapon.LIST.size())
 		return
 	if _died_at >= 0.0:
 		_log("respawned after %.1f s with %s" % [_elapsed - _died_at, PlayerInfo.ABILITY_NAMES[me.ability]])
@@ -161,7 +166,7 @@ func _drive() -> void:
 		GameManager.request_fire(randf() < 0.5, me.aim_point())
 
 
-func _on_rocket_fired(_id: int, by: int, _from: Vector3, _dir: Vector3, tube: int) -> void:
+func _on_rocket_fired(_id: int, by: int, _from: Vector3, _dir: Vector3, tube: int, _weapon: int) -> void:
 	if tube == Spider.NO_TUBE:
 		return
 	for spider: Spider in get_tree().root.find_children("*", "Spider", true, false):
@@ -180,6 +185,17 @@ func _on_match_began() -> void:
 		looks.append("%s %s fur %s" % [info.name, info.colors, main.to_html(false)])
 	looks.sort()
 	_log("colors seen: %s" % " | ".join(looks))
+	_log_launchers("match began")
+
+
+func _log_launchers(title: String) -> void:
+	var seen := []
+	for spider: Spider in get_tree().root.find_children("*", "Spider", true, false):
+		var tips := spider.get_node("Pivot/Body/Launcher/Pod/Tips").get_children()
+		var shown := tips.filter(func(tip: Node3D) -> bool: return tip.visible).size()
+		seen.append("%s %s %d/%d" % [NetworkManager.players[spider.player_id].name, spider.weapon.name, shown, tips.size()])
+	seen.sort()
+	_log("launchers, %s: %s" % [title, " | ".join(seen)])
 
 
 func _on_match_finished(winner_id: int) -> void:

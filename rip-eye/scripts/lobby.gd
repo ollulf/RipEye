@@ -58,6 +58,7 @@ func _build() -> void:
 	customize.pressed.connect(_open_colors)
 	actions.add_child(customize)
 	_build_abilities(columns)
+	_build_weapons(columns)
 	_status = Label.new()
 	_status.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	box.add_child(_status)
@@ -91,9 +92,8 @@ func _build_abilities(columns: HBoxContainer) -> void:
 	caption.text = "CHOOSE YOUR ABILITY"
 	caption.theme_type_variation = &"CapsLabel"
 	right.add_child(caption)
-	var picker := AbilityPicker.new()
+	var picker := ChoicePicker.abilities(false)
 	picker.vertical = true
-	picker.setup(false)
 	right.add_child(picker)
 	var map_caption := Label.new()
 	map_caption.text = "MAP"
@@ -110,6 +110,19 @@ func _build_abilities(columns: HBoxContainer) -> void:
 		button.pressed.connect(NetworkManager.choose_map.bind(i))
 		row.add_child(button)
 		_maps.append(button)
+
+
+func _build_weapons(columns: HBoxContainer) -> void:
+	var right := VBoxContainer.new()
+	right.add_theme_constant_override("separation", 10)
+	columns.add_child(right)
+	var caption := Label.new()
+	caption.text = "CHOOSE YOUR LAUNCHER"
+	caption.theme_type_variation = &"CapsLabel"
+	right.add_child(caption)
+	var picker := ChoicePicker.weapons(false)
+	picker.vertical = true
+	right.add_child(picker)
 
 
 func _open_colors() -> void:
@@ -134,7 +147,7 @@ func _refresh() -> void:
 			label.text += "  (you)"
 		if info.is_bot():
 			label.text += "  (bot)"
-		label.text += "  -  %s" % PlayerInfo.ABILITY_NAMES[info.ability]
+		label.text += "  -  %s, %s" % [PlayerInfo.ABILITY_NAMES[info.ability], Weapon.of(info.weapon).name]
 		label.add_theme_color_override("font_color", info.color())
 		row.add_child(label)
 		if info.is_bot() and NetworkManager.is_host():

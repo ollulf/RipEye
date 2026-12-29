@@ -4,10 +4,10 @@ signal match_began
 signal late_arrival(id: int)
 signal match_caught_up(spiders: Dictionary, props: PackedFloat32Array)
 signal snapshot_received(spiders: PackedFloat32Array, props: PackedFloat32Array)
-signal rocket_exploded(rocket_id: int, position: Vector3)
+signal rocket_exploded(rocket_id: int, position: Vector3, weapon: int)
 signal spider_moved(id: int, life: int, position: Vector3, turn: Quaternion, air: int, aim: Vector3)
 signal fire_requested(id: int, left: bool, aim: Vector3)
-signal rocket_fired(rocket_id: int, shooter_id: int, start: Vector3, direction: Vector3, tube: int)
+signal rocket_fired(rocket_id: int, shooter_id: int, start: Vector3, direction: Vector3, tube: int, weapon: int)
 signal web_requested(id: int, aim: Vector3)
 signal web_landed(rocket_id: int, position: Vector3, normal: Vector3, victim_id: int)
 signal hook_changed(id: int, life: int, on: bool, at: Vector3, kind: int, index: int)
@@ -141,8 +141,8 @@ func request_fire(left: bool, aim: Vector3) -> void:
 		_request_fire.rpc_id(1, left, aim)
 
 
-func fire_rocket(rocket_id: int, shooter_id: int, start: Vector3, direction: Vector3, tube: int) -> void:
-	_fire_rocket.rpc(rocket_id, shooter_id, start, direction, tube)
+func fire_rocket(rocket_id: int, shooter_id: int, start: Vector3, direction: Vector3, tube: int, weapon := 0) -> void:
+	_fire_rocket.rpc(rocket_id, shooter_id, start, direction, tube, weapon)
 
 
 func request_web(aim: Vector3) -> void:
@@ -203,8 +203,8 @@ func send_snapshot(spiders: PackedFloat32Array, props: PackedFloat32Array) -> vo
 	_receive_snapshot.rpc(spiders, props)
 
 
-func explode_rocket(rocket_id: int, position: Vector3) -> void:
-	_explode_rocket.rpc(rocket_id, position)
+func explode_rocket(rocket_id: int, position: Vector3, weapon: int) -> void:
+	_explode_rocket.rpc(rocket_id, position, weapon)
 
 
 func score_hit(attacker_id: int, victim_id: int, life: int) -> void:
@@ -301,8 +301,8 @@ func _request_fire(left: bool, aim: Vector3) -> void:
 
 
 @rpc("authority", "call_local", "reliable")
-func _fire_rocket(rocket_id: int, shooter_id: int, start: Vector3, direction: Vector3, tube: int) -> void:
-	rocket_fired.emit(rocket_id, shooter_id, start, direction, tube)
+func _fire_rocket(rocket_id: int, shooter_id: int, start: Vector3, direction: Vector3, tube: int, weapon: int) -> void:
+	rocket_fired.emit(rocket_id, shooter_id, start, direction, tube, weapon)
 
 
 @rpc("any_peer", "call_remote", "reliable")
@@ -373,9 +373,9 @@ func _receive_snapshot(spiders: PackedFloat32Array, props: PackedFloat32Array) -
 
 
 @rpc("authority", "call_local", "reliable")
-func _explode_rocket(rocket_id: int, position: Vector3) -> void:
+func _explode_rocket(rocket_id: int, position: Vector3, weapon: int) -> void:
 	if state == State.PLAYING:
-		rocket_exploded.emit(rocket_id, position)
+		rocket_exploded.emit(rocket_id, position, weapon)
 
 
 @rpc("authority", "call_local", "reliable")

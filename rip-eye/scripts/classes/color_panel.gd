@@ -85,7 +85,7 @@ func _choose_part(part: int, index: int) -> void:
 
 
 func _refresh() -> void:
-	_preview.show_spider(Settings.colors, Settings.ability)
+	_preview.show_spider(Settings.colors, Settings.ability, Settings.weapon)
 	for part in _swatches.size():
 		for i in _swatches[part].size():
 			_style_swatch(_swatches[part][i], SpiderColors.PALETTES[part][i], Settings.colors[part] == i)

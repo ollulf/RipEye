@@ -78,6 +78,10 @@ static func apply(body: Node3D, colors: PackedInt32Array) -> void:
 	body.get_node("Legs/Mesh").material_override = material
 	body.get_node("Legs/Fur").material_override = material
 	body.get_node("Eyes").set_lid(fur.darkened(LID_SHADE))
+	paint_launcher(body, colors)
+
+
+static func paint_launcher(body: Node3D, colors: PackedInt32Array) -> void:
 	_paint(body.get_node("Launcher/Pod"), POD_SURFACE, color(colors, Part.LAUNCHER))
 	_paint(body.get_node("Mount"), MOUNT_SURFACE, color(colors, Part.LAUNCHER))
 

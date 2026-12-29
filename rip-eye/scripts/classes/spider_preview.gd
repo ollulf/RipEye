@@ -14,6 +14,7 @@ const TURN_PER_PIXEL := 0.011
 
 var _body: Node3D
 var _thrusters: Node3D
+var _weapon := -1
 var _time := 0.0
 var _dragged := false
 
@@ -42,7 +43,10 @@ func _init() -> void:
 	viewport.add_child(_body)
 
 
-func show_spider(colors: PackedInt32Array, ability: int) -> void:
+func show_spider(colors: PackedInt32Array, ability: int, weapon: int) -> void:
+	if _weapon != weapon:
+		_weapon = weapon
+		Weapon.of(weapon).mount(_body.get_node("Launcher"))
 	SpiderColors.apply(_body, colors)
 	_thrusters.visible = ability == PlayerInfo.Ability.THRUSTERS
 
