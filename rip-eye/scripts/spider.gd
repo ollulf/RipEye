@@ -31,6 +31,7 @@ const HIT_RADIUS := 1.9
 const PUSH_RADIUS := 1.8
 const FOLLOW_SPEED := 22.0
 const SNAP_DISTANCE := 25.0
+const SNAP_TICKS := 2
 const SAFE_MSEC := 2000
 const FALL_LIMIT := -50.0
 const AIM_DISTANCE := 1000.0
@@ -60,6 +61,13 @@ const LEAN_SPEED := 16.0
 const RESPAWN_TIME := 9.0
 const BODY_LAYER := 2
 const DEAD_TURN_SPEED := 0.12
+const WATCH_DELAY := 1.3
+const WATCH_GLIDE_SPEED := 110.0
+const WATCH_GLIDE_MIN := 0.9
+const WATCH_GLIDE_MAX := 2.2
+const WATCH_TURN_SPEED := 3.0
+const WATCH_PITCH := deg_to_rad(-8.0)
+const WATCH_TILT := deg_to_rad(-22.0)
 const PULL_STALL_TIME := 0.3
 const HOOK_LEAVE_SPEED := 42.0
 const HOOK_ARRIVE_SPEED := 16.0
@@ -132,6 +140,7 @@ var _loaded: Array[bool] = []
 var _kick := 0.0
 var _filled := MAGAZINE_SIZE
 var _last_step := 0
+var _snap_tick := -SNAP_TICKS
 var _safe_until := 0
 var _web_immune_until := 0
 var _stuck_left := 0.0
@@ -140,6 +149,18 @@ var _target_orientation := Basis.IDENTITY
 var _view := Basis.IDENTITY
 var _focus := Vector3.ZERO
 var _camera_reach := 1.0
+var _camera_cut := true
+var _killer: Spider
+var _watching := false
+var _watch_delay := 0.0
+var _watch_center := Vector3.ZERO
+var _watch_yaw := 0.0
+var _watch_tilt := 0.0
+var _watch_dragging := false
+var _glide := 1.0
+var _glide_time := WATCH_GLIDE_MIN
+var _glide_from := Transform3D.IDENTITY
+var _glide_fov := CAMERA_FOV
 var _pull_best := INF
 var _pull_stalled := 0.0
 var _thread_anchor := Vector3.ZERO
@@ -187,8 +208,11 @@ func begin() -> void:
 	active = true
 
 
-func die(new_life: int) -> void:
+func die(new_life: int, killer: Spider) -> void:
 	life = new_life
+	_killer = killer
+	_watch_delay = WATCH_DELAY
+	_watch_center = _pivot.global_position
 	Sfx.play_at(&"voice_hit", global_position, 2.0, 20.0)
 	release()
 	grapple.clear()
@@ -196,6 +220,7 @@ func die(new_life: int) -> void:
 	active = false
 	_stop_dash()
 	dash_cooldown = 0.0
+	reload_left = 0.0
 	respawn_left = RESPAWN_TIME
 	velocity = Vector3.ZERO
 	motion = Vector3.ZERO
@@ -215,6 +240,7 @@ func respawn() -> void:
 	reload_left = 0.0
 	web_left = 0.0
 	_safe_until = Time.get_ticks_msec() + SAFE_MSEC
+	_stop_watching()
 	_reset_to_spawn()
 	_show_alive(true)
 	active = true
@@ -410,6 +436,18 @@ func look_direction() -> Vector3:
 	return -(_view * Basis(Vector3.RIGHT, _pitch)).z
 
 
+func shown_position() -> Vector3:
+	if Engine.get_physics_frames() - _snap_tick < SNAP_TICKS:
+		return global_position
+	return get_global_transform_interpolated().origin
+
+
+func heading() -> Basis:
+	var up := _level_up()
+	var flat := (-orientation.z).slide(up)
+	return _basis_facing(flat.normalized(), up) if flat.length() > 0.05 else orientation
+
+
 func launcher_position() -> Vector3:
 	return _launcher.global_position
 
@@ -428,8 +466,24 @@ func _exit_tree() -> void:
 		local = null
 
 
+func _input(event: InputEvent) -> void:
+	if not is_local or not dead or PauseMenu.is_open():
+		return
+	if event is InputEventMouseButton and not event.pressed:
+		_watch_dragging = false
+	elif event is InputEventMouseMotion and (_watch_dragging or Input.mouse_mode == Input.MOUSE_MODE_CAPTURED):
+		var turn: float = -event.relative.x * TURN_PER_PIXEL
+		_watch_yaw = wrapf(_watch_yaw + turn, -PI, PI)
+		_view = Basis(_view.y, turn) * _view
+		_pitch = clampf(_pitch - event.relative.y * TURN_PER_PIXEL, PITCH_DOWN_LIMIT, PITCH_UP_LIMIT)
+
+
 func _unhandled_input(event: InputEvent) -> void:
-	if not is_local or dead or PauseMenu.is_open():
+	if not is_local or PauseMenu.is_open():
+		return
+	if dead:
+		if event.is_action_pressed("fire_left") or event.is_action_pressed("fire_right"):
+			_watch_dragging = true
 		return
 	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		_view = Basis(_view.y, -event.relative.x * TURN_PER_PIXEL) * _view
@@ -455,7 +509,8 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _process(delta: float) -> void:
 	if is_simulated:
-		_align(delta)
+		if not dead:
+			_align(delta)
 	else:
 		orientation = orientation.slerp(_target_orientation, 1.0 - exp(-FOLLOW_SPEED * delta)).orthonormalized()
 	_landing_dip = move_toward(_landing_dip, 0.0, delta * 2.5)
@@ -470,9 +525,10 @@ func _process(delta: float) -> void:
 	_update_thread()
 	if is_local:
 		if dead:
-			_view = Basis(_view.y, DEAD_TURN_SPEED * delta) * _view
+			_watch(delta)
 		_update_camera(delta)
-		aim = (aim_point() - _launcher.global_position).normalized()
+		if not dead:
+			aim = (aim_point() - _launcher.global_position).normalized()
 	_turn_launcher(delta)
 	if stuck:
 		var tightness := WEB_LOOSE + (1.0 - WEB_LOOSE) * struggles_left / STRUGGLES_TO_FREE
@@ -779,16 +835,66 @@ func _turn_launcher(delta: float) -> void:
 
 
 func _update_pivot() -> void:
-	_pivot.global_transform = Transform3D(orientation, get_global_transform_interpolated().origin)
+	_pivot.global_transform = Transform3D(orientation, shown_position())
+
+
+func _watch(delta: float) -> void:
+	_watch_delay = maxf(_watch_delay - delta, 0.0)
+	if _watch_delay > 0.0 or not is_instance_valid(_killer) or _killer.dead:
+		_watching = false
+		_view = Basis(_view.y, DEAD_TURN_SPEED * delta) * _view
+		return
+	_watch_center = _killer.shown_position()
+	if not _watching:
+		_watching = true
+		_watch_yaw = 0.0
+		_pitch = WATCH_PITCH
+		_watch_tilt = WATCH_TILT
+		_killer._name_label.hide()
+		_view = _killer.heading()
+		_glide = 0.0
+		_glide_time = clampf(_camera.global_position.distance_to(_watch_center) / WATCH_GLIDE_SPEED, WATCH_GLIDE_MIN, WATCH_GLIDE_MAX)
+		_glide_from = _camera.global_transform
+		_glide_fov = _camera.fov
+		_camera_cut = true
+	var frame := _killer.heading()
+	var behind := Basis(frame.y, _watch_yaw) * frame
+	_view = _view.slerp(behind, 1.0 - exp(-WATCH_TURN_SPEED * delta)).orthonormalized()
+
+
+func _stop_watching() -> void:
+	if is_instance_valid(_killer):
+		_killer._name_label.visible = not _killer.dead
+	_killer = null
+	_watching = false
+	_watch_dragging = false
+	_watch_tilt = 0.0
+	_glide = 1.0
+
+
+func _glide_to(goal: Transform3D, delta: float) -> Transform3D:
+	if _glide >= 1.0:
+		return goal
+	if _glide == 0.0 and _ray(_glide_from.origin, goal.origin - _glide_from.origin, CAMERA_MASK):
+		_glide = 1.0
+		return goal
+	_glide = minf(_glide + delta / _glide_time, 1.0)
+	var next := _glide_from.interpolate_with(goal, smoothstep(0.0, 1.0, _glide))
+	if _ray(_camera.global_position, next.origin - _camera.global_position, CAMERA_MASK):
+		_glide = 1.0
+		return goal
+	return next
 
 
 func _update_camera(delta: float) -> void:
-	var center := _pivot.global_position
+	var center := _watch_center if dead else _pivot.global_position
+	if _camera_cut:
+		_focus = center
 	var lag := _focus - center
 	var height := _view.y * lag.dot(_view.y)
 	lag = (lag - height) * exp(-CAMERA_SIDE_SPEED * delta) + height * exp(-CAMERA_HEIGHT_SPEED * delta)
 	_focus = center + lag.limit_length(CAMERA_MAX_LAG)
-	var frame := _view * Basis(Vector3.RIGHT, _pitch)
+	var frame := _view * Basis(Vector3.RIGHT, _pitch + _watch_tilt)
 	var above := maxf(_pitch - ORBIT_FREE_PITCH, 0.0)
 	var orbit := _view * Basis(Vector3.RIGHT, _pitch - above * (1.0 - ORBIT_UP_SHARE))
 	var full := orbit * CAMERA_OFFSET
@@ -796,13 +902,18 @@ func _update_camera(delta: float) -> void:
 	var reach := 1.0
 	if hit:
 		reach = clampf((center.distance_to(hit.position) - CAMERA_MARGIN) / full.length(), CAMERA_MIN_REACH, 1.0)
-	if reach < _camera_reach:
+	if _camera_cut:
+		_camera_reach = reach
+		_camera_cut = false
+	elif reach < _camera_reach:
 		_camera_reach = lerpf(_camera_reach, reach, 1.0 - exp(-CAMERA_PULL_SPEED * delta))
 	else:
 		_camera_reach = minf(reach, _camera_reach + delta * CAMERA_RETURN_SPEED)
 	var offset := CAMERA_OFFSET * _camera_reach + Vector3.UP * CAMERA_CLOSE_LIFT * (1.0 - _camera_reach)
-	_camera.global_transform = Transform3D(frame, center.lerp(_focus, _camera_reach * _camera_reach) + orbit * offset)
-	_camera.fov = lerpf(CAMERA_FOV, CAMERA_UP_FOV, above / (PITCH_UP_LIMIT - ORBIT_FREE_PITCH))
+	var goal := Transform3D(frame, center.lerp(_focus, _camera_reach * _camera_reach) + orbit * offset)
+	_camera.global_transform = _glide_to(goal, delta)
+	var fov := lerpf(CAMERA_FOV, CAMERA_UP_FOV, above / (PITCH_UP_LIMIT - ORBIT_FREE_PITCH))
+	_camera.fov = lerpf(_glide_fov, fov, smoothstep(0.0, 1.0, _glide))
 
 
 func _update_thread() -> void:
@@ -836,7 +947,7 @@ func _reset_to_spawn() -> void:
 	_up = Vector3.UP
 	_pitch = 0.0
 	_view = orientation
-	_focus = spawn
+	_camera_cut = true
 	aim = -orientation.z
 	jumped = false
 	airborne = true
@@ -848,6 +959,7 @@ func _reset_to_spawn() -> void:
 
 
 func _snap() -> void:
+	_snap_tick = Engine.get_physics_frames()
 	position = _target
 	reset_physics_interpolation()
 
