@@ -73,6 +73,12 @@ func animate(delta: float, velocity: Vector3, airborne: bool, pull := Vector3.ZE
 		_pose_leg(i)
 
 
+func stand(places: Array[Vector3]) -> void:
+	for i in LEG_COUNT:
+		_feet[i] = places[i]
+		_pose_leg(i)
+
+
 static func leg_point(points: Array, leg: int) -> Vector3:
 	var point: Vector3 = points[leg % 4]
 	return point if leg < 4 else Vector3(-point.x, point.y, point.z)

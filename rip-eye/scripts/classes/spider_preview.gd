@@ -5,14 +5,33 @@ const SPIDER_SCENE := preload("res://scenes/spider.tscn")
 const BACKGROUND := Color("5a4a63")
 const FLOOR_COLOR := Color("8a6a63")
 const FLOOR_HEIGHT := -1.72
-const CAMERA_AT := Vector3(0.0, 2.7, -9.4)
-const CAMERA_LOOK := Vector3(0.0, 0.55, 0.0)
+const CAMERA_AT := Vector3(0.0, 2.7, -9.9)
+const CAMERA_LOOK := Vector3(0.0, 0.45, 0.0)
 const CAMERA_FOV := 42.0
 const SWAY_ANGLE := deg_to_rad(38.0)
 const SWAY_SPEED := 0.55
 const TURN_PER_PIXEL := 0.011
+const PHRASE := 16.0
+const BAR := 4.0
+const BEAT_FOLLOW := 2.0
+const BOB := 0.1
+const SWAY := 0.13
+const TILT := deg_to_rad(5.0)
+const NOD := deg_to_rad(2.0)
+const LEAN_BACK := deg_to_rad(1.5)
+const LAUNCHER_LAG := 0.35
+const LAUNCHER_TILT := deg_to_rad(7.0)
+const LAUNCHER_NOD := deg_to_rad(3.0)
+const LIFT_BEATS := 2.6
+const LIFTS := [[4.7, [0]], [8.7, [4]], [12.7, [0, 4]]]
+const RAISED_FOOT := Vector3(1.4, 0.6, -1.95)
+const WAVE := 0.16
 
+var _stage := Node3D.new()
 var _body: Node3D
+var _legs: SpiderLegs
+var _launcher: Node3D
+var _beat := 0.0
 var _thrusters: Node3D
 var _weapon := -1
 var _time := 0.0
@@ -40,28 +59,65 @@ func _init() -> void:
 	_body.get_parent().remove_child(_body)
 	spider.free()
 	_thrusters = _body.get_node("Thrusters")
-	viewport.add_child(_body)
+	_legs = _body.get_node("Legs")
+	_launcher = _body.get_node("Launcher")
+	viewport.add_child(_stage)
+	_stage.add_child(_body)
 
 
 func show_spider(colors: PackedInt32Array, ability: int, weapon: int) -> void:
 	if _weapon != weapon:
 		_weapon = weapon
-		Weapon.of(weapon).mount(_body.get_node("Launcher"))
+		Weapon.of(weapon).mount(_launcher)
 	SpiderColors.apply(_body, colors)
 	_thrusters.visible = ability == PlayerInfo.Ability.THRUSTERS
 
 
 func _process(delta: float) -> void:
+	if not is_visible_in_tree():
+		return
+	_follow_beat(delta)
+	_dance()
 	if _dragged:
 		return
 	_time += delta
-	_body.rotation.y = sin(_time * SWAY_SPEED + 0.8) * SWAY_ANGLE
+	_stage.rotation.y = sin(_time * SWAY_SPEED + 0.8) * SWAY_ANGLE
+
+
+func _follow_beat(delta: float) -> void:
+	_beat += delta * Music.MENU_BPM / 60.0
+	var heard := Music.menu_beat()
+	if heard >= 0.0:
+		_beat += wrapf(heard - _beat, -BAR * 0.5, BAR * 0.5) * (1.0 - exp(-BEAT_FOLLOW * delta))
+
+
+func _dance() -> void:
+	var phrase := fposmod(_beat, PHRASE)
+	var side := sin(_beat * TAU / BAR)
+	var late := sin((_beat - LAUNCHER_LAG) * TAU / BAR)
+	var lifted := {0: 0.0, 4: 0.0}
+	for lift: Array in LIFTS:
+		var along := clampf((phrase - lift[0]) / LIFT_BEATS, 0.0, 1.0)
+		for leg: int in lift[1]:
+			lifted[leg] += smoothstep(0.0, 0.25, along) * (1.0 - smoothstep(0.75, 1.0, along))
+	var raised := maxf(lifted[0], lifted[4])
+	_body.position = Vector3(side * SWAY, -cos(_beat * TAU) * BOB, 0.0)
+	_body.rotation = Vector3(sin(_beat * TAU) * NOD + raised * LEAN_BACK, 0.0, -side * TILT)
+	_launcher.rotation = Vector3(sin((_beat - LAUNCHER_LAG) * TAU) * LAUNCHER_NOD, 0.0, -late * LAUNCHER_TILT)
+	var places: Array[Vector3] = []
+	for leg in SpiderLegs.LEG_COUNT:
+		var foot := SpiderLegs.leg_point(SpiderLegs.FEET, leg)
+		if lifted.get(leg, 0.0) > 0.0:
+			var high := RAISED_FOOT + Vector3(0.6, 1.0, 0.0) * sin(_beat * TAU) * WAVE
+			foot = foot.lerp(high if leg < 4 else high * Vector3(-1.0, 1.0, 1.0), lifted[leg])
+		places.append(_stage.global_transform * foot)
+	_legs.stand(places)
 
 
 func _gui_input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion and event.button_mask & MOUSE_BUTTON_MASK_LEFT:
 		_dragged = true
-		_body.rotation.y += event.relative.x * TURN_PER_PIXEL
+		_stage.rotation.y += event.relative.x * TURN_PER_PIXEL
 		accept_event()
 
 

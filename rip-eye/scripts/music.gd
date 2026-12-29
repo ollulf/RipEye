@@ -3,6 +3,7 @@ extends Node
 const MUSIC_BUS := &"Music"
 const MENU_TRACK := "res://music/menu.ogg"
 const MATCH_TRACK := "res://music/match.ogg"
+const MENU_BPM := 130.0
 const MENU_DB := -5.5
 const MATCH_DB := -12.5
 const RESULT_DB := -9.0
@@ -40,6 +41,10 @@ func _process(delta: float) -> void:
 			player.stop()
 	_menu.volume_linear = db_to_linear(MENU_DB) * sin(_levels[_menu] * PI * 0.5)
 	_match.volume_linear = db_to_linear(MATCH_DB) * sin(_levels[_match] * PI * 0.5) * _duck
+
+
+func menu_beat() -> float:
+	return _menu.get_playback_position() * MENU_BPM / 60.0 if _menu.playing else -1.0
 
 
 func _follow_scene() -> void:
