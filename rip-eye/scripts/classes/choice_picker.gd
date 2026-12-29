@@ -3,7 +3,7 @@ extends BoxContainer
 
 const BUTTON_SIZE := Vector2(230, 62)
 const SMALL_SIZE := Vector2(230, 38)
-const ABILITY_TEXTS := ["Traps a spider", "Pulls you to a target", "Dash to the side"]
+const ABILITY_TEXTS := ["Traps a spider", "Pulls you to a target", "Dash in any direction"]
 
 var _buttons: Array[Button] = []
 var _first_key := 0

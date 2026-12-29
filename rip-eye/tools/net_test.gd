@@ -75,7 +75,7 @@ func _ready() -> void:
 	GameManager.spider_hit.connect(func(by: int, _victim: int, _life: int) -> void: _bot_hits += int(by < 0))
 	GameManager.hook_changed.connect(func(_id: int, _life: int, on: bool, _at: Vector3, _kind: int, _index: int) -> void: _hooks += int(on))
 	GameManager.rocket_fired.connect(_on_rocket_fired)
-	GameManager.spider_dashed.connect(func(_id: int, _side: float) -> void: _dashes += 1)
+	GameManager.spider_dashed.connect(func(_id: int, _direction: Vector3) -> void: _dashes += 1)
 	_start.call_deferred()
 
 
@@ -158,7 +158,7 @@ func _drive() -> void:
 	if me.ability == PlayerInfo.Ability.HOOK and randf() < 0.02:
 		me.fire_hook(target.global_position + Vector3.UP * randf_range(0.0, 6.0))
 	if me.ability == PlayerInfo.Ability.THRUSTERS and randf() < 0.03:
-		me.dash(1.0 if randf() < 0.5 else -1.0)
+		me.dash(me.dash_direction([Vector2.ZERO, Vector2.UP, Vector2.DOWN, Vector2.LEFT, Vector2.RIGHT, Vector2(0.7, -0.7)].pick_random()))
 	if offset.length() < 70.0 and randf() < 0.05:
 		GameManager.request_web(target.global_position)
 	if offset.length() < 90.0 and randf() < 0.08:

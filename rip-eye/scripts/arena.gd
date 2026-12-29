@@ -279,10 +279,10 @@ func _on_hook_changed(id: int, life: int, on: bool, at: Vector3, kind: int, inde
 	spider.grapple.fire(at, kind as Grapple.Kind, target)
 
 
-func _on_spider_dashed(id: int, side: float) -> void:
+func _on_spider_dashed(id: int, direction: Vector3) -> void:
 	var spider: Spider = _spiders.get(id)
 	if spider and not spider.is_simulated and not spider.dead and spider.ability == PlayerInfo.Ability.THRUSTERS:
-		spider.start_dash(side)
+		spider.start_dash(direction)
 
 
 func _on_rocket_fired(id: int, shooter_id: int, start: Vector3, direction: Vector3, tube: int, weapon: int) -> void:
@@ -298,6 +298,8 @@ func _on_rocket_fired(id: int, shooter_id: int, start: Vector3, direction: Vecto
 		shooter.use_web()
 	else:
 		shooter.use_rocket(tube)
+		if shooter.is_simulated:
+			shooter.recoil(-direction * rocket.weapon.recoil)
 
 
 func _on_web_landed(id: int, at: Vector3, normal: Vector3, victim_id: int) -> void:

@@ -53,13 +53,26 @@ const RAISE_LOWER_TIME := 0.34
 const DASH_SPEED := 80.0
 const DASH_TIME := 0.2
 const DASH_LEAVE_SPEED := 30.0
+const THRUSTER_SHARE := 0.4
 const DASH_COOLDOWN := 2.5
+const DASH_LIFT := 0.45
+const DASH_GLANCE := 0.7
 const DASH_LEAN := deg_to_rad(24.0)
 const LEAN_SPEED := 16.0
+const RECOIL_FADE := 6.0
+const RECOIL_HOP_SPEED := 6.0
+const TIPS_BACK_AT := 0.9
 const RESPAWN_TIME := 9.0
 const BODY_LAYER := 2
 const DEAD_TURN_SPEED := 0.12
 const WATCH_DELAY := 1.3
+const WATCH_LOST_TIME := 0.4
+const LOOK_TURN_SPEED := 4.0
+const LOOK_START := 2.2
+const LOOK_BACK_SPEED := 4.0
+const LOOK_FOV_MIN := 28.0
+const LOOK_FRAME := 12.0
+const LOOK_HEAD := 1.2
 const WATCH_GLIDE_SPEED := 110.0
 const WATCH_GLIDE_MIN := 0.9
 const WATCH_GLIDE_MAX := 2.2
@@ -132,8 +145,9 @@ var _landing_dip := 0.0
 var _raise := 0.0
 var _dip := 0.0
 var _dash_left := 0.0
-var _dash_side := 1.0
-var _lean := 0.0
+var _dash_direction := Vector3.ZERO
+var _lean := Vector2.ZERO
+var _recoil := Vector3.ZERO
 var _raise_tween: Tween
 var _loaded: Array[bool] = []
 var _kick := 0.0
@@ -155,7 +169,12 @@ var _camera_reach := 1.0
 var _camera_cut := true
 var _killer: Spider
 var _watching := false
-var _watch_delay := 0.0
+var _looking := false
+var _look_at := Vector3.ZERO
+var _look_from := Vector3.ZERO
+var _look_basis := Basis.IDENTITY
+var _look_offset := Vector2.ZERO
+var _hidden_for := 0.0
 var _watch_center := Vector3.ZERO
 var _watch_yaw := 0.0
 var _watch_tilt := 0.0
@@ -214,7 +233,9 @@ func begin() -> void:
 func die(new_life: int, killer: Spider, silent := false) -> void:
 	life = new_life
 	_killer = killer
-	_watch_delay = WATCH_DELAY
+	_looking = false
+	_hidden_for = 0.0
+	_look_offset = Vector2.ZERO
 	_watch_center = _pivot.global_position
 	if not silent:
 		Sfx.play_at(&"voice_hit", global_position, 2.0, 20.0)
@@ -279,9 +300,11 @@ func apply_state(state: Dictionary) -> void:
 	_loaded.assign(state.loaded)
 	ammo = _loaded.count(true)
 	reload_left = state.reload_left
-	_filled = 0 if reload_left > 0.0 else weapon.tubes
+	_filled = 0
 	for i in weapon.tubes:
 		_tips.get_child(i).visible = _loaded[i]
+	if reload_left > 0.0:
+		_put_tips_back(false)
 	apply_remote(state.position, state.turn, state.air, state.aim)
 	orientation = _target_orientation
 	_snap()
@@ -429,19 +452,42 @@ func fire_hook(at: Vector3) -> void:
 	GameManager.send_hook(player_id, life, true, end, kind, index)
 
 
-func dash(side: float) -> void:
+func recoil(push: Vector3) -> void:
+	if not active or stuck:
+		return
+	if not airborne and push.dot(_up) > RECOIL_HOP_SPEED:
+		_leave_surface()
+	if airborne:
+		velocity += push
+		return
+	var along := push.slide(_up)
+	velocity += along
+	_recoil += along
+
+
+func dash(direction: Vector3) -> void:
 	if ability != PlayerInfo.Ability.THRUSTERS or dash_cooldown > 0.0 or stuck or not active or GameManager.state != GameManager.State.PLAYING:
 		return
-	start_dash(side)
-	GameManager.send_dash(player_id, side)
+	if not airborne:
+		if direction.normalized().dot(_up) > DASH_LIFT:
+			_leave_surface()
+		else:
+			direction = direction.slide(_up)
+	if direction.length() < 0.05:
+		direction = -orientation.z
+	start_dash(direction.normalized())
+	GameManager.send_dash(player_id, _dash_direction)
 
 
-func start_dash(side: float) -> void:
-	_dash_side = side
+func start_dash(direction: Vector3) -> void:
+	_dash_direction = direction
 	_dash_left = DASH_TIME
 	dash_cooldown = DASH_COOLDOWN
-	var burning := _left_thruster if side > 0.0 else _right_thruster
-	burning.burn(DASH_TIME)
+	var local := orientation.inverse() * direction
+	if local.x > -THRUSTER_SHARE:
+		_left_thruster.burn(DASH_TIME, local)
+	if local.x < THRUSTER_SHARE:
+		_right_thruster.burn(DASH_TIME, local)
 	Sfx.play_at(&"dash", global_position, 0.0, 18.0)
 
 
@@ -481,6 +527,14 @@ func look_direction() -> Vector3:
 	return -(_view * Basis(Vector3.RIGHT, _pitch)).z
 
 
+func dash_direction(keys: Vector2) -> Vector3:
+	var steps := Vector3(keys.x, 0.0, keys.y) if keys.length() > 0.1 else Vector3.FORWARD
+	var direction := _view * Basis(Vector3.RIGHT, _pitch) * steps
+	if not airborne and (steps.z >= 0.0 or direction.normalized().dot(_up) <= DASH_LIFT):
+		direction = orientation * steps
+	return direction.normalized()
+
+
 func shown_position() -> Vector3:
 	if Engine.get_physics_frames() - _snap_tick < SNAP_TICKS:
 		return global_position
@@ -517,6 +571,10 @@ func _input(event: InputEvent) -> void:
 	if event is InputEventMouseButton and not event.pressed:
 		_watch_dragging = false
 	elif event is InputEventMouseMotion and (_watch_dragging or Input.mouse_mode == Input.MOUSE_MODE_CAPTURED):
+		if _looking:
+			_look_offset -= event.relative * TURN_PER_PIXEL
+			_look_offset.y = clampf(_look_offset.y, PITCH_DOWN_LIMIT, PITCH_UP_LIMIT)
+			return
 		var turn: float = -event.relative.x * TURN_PER_PIXEL
 		_watch_yaw = wrapf(_watch_yaw + turn, -PI, PI)
 		_view = Basis(_view.y, turn) * _view
@@ -546,8 +604,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			PlayerInfo.Ability.HOOK:
 				fire_hook(aim_point())
 			PlayerInfo.Ability.THRUSTERS:
-				var held := Input.get_axis("move_left", "move_right")
-				dash(signf(held) if held != 0.0 else _dash_side)
+				dash(dash_direction(Input.get_vector("move_left", "move_right", "move_up", "move_down")))
 			_:
 				GameManager.request_web(aim_point())
 
@@ -562,16 +619,22 @@ func _process(delta: float) -> void:
 	_update_pivot()
 	_dip = lerpf(_dip, -CROUCH_DEPTH * _landing_dip, 1.0 - exp(-20.0 * delta))
 	_body.position.y = _dip + RAISE_LIFT * _raise
-	var lean := -DASH_LEAN * _dash_side if _dash_left > 0.0 else 0.0
-	_lean = lerpf(_lean, lean, 1.0 - exp(-LEAN_SPEED * delta))
-	_body.rotation = Vector3(RAISE_ANGLE * _raise, 0.0, _lean)
+	var lean := Vector2.ZERO
+	if _dash_left > 0.0:
+		var local := orientation.inverse() * _dash_direction
+		lean = Vector2(local.z, -local.x) * DASH_LEAN
+	_lean = _lean.lerp(lean, 1.0 - exp(-LEAN_SPEED * delta))
+	_body.rotation = Vector3(RAISE_ANGLE * _raise + _lean.x, 0.0, _lean.y)
 	var pull := (grapple.anchor() - global_position).normalized() if grapple.is_pulling() else Vector3.ZERO
 	_legs.animate(delta, motion, airborne, pull)
 	_update_thread()
 	if is_local:
 		if dead:
 			_watch(delta)
-		_update_camera(delta)
+		if _looking:
+			_look(delta)
+		else:
+			_update_camera(delta)
 		if not dead:
 			aim = (aim_point() - _launcher.global_position).normalized()
 	_turn_launcher(delta)
@@ -602,8 +665,6 @@ func _physics_process(delta: float) -> void:
 		move = Input.get_vector("move_left", "move_right", "move_up", "move_down")
 	if stuck:
 		move = Vector2.ZERO
-	elif _dash_left > 0.0:
-		move = Vector2(_dash_side, 0.0)
 	if grapple.is_pulling():
 		_pull(delta)
 	elif airborne:
@@ -647,11 +708,7 @@ func _count_down(delta: float) -> void:
 			velocity = velocity.limit_length(DASH_LEAVE_SPEED)
 	if reload_left > 0.0:
 		reload_left = maxf(reload_left - delta, 0.0)
-		var filled := roundi((1.0 - reload_left / weapon.reload_time) * weapon.tubes)
-		while _filled < filled:
-			_tips.get_child(_filled).show()
-			Sfx.play_at(&"reload_tube", _launcher.global_position, 1.0, 9.0, 0.85 + 0.05 * _filled)
-			_filled += 1
+		_put_tips_back(true)
 		if reload_left == 0.0:
 			_fill_magazine()
 			Sfx.play_at(&"reload_done", _launcher.global_position, -4.0, 9.0)
@@ -677,9 +734,19 @@ func _fill_magazine() -> void:
 	ammo = weapon.tubes
 	_loaded.resize(weapon.tubes)
 	_loaded.fill(true)
-	_filled = weapon.tubes
 	for tip: Node3D in _tips.get_children():
 		tip.show()
+
+
+func _put_tips_back(loud: bool) -> void:
+	var empty := range(weapon.tubes).filter(func(tube: int) -> bool: return not _loaded[tube])
+	var done := (1.0 - reload_left / weapon.reload_time) / TIPS_BACK_AT
+	var filled := mini(floori(done * empty.size()), empty.size())
+	while _filled < filled:
+		_tips.get_child(empty[_filled]).show()
+		if loud:
+			Sfx.play_at(&"reload_tube", _launcher.global_position, 1.0, 9.0, 0.85 + 0.05 * _filled)
+		_filled += 1
 
 
 func _struggle() -> void:
@@ -701,6 +768,8 @@ func _break_free() -> void:
 func _crawl(delta: float, move: Vector2) -> void:
 	var frame := _turn_between(orientation.y, _up, orientation.x) * orientation
 	var wish := frame * Vector3(move.x, 0.0, move.y)
+	if _dash_left > 0.0:
+		wish = _dash_direction.slide(_up).normalized()
 	var surface := _probe(wish, frame)
 	if surface.is_empty():
 		_leave_surface()
@@ -708,10 +777,12 @@ func _crawl(delta: float, move: Vector2) -> void:
 	var turn := _turn_between(_up, surface.normal, frame.x)
 	_up = surface.normal
 	wish = (turn * wish).slide(_up).normalized() * wish.length()
+	_recoil = (turn * _recoil).slide(_up) * exp(-RECOIL_FADE * delta)
 	var reach := float(surface.nearest)
 	var grip := clampf(remap(reach, GRIP_SLACK, PROBE_LENGTH * 0.8, 1.0, GRIP_MIN_SPEED), GRIP_MIN_SPEED, 1.0)
-	var along := (turn * velocity).slide(_up).move_toward(wish * RUN_SPEED, RUN_ACCELERATION * delta)
+	var along := (turn * velocity).slide(_up).move_toward(wish * RUN_SPEED + _recoil, RUN_ACCELERATION * delta)
 	if _dash_left > 0.0:
+		_dash_direction = wish
 		along = wish * DASH_SPEED
 	var correction := clampf((RIDE_HEIGHT - surface.height) * RIDE_STIFFNESS, -RIDE_STIFFNESS, RIDE_STIFFNESS)
 	velocity = along * grip + _up * correction
@@ -730,7 +801,7 @@ func _fly(delta: float, move: Vector2) -> void:
 		velocity = fall + (velocity - fall) * exp(-STUCK_FALL_DAMPING * delta)
 	velocity = velocity.limit_length(MAX_FALL_SPEED)
 	if _dash_left > 0.0:
-		velocity = orientation.x * _dash_side * DASH_SPEED
+		velocity = _dash_direction * DASH_SPEED
 	var incoming := velocity
 	move_and_slide()
 	if _air_time < DETACH_TIME:
@@ -782,12 +853,17 @@ func _stop_dash() -> void:
 
 
 func _land(normal: Vector3, incoming: Vector3) -> void:
-	_dash_left = 0.0
+	_recoil = Vector3.ZERO
 	_up = normal
 	airborne = false
 	_land_sound(-incoming.dot(normal))
 	jumped = false
 	velocity = incoming.slide(normal).limit_length(RUN_SPEED)
+	if _dash_left > 0.0 and absf(_dash_direction.dot(normal)) < DASH_GLANCE:
+		_dash_direction = _dash_direction.slide(normal).normalized()
+		velocity = _dash_direction * DASH_SPEED
+	else:
+		_dash_left = 0.0
 	_landing_dip = clampf(-incoming.dot(normal) / 30.0, 0.0, 1.0)
 
 
@@ -797,6 +873,7 @@ func _leave_surface() -> void:
 	airborne = true
 	_air_time = 0.0
 	jumped = false
+	_recoil = Vector3.ZERO
 
 
 func _probe(wish: Vector3, frame: Basis) -> Dictionary:
@@ -896,8 +973,13 @@ func _update_pivot() -> void:
 
 
 func _watch(delta: float) -> void:
-	_watch_delay = maxf(_watch_delay - delta, 0.0)
-	if _watch_delay > 0.0 or not is_instance_valid(_killer) or _killer.dead:
+	var gone := not is_instance_valid(_killer) or _killer.dead
+	if not _watching:
+		if not gone and _hidden_for < WATCH_DELAY:
+			_check_sight(delta)
+		if _looking:
+			return
+	if gone or not _watching and _hidden_for < WATCH_DELAY:
 		_watching = false
 		_view = Basis(_view.y, DEAD_TURN_SPEED * delta) * _view
 		return
@@ -919,11 +1001,63 @@ func _watch(delta: float) -> void:
 	_view = _view.slerp(behind, 1.0 - exp(-WATCH_TURN_SPEED * delta)).orthonormalized()
 
 
+func _check_sight(delta: float) -> void:
+	var at := _killer.shown_position()
+	var places: Array[Vector3] = [_look_from]
+	if not _looking:
+		places = [_free_spot(_camera.global_position), _free_spot(_watch_center + orientation.y * LOOK_START)]
+	var seen := places.filter(_sees_killer)
+	_hidden_for = _hidden_for + delta if seen.is_empty() else 0.0
+	if not _looking and not seen.is_empty():
+		_looking = true
+		_look_from = seen[0]
+		_look_basis = _camera.global_basis.orthonormalized()
+	if _looking and _hidden_for >= WATCH_LOST_TIME:
+		_looking = false
+		_hidden_for = WATCH_DELAY
+		return
+	_look_at = at
+
+
+func _sees_killer(from: Vector3) -> bool:
+	var at := _killer.shown_position() - from
+	return _ray(from, at, CAMERA_MASK).is_empty() or _ray(from, at + _killer.orientation.y * LOOK_HEAD, CAMERA_MASK).is_empty()
+
+
+func _free_spot(wanted: Vector3) -> Vector3:
+	var offset := wanted - _watch_center
+	var hit := _ray(_watch_center, offset, CAMERA_MASK)
+	var spot := wanted
+	if hit:
+		spot = _watch_center + offset.normalized() * maxf(_watch_center.distance_to(hit.position) - CAMERA_MARGIN, 0.0)
+	var touch := _closest_point(spot)
+	var gap := spot.distance_to(touch)
+	if touch != spot and gap < CAMERA_MARGIN:
+		spot += (spot - touch) / gap * (CAMERA_MARGIN - gap)
+	return spot
+
+
+func _look(delta: float) -> void:
+	if not _watch_dragging:
+		_look_offset *= exp(-LOOK_BACK_SPEED * delta)
+	_camera.global_position = _camera.global_position.lerp(_look_from, 1.0 - exp(-LOOK_TURN_SPEED * delta))
+	var offset := _look_at - _camera.global_position
+	var distance := offset.length()
+	if distance > 0.1:
+		var direction := offset / distance
+		var up := Vector3.UP if absf(direction.y) < 0.98 else _look_basis.y.slide(direction).normalized()
+		_look_basis = _look_basis.slerp(Basis.looking_at(direction, up), 1.0 - exp(-LOOK_TURN_SPEED * delta)).orthonormalized()
+	_camera.global_basis = Basis(Vector3.UP, _look_offset.x) * _look_basis * Basis(Vector3.RIGHT, _look_offset.y)
+	var fov := clampf(rad_to_deg(2.0 * atan(LOOK_FRAME / maxf(distance, 0.1))), LOOK_FOV_MIN, CAMERA_FOV)
+	_camera.fov = lerpf(_camera.fov, fov, 1.0 - exp(-LOOK_TURN_SPEED * delta))
+
+
 func _stop_watching() -> void:
 	if _watching and is_instance_valid(_killer):
 		_killer._name_label.visible = not _killer.dead
 	_killer = null
 	_watching = false
+	_looking = false
 	_watch_dragging = false
 	_watch_tilt = 0.0
 	_glide = 1.0
