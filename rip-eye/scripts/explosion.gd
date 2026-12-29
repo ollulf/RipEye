@@ -17,7 +17,7 @@ func _ready() -> void:
 	_light.omni_range *= weapon.blast_size
 	for particles: CPUParticles3D in find_children("*", "CPUParticles3D"):
 		particles.emitting = true
-	Sfx.play_at(weapon.explosion_sound, global_position, 3.0, 38.0)
+	Sfx.play_at(weapon.explosion_sound, global_position, weapon.explosion_db, weapon.explosion_size)
 	_light.light_energy = FLASH_ENERGY
 	_ball.scale = Vector3.ONE * 0.5
 	var tween := create_tween().set_parallel()

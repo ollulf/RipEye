@@ -370,7 +370,7 @@ func use_rocket(tube: int) -> void:
 	_tips.get_child(tube).hide()
 	_kick = KICK_DISTANCE
 	_blast.restart()
-	Sfx.play_at(weapon.fire_sound, _launcher.global_position, -2.0, 20.0)
+	Sfx.play_at(weapon.fire_sound, _launcher.global_position, weapon.fire_db, weapon.fire_size)
 	ammo = _loaded.count(true)
 	if ammo == 0:
 		start_reload()

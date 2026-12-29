@@ -9,21 +9,24 @@ static var LIST: Array[Weapon] = [
 		"launcher": "res://scenes/launchers/normal.tscn", "rocket": "res://scenes/rocket.tscn",
 		"tubes": 8, "reload_time": 2.0, "bot_reload_below": 4, "speed": 80.0,
 		"kill_radius": 4.0, "push_radius": 13.0, "push": 30.0, "prop_push": 38.0, "explosion": "res://scenes/explosion.tscn", "blast_size": 1.0,
-		"fire_sound": &"rocket_fire", "explosion_sound": &"explosion",
+		"tube_scale": 0.45, "fire_sound": &"rocket_fire", "fire_db": -2.0, "fire_size": 20.0,
+		"explosion_sound": &"explosion", "explosion_db": 3.0, "explosion_size": 38.0,
 	}),
 	Weapon.new({
 		"kind": Kind.DOUBLE, "name": "Double", "text": "2 fast rockets",
 		"launcher": "res://scenes/launchers/double.tscn", "rocket": "res://scenes/rocket_fast.tscn",
 		"tubes": 2, "reload_time": 1.3, "bot_reload_below": 2, "speed": 130.0,
 		"kill_radius": 3.0, "push_radius": 13.0, "push": 30.0, "prop_push": 38.0, "explosion": "res://scenes/explosion.tscn", "blast_size": 0.8,
-		"fire_sound": &"rocket_fire", "explosion_sound": &"explosion",
+		"tube_scale": 0.45, "fire_sound": &"rocket_fire_fast", "fire_db": -2.0, "fire_size": 18.0,
+		"explosion_sound": &"explosion", "explosion_db": 3.0, "explosion_size": 38.0,
 	}),
 	Weapon.new({
 		"kind": Kind.BIG, "name": "Big", "text": "1 huge blast",
 		"launcher": "res://scenes/launchers/big.tscn", "rocket": "res://scenes/rocket_big.tscn",
 		"tubes": 1, "reload_time": 2.5, "bot_reload_below": 1, "speed": 55.0,
-		"kill_radius": 8.0, "push_radius": 20.0, "push": 45.0, "prop_push": 57.0, "explosion": "res://scenes/explosion.tscn", "blast_size": 1.8,
-		"fire_sound": &"rocket_fire", "explosion_sound": &"explosion",
+		"kill_radius": 8.0, "push_radius": 20.0, "push": 45.0, "prop_push": 57.0, "explosion": "res://scenes/explosion_big.tscn", "blast_size": 1.0,
+		"tube_scale": 0.75, "fire_sound": &"rocket_fire_big", "fire_db": 0.0, "fire_size": 26.0,
+		"explosion_sound": &"explosion_big", "explosion_db": 2.0, "explosion_size": 50.0,
 	}),
 ]
 
@@ -44,8 +47,13 @@ var push := 1.0
 var prop_push := 1.0
 var explosion := ""
 var blast_size := 1.0
+var tube_scale := 1.0
 var fire_sound := &""
+var fire_db := 0.0
+var fire_size := 1.0
 var explosion_sound := &""
+var explosion_db := 0.0
+var explosion_size := 1.0
 
 
 func _init(values: Dictionary) -> void:
@@ -72,6 +80,7 @@ func make_rocket() -> Rocket:
 	var made: Rocket = _scene(rocket).instantiate()
 	made.weapon = self
 	made.speed = speed
+	made.tube_scale = tube_scale
 	return made
 
 
