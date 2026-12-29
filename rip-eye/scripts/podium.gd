@@ -1,6 +1,8 @@
 extends Node3D
 
-const WIN_TIME := 1.8
+const WIN_TIME := 2.0
+const SOUND_DB := -5.0
+const CONFETTI_DELAY := 0.75
 const FOV := 45.0
 const FAR := 2000.0
 const MAX_ON_STAGE := 3
@@ -25,6 +27,8 @@ const MARK_HEIGHT := 3.7
 const MARK_BOB := 0.25
 const CONFETTI_COLORS := [Color("ffcf6e"), Color("ff6b5a"), Color("5ab0ff"), Color("7ddb6b"), Color("d58bff")]
 const CONFETTI_COUNT := 220
+const BURST_COUNT := 110
+const BURST_SPOTS := [Vector3(-10.5, 1.0, 1.5), Vector3(10.5, 1.0, 1.5)]
 const CONFETTI_TIME := 6.0
 
 var _results: Array[PlayerInfo] = []
@@ -33,6 +37,7 @@ var _time := 0.0
 var _figures: Array[SpiderFigure] = []
 var _mark: Label3D
 var _camera: Camera3D
+var _confetti: Array[CPUParticles3D] = []
 
 
 func _ready() -> void:
@@ -77,6 +82,10 @@ func _process(delta: float) -> void:
 			_open()
 		return
 	_time += delta
+	if _time >= CONFETTI_DELAY and not _confetti.is_empty():
+		for confetti in _confetti:
+			confetti.emitting = true
+		_confetti.clear()
 	for figure in _figures:
 		figure.dance(delta)
 	if _mark:
@@ -101,7 +110,7 @@ func _open() -> void:
 	_build_screen()
 	_process(0.0)
 	if Sfx.VARIANTS.has(&"podium"):
-		Sfx.play(&"podium")
+		Sfx.play(&"podium", 0.0, SOUND_DB)
 
 
 func _clear_match() -> void:
@@ -180,19 +189,35 @@ func _build_confetti() -> void:
 	ramp.interpolation_mode = Gradient.GRADIENT_INTERPOLATE_CONSTANT
 	ramp.offsets = PackedFloat32Array(range(CONFETTI_COLORS.size()).map(func(i: int) -> float: return i / float(CONFETTI_COLORS.size())))
 	ramp.colors = PackedColorArray(CONFETTI_COLORS)
+	var rain := _make_confetti(paper, ramp, CONFETTI_COUNT)
+	rain.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
+	rain.emission_box_extents = Vector3(15.0, 2.0, 7.0)
+	rain.position = Vector3(0.0, 17.0, 2.0)
+	rain.direction = Vector3.DOWN
+	rain.spread = 40.0
+	rain.initial_velocity_min = 1.5
+	rain.initial_velocity_max = 4.0
+	rain.gravity = Vector3(0.0, -0.4, 0.0)
+	for spot: Vector3 in BURST_SPOTS:
+		var burst := _make_confetti(paper, ramp, BURST_COUNT)
+		burst.one_shot = true
+		burst.explosiveness = 1.0
+		burst.position = spot
+		burst.direction = Vector3(-signf(spot.x) * 0.35, 1.0, 0.0)
+		burst.spread = 24.0
+		burst.initial_velocity_min = 14.0
+		burst.initial_velocity_max = 30.0
+		burst.damping_min = 9.0
+		burst.damping_max = 13.0
+		burst.gravity = Vector3(0.0, -6.0, 0.0)
+
+
+func _make_confetti(paper: Mesh, ramp: Gradient, count: int) -> CPUParticles3D:
 	var confetti := CPUParticles3D.new()
+	confetti.emitting = false
 	confetti.mesh = paper
-	confetti.amount = CONFETTI_COUNT
+	confetti.amount = count
 	confetti.lifetime = CONFETTI_TIME
-	confetti.preprocess = CONFETTI_TIME * 0.4
-	confetti.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
-	confetti.emission_box_extents = Vector3(15.0, 2.0, 7.0)
-	confetti.position = Vector3(0.0, 17.0, 2.0)
-	confetti.direction = Vector3.DOWN
-	confetti.spread = 40.0
-	confetti.initial_velocity_min = 1.5
-	confetti.initial_velocity_max = 4.0
-	confetti.gravity = Vector3(0.0, -0.4, 0.0)
 	confetti.particle_flag_rotate_y = true
 	confetti.angle_max = 360.0
 	confetti.angular_velocity_min = -320.0
@@ -200,6 +225,8 @@ func _build_confetti() -> void:
 	confetti.color_initial_ramp = ramp
 	confetti.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(confetti)
+	_confetti.append(confetti)
+	return confetti
 
 
 func _build_screen() -> void:
