@@ -31,7 +31,7 @@ const LOADOUT_TIME := 10.0
 const LOCK_TIMEOUT := 1.0
 const MATCH_TIME := 180.0
 const LOAD_TIMEOUT := 10.0
-const RESULT_TIME := 4.0
+const RESULT_TIME := 8.0
 const HIT_POINTS := 1
 const CROWN_POINTS := 2
 
