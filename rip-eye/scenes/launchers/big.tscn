@@ -1,0 +1,47 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="ArrayMesh" path="res://models/launcher_pod_big.res" id="1_pod"]
+[ext_resource type="ArrayMesh" path="res://models/launcher_tip_big.res" id="2_tip"]
+[ext_resource type="Material" path="res://materials/rocket_puff.tres" id="3_puff"]
+
+[sub_resource type="QuadMesh" id="QuadMesh_puff"]
+material = ExtResource("3_puff")
+
+[sub_resource type="Curve" id="Curve_puff"]
+_data = [Vector2(0, 0.29411766), 0.0, 0.0, 0, 0, Vector2(1, 1), 0.0, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="Gradient" id="Gradient_puff"]
+offsets = PackedFloat32Array(0, 0.12, 1)
+colors = PackedColorArray(1, 0.5, 0.15, 0.9, 0.95, 0.92, 0.88, 0.7, 0.8, 0.8, 0.8, 0)
+
+[node name="Pod" type="MeshInstance3D"]
+mesh = ExtResource("1_pod")
+
+[node name="Tips" type="Node3D" parent="."]
+
+[node name="Tip1" type="MeshInstance3D" parent="Tips"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.86, -1.18)
+mesh = ExtResource("2_tip")
+
+[node name="Blast" type="CPUParticles3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.86, 0.95)
+cast_shadow = 0
+emitting = false
+amount = 30
+lifetime = 0.7
+one_shot = true
+explosiveness = 0.9
+mesh = SubResource("QuadMesh_puff")
+direction = Vector3(0, 0, 1)
+spread = 26.0
+gravity = Vector3(0, 0.8, 0)
+initial_velocity_min = 3.0
+initial_velocity_max = 10.0
+damping_min = 8.0
+damping_max = 14.0
+angle_max = 360.0
+scale_amount_min = 1.9
+scale_amount_max = 2.9
+scale_amount_curve = SubResource("Curve_puff")
+color_ramp = SubResource("Gradient_puff")
