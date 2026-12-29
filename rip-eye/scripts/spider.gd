@@ -168,6 +168,7 @@ func setup(info: PlayerInfo, spawn_position: Vector3) -> void:
 	player_id = info.id
 	slot = info.slot
 	ability = info.ability
+	SpiderColors.apply(_body, info.colors)
 	_thrusters.visible = ability == PlayerInfo.Ability.THRUSTERS
 	is_local = info.id == NetworkManager.my_id()
 	is_simulated = is_local or (info.is_bot() and NetworkManager.is_host())

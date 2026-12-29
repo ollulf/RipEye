@@ -27,6 +27,11 @@ func _process(delta: float) -> void:
 		blink()
 
 
+func set_lid(color: Color) -> void:
+	for eye: MeshInstance3D in get_children():
+		eye.material_override.set_shader_parameter(&"lid", color)
+
+
 func blink() -> void:
 	var twice := randf() < DOUBLE_CHANCE
 	_pause = randf_range(PAUSE_MIN, PAUSE_MAX)

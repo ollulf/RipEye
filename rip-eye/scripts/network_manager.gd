@@ -11,7 +11,7 @@ const NAME_MAX := 16
 const DEFAULT_NAME := "Player"
 const CONNECT_TIMEOUT := 8.0
 const REJECT_GRACE := 1.0
-const PROTOCOL_VERSION := 10
+const PROTOCOL_VERSION := 11
 const BOT_NAMES := ["Webster", "Fluffy", "Itsy", "Bitsy", "Tickles", "Fang", "Silky", "Boris"]
 
 var port := PORT
@@ -51,6 +51,7 @@ func host(player_name: String) -> void:
 	multiplayer.multiplayer_peer = peer
 	players[1] = PlayerInfo.create(1, clean_name(player_name), 0)
 	players[1].ability = Settings.ability as PlayerInfo.Ability
+	players[1].colors = Settings.colors
 	map = Settings.map
 	joined.emit()
 	players_changed.emit()
@@ -89,6 +90,17 @@ func choose_ability(ability: PlayerInfo.Ability) -> void:
 		_request_ability.rpc_id(1, ability)
 
 
+func choose_colors(colors: PackedInt32Array) -> void:
+	if not SpiderColors.is_valid(colors):
+		return
+	Settings.colors = colors
+	Settings.save_settings()
+	if is_host():
+		_set_colors(1, colors)
+	elif in_session():
+		_request_colors.rpc_id(1, colors)
+
+
 func choose_map(index: int) -> void:
 	if not is_host() or GameManager.state != GameManager.State.LOBBY or index < 0 or index >= Level.MAPS.size():
 		return
@@ -110,6 +122,7 @@ func add_bot() -> void:
 		id -= 1
 	players[id] = PlayerInfo.create(id, _free_bot_name(), _free_slot())
 	players[id].ability = PlayerInfo.Ability.values().pick_random()
+	players[id].colors = _free_colors(id)
 	sync_players()
 
 
@@ -194,6 +207,25 @@ func _set_ability(id: int, ability: int) -> void:
 	sync_players()
 
 
+func _set_colors(id: int, colors: PackedInt32Array) -> void:
+	if GameManager.state != GameManager.State.LOBBY or not players.has(id) or not SpiderColors.is_valid(colors):
+		return
+	players[id].colors = colors
+	_recolor_bots(id)
+	sync_players()
+
+
+func _recolor_bots(id: int) -> void:
+	for info: PlayerInfo in players.values():
+		if info.is_bot() and info.colors[SpiderColors.Part.FUR] == players[id].colors[SpiderColors.Part.FUR]:
+			info.colors = _free_colors(info.id)
+
+
+func _free_colors(id: int) -> PackedInt32Array:
+	var others := players.values().filter(func(info: PlayerInfo) -> bool: return info.id != id)
+	return SpiderColors.free_scheme(others.map(func(info: PlayerInfo) -> PackedInt32Array: return info.colors))
+
+
 func _free_bot_name() -> String:
 	var used := players.values().map(func(info: PlayerInfo) -> String: return info.name)
 	var free := BOT_NAMES.filter(func(bot_name: String) -> bool: return not used.has(bot_name))
@@ -206,7 +238,7 @@ func _last_bot() -> int:
 
 
 func _on_connected_to_server() -> void:
-	_register.rpc_id(1, Settings.player_name, PROTOCOL_VERSION)
+	_register.rpc_id(1, Settings.player_name, PROTOCOL_VERSION, Settings.colors)
 
 
 func _on_connection_failed() -> void:
@@ -229,7 +261,7 @@ func _on_peer_disconnected(id: int) -> void:
 
 
 @rpc("any_peer", "call_remote", "reliable")
-func _register(player_name: String, version: int) -> void:
+func _register(player_name: String, version: int, colors := PackedInt32Array()) -> void:
 	if not is_host():
 		return
 	var id := multiplayer.get_remote_sender_id()
@@ -249,6 +281,9 @@ func _register(player_name: String, version: int) -> void:
 	if players.size() >= MAX_PLAYERS:
 		players.erase(_last_bot())
 	players[id] = PlayerInfo.create(id, clean_name(player_name), _free_slot())
+	if SpiderColors.is_valid(colors):
+		players[id].colors = colors
+	_recolor_bots(id)
 	sync_players()
 
 
@@ -256,6 +291,12 @@ func _register(player_name: String, version: int) -> void:
 func _request_ability(ability: int) -> void:
 	if is_host():
 		_set_ability(multiplayer.get_remote_sender_id(), ability)
+
+
+@rpc("any_peer", "call_remote", "reliable")
+func _request_colors(colors: PackedInt32Array) -> void:
+	if is_host():
+		_set_colors(multiplayer.get_remote_sender_id(), colors)
 
 
 func _drop_later(id: int) -> void:

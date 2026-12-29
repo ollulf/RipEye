@@ -14,6 +14,7 @@ var name := ""
 var slot := 0
 var score := 0
 var ability := Ability.WEB
+var colors := SpiderColors.default_colors()
 
 
 static func create(player_id: int, player_name: String, player_slot: int) -> PlayerInfo:
@@ -28,11 +29,12 @@ static func from_array(data: Array) -> PlayerInfo:
 	var info := create(data[0], data[1], data[2])
 	info.score = data[3]
 	info.ability = data[4]
+	info.colors = data[5]
 	return info
 
 
 func to_array() -> Array:
-	return [id, name, slot, score, ability]
+	return [id, name, slot, score, ability, colors]
 
 
 func is_bot() -> bool:

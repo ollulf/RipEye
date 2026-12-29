@@ -8,10 +8,13 @@ var _maps: Array[Button] = []
 var _status: Label
 var _bot_button: Button
 var _start_button: Button
+var _color_panel: ColorPanel
 
 
 func _ready() -> void:
 	_build()
+	_color_panel = ColorPanel.new()
+	add_child(_color_panel)
 	NetworkManager.players_changed.connect(_refresh)
 	_refresh()
 
@@ -23,7 +26,7 @@ func _build() -> void:
 	var panel := PanelContainer.new()
 	center.add_child(panel)
 	var box := VBoxContainer.new()
-	box.add_theme_constant_override("separation", 14)
+	box.add_theme_constant_override("separation", 10)
 	panel.add_child(box)
 	var title := HeadlineLabel.new()
 	title.text = "Lobby"
@@ -42,10 +45,18 @@ func _build() -> void:
 	left.add_child(_list)
 	_bot_button = Button.new()
 	_bot_button.text = "Add bot"
-	_bot_button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	_bot_button.custom_minimum_size = Vector2(150, 34)
 	_bot_button.pressed.connect(NetworkManager.add_bot)
-	left.add_child(_bot_button)
+	var actions := HBoxContainer.new()
+	actions.alignment = BoxContainer.ALIGNMENT_CENTER
+	actions.add_theme_constant_override("separation", 12)
+	left.add_child(actions)
+	actions.add_child(_bot_button)
+	var customize := Button.new()
+	customize.text = "Customize spider"
+	customize.custom_minimum_size = Vector2(168, 34)
+	customize.pressed.connect(_open_colors)
+	actions.add_child(customize)
 	_build_abilities(columns)
 	_status = Label.new()
 	_status.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -101,11 +112,19 @@ func _build_abilities(columns: HBoxContainer) -> void:
 		_maps.append(button)
 
 
+func _open_colors() -> void:
+	_color_panel.open()
+
+
 func _refresh() -> void:
 	for child in _list.get_children():
 		child.queue_free()
 	for info: PlayerInfo in NetworkManager.players.values():
 		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 10)
+		var chips := ColorChips.new()
+		chips.colors = info.colors
+		row.add_child(chips)
 		var label := Label.new()
 		label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		label.text = info.name

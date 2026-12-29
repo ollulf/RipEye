@@ -42,6 +42,8 @@ func _ready() -> void:
 			Settings.ability = PlayerInfo.Ability.HOOK
 		elif arg.begins_with("--map="):
 			Settings.map = int(arg.get_slice("=", 1))
+		elif arg.begins_with("--colors="):
+			Settings.colors = PackedInt32Array(Array(arg.get_slice("=", 1).split(",")).map(func(part: String) -> int: return int(part)))
 		elif arg == "--thrusters":
 			Settings.ability = PlayerInfo.Ability.THRUSTERS
 		elif arg.begins_with("--bots="):
@@ -50,7 +52,7 @@ func _ready() -> void:
 			GameManager.score_to_win = int(arg.get_slice("=", 1))
 		elif arg.begins_with("--players="):
 			_expected = int(arg.get_slice("=", 1))
-	GameManager.match_began.connect(func() -> void: _log("match began"))
+	GameManager.match_began.connect(_on_match_began)
 	GameManager.match_finished.connect(_on_match_finished)
 	GameManager.spider_hit.connect(func(attacker: int, victim: int, _life: int) -> void: _log("%s hit %s" % [NetworkManager.players[attacker].name, NetworkManager.players[victim].name]))
 	NetworkManager.joined.connect(func() -> void: _log("joined"))
@@ -156,6 +158,18 @@ func _on_rocket_fired(_id: int, by: int, _from: Vector3, _dir: Vector3, tube: in
 	for spider: Spider in get_tree().root.find_children("*", "Spider", true, false):
 		if spider.player_id == by and spider.grapple.is_busy():
 			_hooked_shots += 1
+
+
+func _on_match_began() -> void:
+	_log("match began")
+	var looks := []
+	for spider: Spider in get_tree().root.find_children("*", "Spider", true, false):
+		var fur: ShaderMaterial = spider.get_node("Pivot/Body/Legs/Fur").material_override
+		var main: Color = fur.get_shader_parameter(&"main_color")
+		var info := NetworkManager.players[spider.player_id]
+		looks.append("%s %s fur %s" % [info.name, info.colors, main.to_html(false)])
+	looks.sort()
+	_log("colors seen: %s" % " | ".join(looks))
 
 
 func _on_match_finished(winner_id: int) -> void:
