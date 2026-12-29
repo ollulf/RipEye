@@ -54,7 +54,7 @@ mesh = SubResource("CylinderMesh_fa8w1")
 [node name="Trail" type="CPUParticles3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 1.6)
 cast_shadow = 0
-amount = 130
+amount = 200
 lifetime = 0.7
 mesh = SubResource("QuadMesh_1nvrn")
 direction = Vector3(0, 0, 1)

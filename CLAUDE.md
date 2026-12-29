@@ -30,6 +30,8 @@ Godot 4.5 3D multiplayer game (GDScript, GL Compatibility, Jolt), spiders with r
 - Fur is 16 shells in one mesh (`models/spider_fur.res`, `shaders/fur.gdshader`): rest position in CUSTOM0, shell and hair length in UV2. Models face outward with clockwise triangles.
 - A dead spider stays until it respawns: `Spider._tumble` drops it onto its back, `SpiderLegs.curl` folds the legs, the eyes close, the launcher is hidden. Every peer works this out itself.
 - Loadout: Start opens `State.LOADOUT` for `LOADOUT_TIME` (10 s, `LoadoutPanel`); at 0 the host locks the choices, waits for every peer (`_loadout_ready`) and loads the arena. The preview spider dances to `Music.menu_beat()`; `MENU_BPM` belongs to the menu track.
+- Behind the loadout screen `MapBackdrop` shows the chosen map (`Level.MAPS[n].view`) without script, collision or physics; the lobby starts loading it in the background. `SpiderPreview.new(true)` is see-through.
+- Bots fire salvos with launchers whose `bot_salvo_max` is above 1 (`BotBrain._continue_salvo`).
 - The last 15 seconds play `time_*` sounds from `match_hud.gd`.
 - Kill cam: while dead the camera stays at the place of death and looks at the killer; once the view is blocked for 0.4 s it follows them (`Spider._watch`). `die` gets the killer.
 - Every shot pushes the shooter back (`Weapon.recoil`), applied where the spider is simulated.

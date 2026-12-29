@@ -3,8 +3,8 @@ extends Node3D
 
 const WORLD_LAYER := 1
 const MAPS := [
-	{"name": "Box", "scene": "res://scenes/level.tscn"},
-	{"name": "Workshop", "scene": "res://scenes/workshop.tscn"},
+	{"name": "Box", "scene": "res://scenes/level.tscn", "view": {"from": Vector3(-29.0, 16.0, 79.0), "to": Vector3(8.7, 14.0, -33.0)}},
+	{"name": "Workshop", "scene": "res://scenes/workshop.tscn", "view": {"from": Vector3(-40.0, 12.0, -36.0), "to": Vector3(80.0, 20.0, 32.0)}},
 ]
 const FRICTION := 0.6
 const SURFACES_META := &"surfaces"

@@ -7,7 +7,7 @@ static var LIST: Array[Weapon] = [
 	Weapon.new({
 		"kind": Kind.NORMAL, "name": "Standard", "text": "8 rockets",
 		"launcher": "res://scenes/launchers/normal.tscn", "rocket": "res://scenes/rocket.tscn",
-		"tubes": 8, "reload_time": 2.0, "bot_reload_below": 4, "speed": 80.0, "recoil": 3.0,
+		"tubes": 8, "reload_time": 2.0, "bot_reload_below": 4, "bot_salvo_min": 3, "bot_salvo_max": 4, "speed": 80.0, "recoil": 3.0,
 		"kill_radius": 4.0, "push_radius": 13.0, "push": 30.0, "prop_push": 38.0, "explosion": "res://scenes/explosion.tscn", "blast_size": 1.0,
 		"tube_scale": 0.45, "fire_sound": &"rocket_fire", "fire_db": -2.0, "fire_size": 20.0,
 		"explosion_sound": &"explosion", "explosion_db": 3.0, "explosion_size": 38.0,
@@ -15,7 +15,7 @@ static var LIST: Array[Weapon] = [
 	Weapon.new({
 		"kind": Kind.DOUBLE, "name": "Double", "text": "2 fast rockets",
 		"launcher": "res://scenes/launchers/double.tscn", "rocket": "res://scenes/rocket_fast.tscn",
-		"tubes": 2, "reload_time": 1.3, "bot_reload_below": 2, "speed": 130.0, "recoil": 4.0,
+		"tubes": 2, "reload_time": 1.3, "bot_reload_below": 2, "speed": 200.0, "recoil": 4.0,
 		"kill_radius": 3.0, "push_radius": 13.0, "push": 30.0, "prop_push": 38.0, "explosion": "res://scenes/explosion.tscn", "blast_size": 0.8,
 		"tube_scale": 0.45, "fire_sound": &"rocket_fire_fast", "fire_db": -2.0, "fire_size": 18.0,
 		"explosion_sound": &"explosion", "explosion_db": 3.0, "explosion_size": 38.0,
@@ -40,6 +40,8 @@ var rocket := ""
 var tubes := 1
 var reload_time := 1.0
 var bot_reload_below := 1
+var bot_salvo_min := 1
+var bot_salvo_max := 1
 var speed := 1.0
 var recoil := 0.0
 var kill_radius := 1.0

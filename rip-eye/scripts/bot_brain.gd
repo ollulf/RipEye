@@ -22,6 +22,9 @@ const HIDDEN_PENALTY := 45.0
 const REACTION_TIME := 1.0
 const FIRE_PAUSE_MIN := 1.0
 const FIRE_PAUSE_MAX := 2.4
+const SALVO_GAP := 0.16
+const SALVO_REST := 0.4
+const SALVO_SPREAD := 1.2
 const AIM_ERROR := 0.095
 const AIM_ERROR_MIN := 1.4
 const LEAD_SHARE := 0.6
@@ -54,6 +57,8 @@ var _sees_target := false
 var _seen_for := 0.0
 var _think_left := 0.0
 var _fire_left := 0.0
+var _salvo_left := 0
+var _salvo_gap := 0.0
 var _jump_left := 0.0
 var _hook_left := randf_range(1.0, HOOK_PAUSE_MAX)
 var _struggle_left := 0.0
@@ -85,6 +90,7 @@ func _physics_process(delta: float) -> void:
 		return
 	if _spider.dead:
 		_target = null
+		_salvo_left = 0
 		return
 	_think_left -= delta
 	if _think_left <= 0.0:
@@ -124,6 +130,7 @@ func _hunt() -> void:
 
 
 func _calm_down() -> void:
+	_salvo_left = 0
 	_mood = Mood.REST if randf() < REST_CHANCE else Mood.STROLL
 	_mood_left = randf_range(CALM_TIME_MIN, CALM_TIME_MAX)
 	_pick_stroll_goal()
@@ -177,6 +184,7 @@ func _think() -> void:
 			_sees_target = visible
 	if _target != previous:
 		_seen_for = 0.0
+		_salvo_left = 0
 	if randf() < 0.12:
 		_side = -_side
 
@@ -272,6 +280,9 @@ func _struggle(delta: float) -> void:
 
 func _attack(delta: float) -> void:
 	_fire_left -= delta
+	if _salvo_left > 0:
+		_continue_salvo(delta)
+		return
 	if not _sees_target:
 		if _spider.ammo < _spider.weapon.bot_reload_below:
 			GameManager.reload_requested.emit(_spider.player_id)
@@ -281,12 +292,34 @@ func _attack(delta: float) -> void:
 	var distance := _spider.global_position.distance_to(_target.global_position)
 	if distance > FIRE_RANGE:
 		return
+	if _spider.ammo < _spider.weapon.bot_salvo_min and _spider.reload_left <= 0.0:
+		GameManager.reload_requested.emit(_spider.player_id)
+		return
 	_fire_left = randf_range(FIRE_PAUSE_MIN, FIRE_PAUSE_MAX)
 	if distance < WEB_RANGE and _spider.ability == PlayerInfo.Ability.WEB and _spider.web_left <= 0.0 and not _target.stuck and randf() < WEB_CHANCE:
 		GameManager.web_requested.emit(_spider.player_id, _aim_point(WebBall.WEB_SPEED))
 	elif _spider.can_fire():
-		GameManager.fire_requested.emit(_spider.player_id, randf() < 0.5, _aim_point())
+		_salvo_left = randi_range(_spider.weapon.bot_salvo_min, _spider.weapon.bot_salvo_max)
+		_fire_left += (_salvo_left - 1) * SALVO_REST
+		_salvo_gap = 0.0
+		_continue_salvo(delta)
+		return
 	_miss_again()
+
+
+func _continue_salvo(delta: float) -> void:
+	_salvo_gap -= delta
+	if _salvo_gap > 0.0:
+		return
+	if not _sees_target or _target.is_safe() or not _spider.can_fire():
+		_salvo_left = 0
+	else:
+		var scatter := Vector3(randfn(0.0, 1.0), randfn(0.0, 0.5), randfn(0.0, 1.0)) * SALVO_SPREAD if _spider.weapon.bot_salvo_max > 1 else Vector3.ZERO
+		GameManager.fire_requested.emit(_spider.player_id, randf() < 0.5, _aim_point() + scatter)
+		_salvo_left -= 1
+		_salvo_gap = SALVO_GAP
+	if _salvo_left == 0:
+		_miss_again()
 
 
 func _miss_again() -> void:

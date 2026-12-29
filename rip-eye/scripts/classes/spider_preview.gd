@@ -7,6 +7,7 @@ const FLOOR_COLOR := Color("8a6a63")
 const FLOOR_HEIGHT := -1.72
 const CAMERA_AT := Vector3(0.0, 2.7, -9.9)
 const CAMERA_LOOK := Vector3(0.0, 0.45, 0.0)
+const OPEN_CAMERA_LOOK := Vector3(0.0, -0.05, 0.0)
 const CAMERA_FOV := 42.0
 const SWAY_ANGLE := deg_to_rad(38.0)
 const SWAY_SPEED := 0.55
@@ -38,11 +39,16 @@ var _time := 0.0
 var _dragged := false
 
 
-func _init() -> void:
+var _see_through := false
+
+
+func _init(see_through := false) -> void:
+	_see_through = see_through
 	stretch = true
 	mouse_default_cursor_shape = Control.CURSOR_DRAG
 	var viewport := SubViewport.new()
 	viewport.own_world_3d = true
+	viewport.transparent_bg = see_through
 	viewport.msaa_3d = Viewport.MSAA_4X
 	viewport.handle_input_locally = false
 	add_child(viewport)
@@ -51,7 +57,7 @@ func _init() -> void:
 	viewport.add_child(_make_floor())
 	var camera := Camera3D.new()
 	camera.fov = CAMERA_FOV
-	camera.look_at_from_position(CAMERA_AT, CAMERA_LOOK)
+	camera.look_at_from_position(CAMERA_AT, OPEN_CAMERA_LOOK if see_through else CAMERA_LOOK)
 	viewport.add_child(camera)
 	var spider := SPIDER_SCENE.instantiate()
 	_body = spider.get_node("Pivot/Body")
@@ -124,7 +130,7 @@ func _gui_input(event: InputEvent) -> void:
 func _make_environment() -> WorldEnvironment:
 	var node := WorldEnvironment.new()
 	var environment := Environment.new()
-	environment.background_mode = Environment.BG_COLOR
+	environment.background_mode = Environment.BG_CLEAR_COLOR if _see_through else Environment.BG_COLOR
 	environment.background_color = BACKGROUND
 	environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	environment.ambient_light_color = Color(0.66, 0.64, 0.92)

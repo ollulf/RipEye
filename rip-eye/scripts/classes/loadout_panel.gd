@@ -1,7 +1,10 @@
 class_name LoadoutPanel
-extends CenterContainer
+extends MarginContainer
 
-const PREVIEW_SIZE := Vector2(560, 452)
+const MARGIN := 22
+const PANEL_COLOR := Color(0.09, 0.085, 0.11, 0.78)
+const PANEL_RADIUS := 8
+const OUTLINE := 8
 const BUTTON_SIZE := Vector2(170, 40)
 const CLOCK_SIZE := 34
 const CLOCK_COLOR := Color("ffcf6e")
@@ -17,33 +20,42 @@ var _shown := -1
 func _init() -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	visible = false
+	for side in ["left", "top", "right", "bottom"]:
+		add_theme_constant_override("margin_" + side, MARGIN)
 
 
 func _ready() -> void:
-	var panel := PanelContainer.new()
-	add_child(panel)
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 10)
-	panel.add_child(box)
+	add_child(box)
 	var head := HBoxContainer.new()
 	box.add_child(head)
 	var title := HeadlineLabel.new()
 	title.text = "Select your loadout"
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	title.add_theme_constant_override("outline_size", OUTLINE)
+	title.add_theme_color_override("font_outline_color", Color.BLACK)
 	head.add_child(title)
 	_clock = Label.new()
 	_clock.add_theme_font_size_override("font_size", CLOCK_SIZE)
 	_clock.add_theme_color_override("font_color", CLOCK_COLOR)
+	_clock.add_theme_constant_override("outline_size", OUTLINE)
+	_clock.add_theme_color_override("font_outline_color", Color.BLACK)
 	head.add_child(_clock)
 	var columns := HBoxContainer.new()
 	columns.add_theme_constant_override("separation", 26)
+	columns.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	box.add_child(columns)
-	_preview = SpiderPreview.new()
-	_preview.custom_minimum_size = PREVIEW_SIZE
+	_preview = SpiderPreview.new(true)
+	_preview.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	columns.add_child(_preview)
 	var right := VBoxContainer.new()
 	right.add_theme_constant_override("separation", 8)
-	columns.add_child(right)
+	var panel := PanelContainer.new()
+	panel.add_theme_stylebox_override("panel", _make_style())
+	panel.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	columns.add_child(panel)
+	panel.add_child(right)
 	_add_picker(right, "ABILITY", ChoicePicker.abilities(false))
 	_add_picker(right, "LAUNCHER", ChoicePicker.weapons(false))
 	var buttons := HBoxContainer.new()
@@ -91,6 +103,14 @@ func _add_picker(parent: Container, text: String, picker: ChoicePicker) -> void:
 	picker.picked.connect(_refresh)
 	parent.add_child(picker)
 	_pickers.append(picker)
+
+
+func _make_style() -> StyleBoxFlat:
+	var style := StyleBoxFlat.new()
+	style.bg_color = PANEL_COLOR
+	style.set_corner_radius_all(PANEL_RADIUS)
+	style.set_content_margin_all(14.0)
+	return style
 
 
 func _add_button(parent: Container, text: String) -> Button:

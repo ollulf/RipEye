@@ -12,9 +12,14 @@ var _start_button: Button
 var _color_panel: ColorPanel
 var _main: Control
 var _loadout: LoadoutPanel
+var _backdrop: MapBackdrop
+
+@onready var _background: ColorRect = $Background
 
 
 func _ready() -> void:
+	_backdrop = MapBackdrop.new()
+	add_child(_backdrop)
 	_build()
 	_color_panel = ColorPanel.new()
 	add_child(_color_panel)
@@ -31,10 +36,16 @@ func _show_state() -> void:
 	_main.visible = not choosing
 	if choosing:
 		_color_panel.hide()
+		_backdrop.open(NetworkManager.map)
 		_loadout.open()
 	else:
 		_loadout.hide()
+		_backdrop.close()
 		_refresh()
+
+
+func _process(_delta: float) -> void:
+	_background.visible = not _backdrop.is_open()
 
 
 func _build() -> void:
@@ -133,6 +144,7 @@ func _open_colors() -> void:
 
 
 func _refresh() -> void:
+	_backdrop.prepare(NetworkManager.map)
 	for child in _list.get_children():
 		child.queue_free()
 	for info: PlayerInfo in NetworkManager.players.values():
