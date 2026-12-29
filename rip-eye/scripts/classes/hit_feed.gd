@@ -10,6 +10,10 @@ const AREA_HEIGHT := 170.0
 const FIRST_STREAK := 3
 const STREAK_STEP := 5
 const MULTI_TEXTS := ["", "", "Double hit!", "Triple hit!"]
+const SOUND_ORDER := [&"", &"hit_double", &"hit_streak", &"crown_gain"]
+const SOUND_DB := {&"hit_double": -7.0, &"hit_streak": -6.0, &"crown_gain": -5.0, &"crown_lost": -8.0}
+const MIDDLE_PITCH := 1.122
+const HIGH_PITCH := 1.335
 const MULTI_COLOR := Color("ff9248")
 const STREAK_COLOR := Color("4fe0d0")
 const LOST_COLOR := Color("ff8a7a")
@@ -19,6 +23,8 @@ var _hits := VBoxContainer.new()
 var _multi := 0
 var _last_hit := -MULTI_TIME
 var _time := 0.0
+var _sound := &""
+var _pitch := 1.0
 
 
 func _init() -> void:
@@ -59,22 +65,23 @@ func show_hit(victim: PlayerInfo, points: int, streak: int, ended_streak: int) -
 		oldest.queue_free()
 	_hits.add_child(row)
 	_fade(row)
-	var sound := &""
 	if _multi > 1:
 		_call_out(&"multi", MULTI_TEXTS[_multi] if _multi < MULTI_TEXTS.size() else "%d quick hits!" % _multi, MULTI_COLOR)
-		sound = &"hit_double"
+		_want_sound(&"hit_double", HIGH_PITCH if _multi > 2 else 1.0)
 	if ended_streak >= FIRST_STREAK:
 		_call_out(&"ended", "Streak ended!", STREAK_COLOR)
-		sound = &"hit_streak"
+		_want_sound(&"hit_streak", 1.0)
 	if streak == FIRST_STREAK or streak > 0 and streak % STREAK_STEP == 0:
 		_call_out(&"streak", "%d in a row!" % streak, STREAK_COLOR)
-		sound = &"hit_streak"
-	_play(sound)
+		_want_sound(&"hit_streak", HIGH_PITCH if streak > STREAK_STEP else MIDDLE_PITCH if streak == STREAK_STEP else 1.0)
 
 
 func show_crown(won: bool) -> void:
 	_call_out(&"crown", "The crown is yours!" if won else "Crown lost!", CrownIcon.COLOR if won else LOST_COLOR)
-	_play(&"crown_gain" if won else &"crown_lost")
+	if won:
+		_want_sound(&"crown_gain", 1.0)
+	else:
+		_play(&"crown_lost", 1.0)
 
 
 static func make_label(text: String, font_size: int, color: Color) -> Label:
@@ -105,6 +112,22 @@ func _fade(control: Control) -> void:
 	tween.tween_callback(control.queue_free)
 
 
-func _play(sound: StringName) -> void:
+func _want_sound(sound: StringName, pitch: float) -> void:
+	if _sound == &"":
+		_play_wanted.call_deferred()
+	var gain := SOUND_ORDER.find(sound) - SOUND_ORDER.find(_sound)
+	if gain > 0:
+		_sound = sound
+		_pitch = pitch
+	elif gain == 0:
+		_pitch = maxf(_pitch, pitch)
+
+
+func _play_wanted() -> void:
+	_play(_sound, _pitch)
+	_sound = &""
+
+
+func _play(sound: StringName, pitch: float) -> void:
 	if Sfx.VARIANTS.has(sound):
-		Sfx.play(sound, 0.0, -5.0)
+		Sfx.play(sound, 0.0, SOUND_DB[sound], pitch)
