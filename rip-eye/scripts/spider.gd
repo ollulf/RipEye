@@ -167,6 +167,7 @@ var _colors := SpiderColors.default_colors()
 var _pod: MeshInstance3D
 var _tips: Node3D
 var _blast: CPUParticles3D
+var _own_launcher: OwnLauncher
 var _last_step := 0
 var _snap_tick := -SNAP_TICKS
 var _safe_until := 0
@@ -237,6 +238,8 @@ func setup(info: PlayerInfo, spawn_position: Vector3) -> void:
 	spawn = spawn_position
 	if is_local:
 		local = self
+		_own_launcher = OwnLauncher.new(self)
+		_own_launcher.dress(_pod)
 	_legs.stepped.connect(_on_step)
 	_fill_magazine()
 	_name_label.text = info.name
@@ -276,6 +279,9 @@ func die(new_life: int, killer: Spider, silent := false) -> void:
 	_target = position
 	_show_alive(false)
 	_body.visible = not silent
+	if not silent:
+		_eyes.knock_out()
+		FurPuff.burst(self, _colors)
 
 
 func respawn() -> void:
@@ -580,6 +586,10 @@ func heading() -> Basis:
 	return _basis_facing(flat.normalized(), up) if flat.length() > 0.05 else orientation
 
 
+func muzzle_shift() -> Vector3:
+	return _own_launcher.muzzle_shift() if _own_launcher else Vector3.ZERO
+
+
 func launcher_position() -> Vector3:
 	return _launcher.global_position
 
@@ -673,6 +683,7 @@ func _process(delta: float) -> void:
 		else:
 			_update_camera(delta)
 		if not dead:
+			_own_launcher.update(delta, _camera, _camera_reach)
 			aim = (aim_point() - _launcher.global_position).normalized()
 	_turn_launcher(delta)
 	if stuck:
@@ -766,6 +777,8 @@ func _equip(index: int) -> void:
 	_tips = _pod.get_node("Tips")
 	_blast = _pod.get_node("Blast")
 	SpiderColors.paint_launcher(_body, _colors)
+	if _own_launcher:
+		_own_launcher.dress(_pod)
 	reload_left = 0.0
 	_fill_magazine()
 
@@ -1004,8 +1017,11 @@ func _turn_launcher(delta: float) -> void:
 	if forward.cross(upright).length() > 0.05:
 		goal = Basis.looking_at(forward, upright).get_rotation_quaternion()
 	_kick = _kick * exp(-KICK_RECOVERY * delta)
-	_pod.position.z = _kick
 	_launcher.quaternion = _launcher.quaternion.slerp(goal, 1.0 - exp(-AIM_SPEED * delta))
+	if _own_launcher:
+		_own_launcher.place(_kick)
+	else:
+		_pod.position.z = _kick
 
 
 func _update_pivot() -> void:

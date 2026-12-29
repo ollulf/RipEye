@@ -9,6 +9,9 @@ const FLIGHT_SCALE := 1.2
 const TRAIL_TIME := 1.5
 const LOOP_DB := -4.0
 const GROW_TIME := 0.25
+const SHIFT_TIME := 0.3
+const OWN_SMOKE := preload("res://materials/rocket_puff_own.tres")
+const OWN_SMOKE_SIZE := 0.5
 
 var rocket_id := 0
 var owner_id := 0
@@ -21,6 +24,9 @@ var hit_radius := HIT_RADIUS
 var _velocity := Vector3.ZERO
 var _life_left := LIFE_TIME
 var _stopped := false
+var _shift := Vector3.ZERO
+var _shift_left := 0.0
+var _rest: Dictionary[Node3D, Vector3] = {}
 
 @onready var _flame: Node3D = get_node_or_null("Flame")
 @onready var _trail: CPUParticles3D = get_node_or_null("Trail")
@@ -41,7 +47,8 @@ func _ready() -> void:
 	loop.play()
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
+	_settle(delta)
 	_flame.scale = Vector3(1.0, 1.0, 1.0) * randf_range(0.75, 1.25)
 
 
@@ -52,7 +59,31 @@ func launch(id: int, shooter_id: int, start: Vector3, direction: Vector3) -> voi
 	_velocity = direction * speed
 	var up := Vector3.UP if absf(direction.y) < 0.98 else Vector3.RIGHT
 	basis = Basis.looking_at(direction, up).scaled(scale)
+	if _flame and shooter_id == NetworkManager.my_id() and Spider.local:
+		_show_as_own(Spider.local.muzzle_shift())
 	reset_physics_interpolation()
+
+
+func _show_as_own(shift: Vector3) -> void:
+	_shift = shift
+	_shift_left = SHIFT_TIME
+	for part: Node3D in [$Mesh, _flame, _trail]:
+		_rest[part] = part.position
+	_trail.material_override = OWN_SMOKE
+	_trail.scale_amount_min *= OWN_SMOKE_SIZE
+	_trail.scale_amount_max *= OWN_SMOKE_SIZE
+	_settle(0.0)
+
+
+func _settle(delta: float) -> void:
+	if _rest.is_empty():
+		return
+	_shift_left = maxf(_shift_left - delta, 0.0)
+	var offset := basis.inverse() * _shift * smoothstep(0.0, 1.0, _shift_left / SHIFT_TIME)
+	for part: Node3D in _rest:
+		part.position = _rest[part] + offset
+	if _shift_left == 0.0:
+		_rest.clear()
 
 
 func advance(delta: float, spiders: Array, from := position) -> Dictionary:
