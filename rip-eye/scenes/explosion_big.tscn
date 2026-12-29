@@ -1,0 +1,142 @@
+[gd_scene load_steps=17 format=3]
+
+[ext_resource type="Script" path="res://scripts/explosion.gd" id="1_hbmxj"]
+[ext_resource type="Material" path="res://materials/fire.tres" id="2_xfoey"]
+[ext_resource type="Material" path="res://materials/explosion_smoke.tres" id="3_v8gpv"]
+[ext_resource type="Material" path="res://materials/flash.tres" id="4_cun36"]
+
+[ext_resource type="Shader" path="res://shaders/shockwave.gdshader" id="5_wave"]
+
+[sub_resource type="QuadMesh" id="QuadMesh_4jttm"]
+material = ExtResource("2_xfoey")
+
+[sub_resource type="Gradient" id="Gradient_6smmu"]
+colors = PackedColorArray(1, 0.62, 0.2, 1, 0.7, 0.1, 0, 0)
+
+[sub_resource type="QuadMesh" id="QuadMesh_l208b"]
+material = ExtResource("3_v8gpv")
+
+[sub_resource type="Gradient" id="Gradient_dvsvq"]
+offsets = PackedFloat32Array(0, 0.18, 1)
+colors = PackedColorArray(0.35, 0.3, 0.27, 0, 0.35, 0.32, 0.3, 0.55, 0.25, 0.25, 0.25, 0)
+
+[sub_resource type="QuadMesh" id="QuadMesh_4hpr0"]
+material = ExtResource("2_xfoey")
+
+[sub_resource type="Gradient" id="Gradient_dcqkm"]
+colors = PackedColorArray(1, 0.85, 0.4, 1, 1, 0.3, 0, 0)
+
+[sub_resource type="SphereMesh" id="SphereMesh_pw7mt"]
+radius = 1.15
+height = 2.3
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_wave"]
+render_priority = 3
+shader = ExtResource("5_wave")
+shader_parameter/color = Color(1, 0.62, 0.25, 1)
+
+[sub_resource type="SphereMesh" id="SphereMesh_wave"]
+material = SubResource("ShaderMaterial_wave")
+radius = 1.0
+height = 2.0
+radial_segments = 48
+rings = 24
+
+[sub_resource type="Curve" id="Curve_wave"]
+_data = [Vector2(0, 0.15), 0.0, 3.2, 0, 0, Vector2(0.45, 1), 0.0, 0.0, 0, 0, Vector2(1, 1), 0.0, 0.0, 0, 0]
+point_count = 3
+
+[sub_resource type="Gradient" id="Gradient_wave"]
+offsets = PackedFloat32Array(0, 0.45, 1)
+colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 0.9, 1, 1, 1, 0)
+
+[node name="ExplosionBig" type="Node3D"]
+script = ExtResource("1_hbmxj")
+
+[node name="Fire" type="CPUParticles3D" parent="."]
+cast_shadow = 0
+emitting = false
+amount = 40
+lifetime = 1.1
+one_shot = true
+explosiveness = 0.95
+mesh = SubResource("QuadMesh_4jttm")
+emission_shape = 1
+emission_sphere_radius = 2.2
+direction = Vector3(0, 1, 0)
+spread = 180.0
+gravity = Vector3(0, 2, 0)
+initial_velocity_min = 10.4
+initial_velocity_max = 26
+damping_min = 20.8
+damping_max = 31.2
+angle_max = 360.0
+scale_amount_min = 8.1
+scale_amount_max = 12.6
+color_ramp = SubResource("Gradient_6smmu")
+
+[node name="Smoke" type="CPUParticles3D" parent="."]
+cast_shadow = 0
+emitting = false
+amount = 26
+lifetime = 2.4
+one_shot = true
+explosiveness = 0.95
+mesh = SubResource("QuadMesh_l208b")
+emission_shape = 1
+emission_sphere_radius = 2.2
+direction = Vector3(0, 1, 0)
+spread = 180.0
+gravity = Vector3(0, 2.5, 0)
+initial_velocity_min = 7.2
+initial_velocity_max = 18
+damping_min = 14.4
+damping_max = 21.6
+angle_max = 360.0
+scale_amount_min = 7.56
+scale_amount_max = 12.6
+color_ramp = SubResource("Gradient_dvsvq")
+
+[node name="Sparks" type="CPUParticles3D" parent="."]
+cast_shadow = 0
+emitting = false
+amount = 60
+one_shot = true
+explosiveness = 0.95
+mesh = SubResource("QuadMesh_4hpr0")
+emission_shape = 1
+emission_sphere_radius = 2.2
+direction = Vector3(0, 1, 0)
+spread = 180.0
+gravity = Vector3(0, -20, 0)
+initial_velocity_min = 27.2
+initial_velocity_max = 68
+damping_min = 10
+damping_max = 30
+angle_max = 360.0
+scale_amount_min = 0.54
+scale_amount_max = 0.9
+color_ramp = SubResource("Gradient_dcqkm")
+
+[node name="Light" type="OmniLight3D" parent="."]
+light_color = Color(1, 0.6, 0.25, 1)
+omni_range = 56.0
+
+[node name="Ball" type="MeshInstance3D" parent="."]
+material_override = ExtResource("4_cun36")
+cast_shadow = 0
+mesh = SubResource("SphereMesh_pw7mt")
+
+[node name="Wave" type="CPUParticles3D" parent="."]
+cast_shadow = 0
+amount = 1
+lifetime = 0.5
+one_shot = true
+explosiveness = 1.0
+mesh = SubResource("SphereMesh_wave")
+spread = 0.0
+gravity = Vector3(0, 0, 0)
+scale_amount_min = 8.0
+scale_amount_max = 8.0
+scale_amount_curve = SubResource("Curve_wave")
+color_ramp = SubResource("Gradient_wave")
