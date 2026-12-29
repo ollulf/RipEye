@@ -14,6 +14,7 @@ Multiplayer game made with Godot 4.5.1: spiders with rocket launchers fight in a
   - Thrusters: a quick dash to the side you are moving (A or D), 2.5 s cooldown
 - Two maps, picked by the host in the lobby: the box and a workshop
 - "Customize spider" in the lobby sets the colours of your fur, stripes and launcher
+- After a hit the camera follows whoever got you; hold a mouse button to look around
 - After a hit you respawn in 9 seconds and can swap your ability (click, or keys 1 to 3)
 - Menu: Esc
 - First to 5 hits wins

@@ -1,6 +1,8 @@
 extends Node
 
 signal match_began
+signal late_arrival(id: int)
+signal match_caught_up(spiders: Dictionary, props: PackedFloat32Array)
 signal snapshot_received(spiders: PackedFloat32Array, props: PackedFloat32Array)
 signal rocket_exploded(rocket_id: int, position: Vector3)
 signal spider_moved(id: int, life: int, position: Vector3, turn: Quaternion, air: int, aim: Vector3)
@@ -8,7 +10,7 @@ signal fire_requested(id: int, left: bool, aim: Vector3)
 signal rocket_fired(rocket_id: int, shooter_id: int, start: Vector3, direction: Vector3, tube: int)
 signal web_requested(id: int, aim: Vector3)
 signal web_landed(rocket_id: int, position: Vector3, normal: Vector3, victim_id: int)
-signal hook_changed(id: int, on: bool, at: Vector3, kind: int, index: int)
+signal hook_changed(id: int, life: int, on: bool, at: Vector3, kind: int, index: int)
 signal spider_dashed(id: int, side: float)
 signal reload_requested(id: int)
 signal reload_started(id: int)
@@ -32,7 +34,9 @@ var score_to_win := SCORE_TO_WIN
 var winner_id := 0
 var message := ""
 
-var _loaded: Dictionary[int, bool] = {}
+var _loading: Dictionary[int, bool] = {}
+var _load_time_over := false
+var _arena_number := 0
 var _match_number := 0
 var _waiting: Dictionary[int, bool] = {}
 
@@ -54,14 +58,23 @@ func start_match() -> void:
 	for info: PlayerInfo in NetworkManager.players.values():
 		info.score = 0
 	NetworkManager.sync_players()
-	_loaded.clear()
+	_loading.clear()
+	for id in NetworkManager.players:
+		if id > 0:
+			_loading[id] = true
+	_load_time_over = false
 	_waiting.clear()
 	_match_number += 1
-	_load_arena.rpc()
+	_load_arena.rpc(_arena_number + 1)
 	var number := _match_number
 	await get_tree().create_timer(LOAD_TIMEOUT).timeout
 	if number == _match_number and state == State.LOADING:
-		_begin_match.rpc()
+		_load_time_over = true
+		_begin_when_loaded()
+
+
+func is_loading(id: int) -> bool:
+	return _loading.has(id)
 
 
 func is_waiting(id: int) -> bool:
@@ -82,8 +95,12 @@ func leave_session() -> void:
 func report_arena_loaded() -> void:
 	if NetworkManager.is_host():
 		_mark_loaded(1)
-	else:
-		_arena_loaded.rpc_id(1)
+	elif NetworkManager.in_session():
+		_arena_loaded.rpc_id(1, _arena_number)
+
+
+func catch_up(id: int, spiders: Dictionary, props: PackedFloat32Array) -> void:
+	_catch_up.rpc_id(id, spiders, props)
 
 
 func send_spider(life: int, position: Vector3, turn: Quaternion, air: int, aim: Vector3) -> void:
@@ -112,11 +129,11 @@ func request_web(aim: Vector3) -> void:
 		_request_web.rpc_id(1, aim)
 
 
-func send_hook(id: int, on: bool, at := Vector3.ZERO, kind := 0, index := 0) -> void:
+func send_hook(id: int, life: int, on: bool, at := Vector3.ZERO, kind := 0, index := 0) -> void:
 	if NetworkManager.is_host():
-		_show_hook.rpc(id, on, at, kind, index)
+		_show_hook.rpc(id, life, on, at, kind, index)
 	elif NetworkManager.in_session():
-		_request_hook.rpc_id(1, on, at, kind, index)
+		_request_hook.rpc_id(1, life, on, at, kind, index)
 
 
 func send_dash(id: int, side: float) -> void:
@@ -189,6 +206,7 @@ func _finish_match(id: int) -> void:
 
 func _end_session(reason: String) -> void:
 	_match_number += 1
+	_loading.clear()
 	state = State.LOBBY
 	message = reason
 	SceneTransition.change_scene(MENU_SCENE)
@@ -216,23 +234,32 @@ func _on_players_changed() -> void:
 
 
 func _mark_loaded(id: int) -> void:
-	if state != State.LOADING:
+	if not _loading.erase(id):
 		return
-	_loaded[id] = true
-	_begin_when_loaded()
+	if state == State.LOADING:
+		_begin_when_loaded()
+	elif state == State.PLAYING:
+		late_arrival.emit(id)
 
 
 func _begin_when_loaded() -> void:
-	for id in NetworkManager.players:
-		if not _loaded.has(id) and not NetworkManager.players[id].is_bot():
-			return
+	if _loading.has(1):
+		return
+	if not _load_time_over and NetworkManager.players.keys().any(is_loading):
+		return
 	_begin_match.rpc()
 
 
 @rpc("any_peer", "call_remote", "reliable")
-func _arena_loaded() -> void:
-	if NetworkManager.is_host():
+func _arena_loaded(number: int) -> void:
+	if NetworkManager.is_host() and number == _arena_number:
 		_mark_loaded(multiplayer.get_remote_sender_id())
+
+
+@rpc("authority", "call_remote", "reliable")
+func _catch_up(spiders: Dictionary, props: PackedFloat32Array) -> void:
+	if state == State.PLAYING:
+		match_caught_up.emit(spiders, props)
 
 
 @rpc("any_peer", "call_remote", "unreliable_ordered", 1)
@@ -262,15 +289,15 @@ func _request_web(aim: Vector3) -> void:
 
 
 @rpc("any_peer", "call_remote", "reliable")
-func _request_hook(on: bool, at: Vector3, kind: int, index: int) -> void:
+func _request_hook(life: int, on: bool, at: Vector3, kind: int, index: int) -> void:
 	var id := multiplayer.get_remote_sender_id()
 	if NetworkManager.is_host() and NetworkManager.players.has(id) and state == State.PLAYING and at.is_finite():
-		_show_hook.rpc(id, on, at, kind, index)
+		_show_hook.rpc(id, life, on, at, kind, index)
 
 
 @rpc("authority", "call_local", "reliable")
-func _show_hook(id: int, on: bool, at: Vector3, kind: int, index: int) -> void:
-	hook_changed.emit(id, on, at, kind, index)
+func _show_hook(id: int, life: int, on: bool, at: Vector3, kind: int, index: int) -> void:
+	hook_changed.emit(id, life, on, at, kind, index)
 
 
 @rpc("any_peer", "call_remote", "reliable")
@@ -328,9 +355,10 @@ func _explode_rocket(rocket_id: int, position: Vector3) -> void:
 
 
 @rpc("authority", "call_local", "reliable")
-func _load_arena() -> void:
+func _load_arena(number: int) -> void:
 	if not NetworkManager.in_session():
 		return
+	_arena_number = number
 	state = State.LOADING
 	winner_id = 0
 	SceneTransition.change_scene(ARENA_SCENE)

@@ -27,6 +27,8 @@ Godot 4.5 3D multiplayer game (GDScript, GL Compatibility, Jolt), spiders with r
 - Grappling hook: `scripts/grapple.gd` holds rope, tip and state on every peer. The owner fires and is pulled at once (`Spider.fire_hook`, `_pull`); `GameManager.send_hook` only tells the others so they draw the rope. It can hold on to the world, props and spiders.
 - Thrusters: `Spider.dash` moves the owner at once (`start_dash`: 80 m/s for 0.2 s, cooldown 2.5 s); `GameManager.send_dash` tells the others so they show flame and sound (`scripts/thruster.gd`, `scenes/thruster.tscn`).
 - Fur is 16 shells in one mesh (`models/spider_fur.res`, `shaders/fur.gdshader`): rest position in CUSTOM0, shell and hair length in UV2. Models face outward with clockwise triangles.
+- Kill cam: `Spider._watch` follows the shooter while dead; `die` gets the killer.
+- Music: `scripts/music.gd` (autoload) picks menu or match track by scene, on the `Music` bus; off in headless and movie runs.
 - `scenes/level.tscn`: nodes under `Static` get their collision from their mesh at start (`scripts/level.gd`), so they can be moved freely in the editor. `Props` are the pumpkins and one gravestone with physics.
 - Maps: `Level.MAPS` lists name and scene; the host picks one in the lobby (`NetworkManager.map`), and `arena.gd` loads it. Every map needs `Static`, `Props` (bodies with a `Mesh` child) and `Spawns`; nodes under `Decor` have no collision. `scenes/workshop.tscn` uses `models/workshop/` and `materials/workshop/`, 1 m stands for 1 cm.
 - The workshop is flat coloured: `shaders/flat.gdshader` with one colour per material, no textures.
@@ -37,9 +39,10 @@ Godot 4.5 3D multiplayer game (GDScript, GL Compatibility, Jolt), spiders with r
 ## Networking
 - The host is server and player at once. Each player moves their own spider and sends position, rotation, air state and aim 30 times a second; the host owns rockets, hits, scores and props, and sends them to everyone.
 - `life` counts a spider's respawns, so positions sent before a respawn are ignored.
-- `scripts/network_manager.gd` (autoload): host, join, leave, player list. `_create_host_peer` and `_create_client_peer` are the only places that know ENet; Steam replaces those two (plus the address field in the start menu).
+- `scripts/network_manager.gd` (autoload): host, join, leave, player list. `_create_host_peer`, `_create_client_peer` and `_on_peer_connected` (timeout) are the only places that know ENet; Steam replaces those (plus the address field in the start menu).
 - `scripts/game_manager.gd` (autoload): match flow (lobby, loading, playing, finished) and every match RPC. Keep RPCs on autoloads, because scenes load at different times on each peer.
 - Bots are players with a negative id (`PlayerInfo.is_bot`), added by the host in the lobby. The host simulates their spider (`Spider.is_simulated`, `steering`) and `scripts/bot_brain.gd` (moods: hunt, stroll, rest) steers it with the same requests a player sends; other peers see a normal remote spider. A joining player takes the place of a bot when the game is full.
+- `scripts/connection_watch.gd` (autoload): host and clients ping each other twice a second and give up after 6 s of silence, 60 s while loading. Who loads longer than 10 s gets the running match through `GameManager.catch_up`.
 - Playing over the internet works through Tailscale: the host's lobby shows that address (`NetworkManager.tailscale_address`), others enter it as host address. UDP port 24565.
 - Windows build: `<godot> --headless --path rip-eye --export-release Windows <file>.exe` (`export_presets.cfg`, one file, without `tools/`).
 - Raise `PROTOCOL_VERSION` when an RPC changes.
