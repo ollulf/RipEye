@@ -1,0 +1,22 @@
+[gd_resource type="ShaderMaterial" load_steps=8 format=3]
+
+[ext_resource type="Shader" path="res://shaders/terrain.gdshader" id="1_b23hp"]
+[ext_resource type="Texture2D" path="res://textures/ground_sand.png" id="2_r4304"]
+[ext_resource type="Texture2D" path="res://textures/ground_soil_light.png" id="3_uingb"]
+[ext_resource type="Texture2D" path="res://textures/ground_soil.png" id="4_38nw5"]
+[ext_resource type="Texture2D" path="res://textures/ground_pebble.png" id="5_rbals"]
+[ext_resource type="Texture2D" path="res://textures/terrain_height.res" id="6_r0lry"]
+[ext_resource type="Texture2D" path="res://textures/ground_splat.res" id="7_mninr"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_b23hp")
+shader_parameter/height_map = ExtResource("6_r0lry")
+shader_parameter/splat_map = ExtResource("7_mninr")
+shader_parameter/ground_a = ExtResource("2_r4304")
+shader_parameter/ground_b = ExtResource("3_uingb")
+shader_parameter/ground_c = ExtResource("4_38nw5")
+shader_parameter/ground_d = ExtResource("5_rbals")
+shader_parameter/terrain_size = null
+shader_parameter/terrain_corner = null
+shader_parameter/tile_size = null
