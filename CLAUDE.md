@@ -30,6 +30,7 @@ Godot 4.5 3D multiplayer game (GDScript, GL Compatibility, Jolt), spiders with r
 - `scenes/level.tscn`: nodes under `Static` get their collision from their mesh at start (`scripts/level.gd`), so they can be moved freely in the editor. `Props` are the pumpkins and one gravestone with physics.
 - Maps: `Level.MAPS` lists name and scene; the host picks one in the lobby (`NetworkManager.map`), and `arena.gd` loads it. Every map needs `Static`, `Props` (bodies with a `Mesh` child) and `Spawns`; nodes under `Decor` have no collision. `scenes/workshop.tscn` uses `models/workshop/` and `materials/workshop/`, 1 m stands for 1 cm.
 - The workshop is flat coloured: `shaders/flat.gdshader` with one colour per material, no textures.
+- Colours: each player picks fur, stripes and launcher in the lobby (`ColorPanel` with `SpiderPreview`); `SpiderColors` holds swatches and schemes and applies them. `PlayerInfo.colors` holds three indices, saved in `Settings`, sent with `_register`; bots get a free scheme.
 - Eyes: `shaders/googly_eye.gdshader`; `scripts/spider_eyes.gd` blinks all eyes of a spider together at random, on each peer by itself.
 - The terrain surface is `textures/terrain_height.res` (shader) and `models/terrain_shape.res` (collision); both must change together.
 
@@ -52,4 +53,5 @@ Start one host and two bots in separate processes (the host sets 2 hits to win);
 - `--bots=<n>` on the host adds bots, `--score=<n>` changes the hits to win; with bots `--players=1` is enough and no second process is needed.
 - `--map=<n>` on the host picks the map (0 box, 1 workshop).
 - `--address=<address>` on a joining player connects somewhere other than this computer, for example a Tailscale address.
+- `--colors=<fur>,<stripes>,<launcher>` sets a player's colours by index.
 - `--port=<port>` (on all of them) keeps the test away from a game that is already open on the default port.
