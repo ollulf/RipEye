@@ -333,7 +333,7 @@ func _on_spider_hit(attacker_id: int, victim_id: int, life: int) -> void:
 	if attacker_id == NetworkManager.my_id():
 		Sfx.play(&"hit_confirm", 0.02, -6.0)
 	if _spiders.has(victim_id):
-		_spiders[victim_id].die(life)
+		_spiders[victim_id].die(life, _spiders.get(attacker_id))
 
 
 func _on_spider_respawned(id: int) -> void:

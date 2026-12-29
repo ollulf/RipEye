@@ -4,6 +4,7 @@ const BLOCKED_ALPHA := 0.35
 
 var _respawn: Control
 var _respawn_time: Label
+var _killer: Label
 
 @onready var _scores: HBoxContainer = %Scores
 @onready var _banner: Label = %Banner
@@ -18,6 +19,7 @@ func _ready() -> void:
 	NetworkManager.players_changed.connect(_refresh)
 	GameManager.match_began.connect(_on_match_began)
 	GameManager.match_finished.connect(_on_match_finished)
+	GameManager.spider_hit.connect(_on_spider_hit)
 	_banner.text = "Waiting for players..."
 	_banner.visible = GameManager.state == GameManager.State.LOADING
 	_refresh()
@@ -30,6 +32,7 @@ func _process(_delta: float) -> void:
 	_web.visible = alive
 	_crosshair.visible = alive
 	_respawn.visible = me != null and me.dead and GameManager.state == GameManager.State.PLAYING
+	_killer.visible = _respawn.visible
 	_stuck.visible = me != null and me.stuck
 	if me == null:
 		return
@@ -45,8 +48,9 @@ func _process(_delta: float) -> void:
 
 func _build_respawn() -> void:
 	_respawn = CenterContainer.new()
-	_respawn.set_anchors_preset(Control.PRESET_FULL_RECT)
-	_respawn.anchor_top = 0.45
+	_respawn.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
+	_respawn.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	_respawn.offset_bottom = -20.0
 	_respawn.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_respawn.hide()
 	add_child(_respawn)
@@ -62,6 +66,19 @@ func _build_respawn() -> void:
 	var picker := AbilityPicker.new()
 	picker.setup(true)
 	box.add_child(picker)
+	var hint := Label.new()
+	hint.text = "Hold a mouse button to look around"
+	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	box.add_child(hint)
+	_killer = Label.new()
+	_killer.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
+	_killer.offset_top = 62.0
+	_killer.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_killer.add_theme_font_size_override("font_size", 46)
+	_killer.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.8))
+	_killer.add_theme_constant_override("outline_size", 12)
+	_killer.hide()
+	add_child(_killer)
 
 
 func _ability_text(me: Spider) -> String:
@@ -96,6 +113,14 @@ func _refresh() -> void:
 func _on_match_began() -> void:
 	_banner.hide()
 	Sfx.play(&"match_start", 0.0, -8.0)
+
+
+func _on_spider_hit(attacker_id: int, victim_id: int, _life: int) -> void:
+	if victim_id != NetworkManager.my_id():
+		return
+	var attacker: PlayerInfo = NetworkManager.players.get(attacker_id)
+	_killer.text = "%s got you" % (attacker.name if attacker else "Somebody")
+	_killer.add_theme_color_override("font_color", attacker.color() if attacker else Color.WHITE)
 
 
 func _on_match_finished(winner_id: int) -> void:
