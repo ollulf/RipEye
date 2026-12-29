@@ -21,11 +21,11 @@ mesh = ExtResource("1_pod")
 [node name="Tips" type="Node3D" parent="."]
 
 [node name="Tip1" type="MeshInstance3D" parent="Tips"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.86, -1.18)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.76, -1.08)
 mesh = ExtResource("2_tip")
 
 [node name="Blast" type="CPUParticles3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.86, 0.95)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.76, 0.75)
 cast_shadow = 0
 emitting = false
 amount = 30
