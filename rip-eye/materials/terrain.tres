@@ -18,5 +18,5 @@ shader_parameter/cliff = Color(0.79, 0.53, 0.33, 1)
 shader_parameter/cliff_band = Color(0.88, 0.66, 0.41, 1)
 shader_parameter/water = Color(0.35, 0.72, 0.85, 1)
 shader_parameter/foam = Color(0.93, 0.98, 0.96, 1)
-shader_parameter/terrain_size = 500.0
-shader_parameter/terrain_corner = Vector2(-246.5, -253.53)
+shader_parameter/terrain_size = 400.0
+shader_parameter/terrain_corner = Vector2(-196.5, -203.53)
