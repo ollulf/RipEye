@@ -153,7 +153,7 @@ func _build_place(index: int) -> void:
 	var own := info.id == NetworkManager.my_id()
 	var front := BLOCK.y * 0.5 + 0.05
 	_add_text(spot, info.name, Vector3(0.0, -0.85, front), 0.011, OWN_COLOR if own else Color.WHITE)
-	_add_text(spot, _hits(info.score), Vector3(0.0, -1.8, front), 0.0065, Color.WHITE)
+	_add_text(spot, _points(info.score), Vector3(0.0, -1.8, front), 0.0065, Color.WHITE)
 	if own:
 		_mark = _add_text(spot, "You\n▼", Vector3.ZERO, 0.0085, OWN_COLOR)
 		_mark.billboard = BaseMaterial3D.BILLBOARD_ENABLED
@@ -274,7 +274,7 @@ func _build_list(layer: CanvasLayer) -> void:
 	for i in range(MAX_ON_STAGE, _results.size()):
 		var info := _results[i]
 		var own := info.id == NetworkManager.my_id()
-		for text: String in [PLACES[place_of(_results, i)], info.name + ("  (you)" if own else ""), _hits(info.score)]:
+		for text: String in [PLACES[place_of(_results, i)], info.name + ("  (you)" if own else ""), str(info.score)]:
 			var label := _make_label(text, 20, OWN_COLOR if own else Color.WHITE)
 			label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 			grid.add_child(label)
@@ -291,5 +291,5 @@ func _make_label(text: String, size: int, color: Color) -> Label:
 	return label
 
 
-func _hits(score: int) -> String:
-	return "%d hit" % score if score == 1 else "%d hits" % score
+func _points(score: int) -> String:
+	return "%d point" % score if score == 1 else "%d points" % score

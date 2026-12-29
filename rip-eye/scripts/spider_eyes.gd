@@ -18,6 +18,12 @@ const GLANCE_MAX := 2.6
 const GLANCE_SIDE := deg_to_rad(32.0)
 const GLANCE_HEIGHT := deg_to_rad(16.0)
 const REST_CHANCE := 0.35
+const DIZZY_TIME := 1.5
+const DIZZY_FAST := 30.0
+const DIZZY_SLOW := 7.0
+const DIZZY_TILT := deg_to_rad(33.0)
+const DIZZY_PUPIL := 0.62
+const DROOP_TIME := 0.45
 
 var watcher: Spider
 
@@ -32,6 +38,9 @@ var _glance := Basis.IDENTITY
 var _glance_left := 0.0
 var _search_left := 0.0
 var _enemy: Spider
+var _pupils: Array[float] = []
+var _dizzy_left := 0.0
+var _dizzy_turn := 0.0
 
 
 func _ready() -> void:
@@ -40,12 +49,15 @@ func _ready() -> void:
 		eye.material_override = material
 		_materials.append(material)
 		_eyes.append(eye)
+		_pupils.append(material.get_shader_parameter(&"pupil"))
 		_rest.append((material.get_shader_parameter(&"gaze") as Vector3).normalized())
 	_gaze = _rest.duplicate()
 	_pause = randf_range(0.0, PAUSE_MAX)
 
 
 func _process(delta: float) -> void:
+	if _dizzy_left > 0.0:
+		_spin(delta)
 	if _asleep:
 		return
 	_look(delta)
@@ -73,7 +85,7 @@ func _look(delta: float) -> void:
 			var toward := (to_local(_enemy.shown_position()) - _eyes[i].position).normalized()
 			var angle := _rest[i].angle_to(toward)
 			wanted = _rest[i].slerp(toward, minf(TURN_LIMIT / angle, 1.0)) if angle > 0.01 and angle < PI - 0.01 else _rest[i]
-		_gaze[i] = _gaze[i].slerp(wanted, weight).normalized()
+		_gaze[i] = _gaze[i].lerp(wanted, weight).normalized()
 		_materials[i].set_shader_parameter(&"gaze", _gaze[i])
 
 
@@ -91,6 +103,7 @@ func _closest_enemy() -> Spider:
 			closest = spider
 	return closest
 
+
 func set_lid(color: Color) -> void:
 	for eye: MeshInstance3D in get_children():
 		eye.material_override.set_shader_parameter(&"lid", color)
@@ -98,9 +111,35 @@ func set_lid(color: Color) -> void:
 
 func set_asleep(asleep: bool) -> void:
 	_asleep = asleep
+	_dizzy_left = 0.0
+	for i in _materials.size():
+		_materials[i].set_shader_parameter(&"pupil", _pupils[i])
 	if _tween:
 		_tween.kill()
 	_close(1.0 if asleep else 0.0)
+
+
+func knock_out() -> void:
+	set_asleep(true)
+	_close(0.0)
+	_dizzy_left = DIZZY_TIME
+	_dizzy_turn = randf() * TAU
+	for i in _materials.size():
+		_materials[i].set_shader_parameter(&"pupil", _pupils[i] * DIZZY_PUPIL)
+	_tween = create_tween()
+	_tween.tween_interval(DIZZY_TIME - DROOP_TIME)
+	_tween.tween_method(_close, 0.0, 1.0, DROOP_TIME)
+
+
+func _spin(delta: float) -> void:
+	_dizzy_left -= delta
+	_dizzy_turn += lerpf(DIZZY_SLOW, DIZZY_FAST, clampf(_dizzy_left / DIZZY_TIME, 0.0, 1.0)) * delta
+	for i in _eyes.size():
+		var side := _rest[i].cross(Vector3.UP).normalized()
+		var turn := _dizzy_turn if i % 2 == 0 else PI - _dizzy_turn
+		var around := side * cos(turn) + side.cross(_rest[i]) * sin(turn)
+		_gaze[i] = _rest[i] * cos(DIZZY_TILT) + around * sin(DIZZY_TILT)
+		_materials[i].set_shader_parameter(&"gaze", _gaze[i])
 
 
 func blink() -> void:

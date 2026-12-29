@@ -36,7 +36,9 @@ func _ready() -> void:
 		prop.freeze = not NetworkManager.is_host()
 	for info: PlayerInfo in NetworkManager.players.values():
 		_add_spider(info)
+	_give_crown()
 	NetworkManager.players_changed.connect(_remove_missing)
+	NetworkManager.players_changed.connect(_give_crown)
 	GameManager.match_began.connect(_on_match_began)
 	GameManager.snapshot_received.connect(_on_snapshot)
 	GameManager.rocket_exploded.connect(_on_rocket_exploded)
@@ -139,8 +141,9 @@ func _explode(rocket: Rocket, impact: Dictionary) -> void:
 		if spider.player_id == impact.victim or spider.global_position.distance_to(center) <= rocket.weapon.kill_radius:
 			victims.append(spider)
 	GameManager.explode_rocket(rocket.rocket_id, center, rocket.weapon.kind)
-	for victim in victims:
-		GameManager.score_hit(shooter, victim.player_id, victim.life + 1)
+	var points := victims.map(func(victim: Spider) -> int: return GameManager.points_for(victim.player_id))
+	for i in victims.size():
+		GameManager.score_hit(shooter, victims[i].player_id, victims[i].life + 1, points[i])
 
 
 func _land_web(ball: Rocket, impact: Dictionary) -> void:
@@ -376,6 +379,12 @@ func _add_spider(info: PlayerInfo) -> void:
 		var brain := BotBrain.new()
 		brain.setup(spider, _spiders)
 		spider.add_child(brain)
+
+
+func _give_crown() -> void:
+	var crown := GameManager.crown_id()
+	for spider: Spider in _spiders.values():
+		spider.wear_crown(spider.player_id == crown)
 
 
 func _remove_missing() -> void:

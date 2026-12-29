@@ -1,0 +1,70 @@
+[gd_scene load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://scripts/classes/fur_puff.gd" id="1_puff"]
+[ext_resource type="ArrayMesh" path="res://models/fur_tuft.res" id="2_tuft"]
+[ext_resource type="Material" path="res://materials/rocket_puff.tres" id="3_soft"]
+
+[sub_resource type="Curve" id="Curve_tuft"]
+_data = [Vector2(0, 0.5), 0.0, 0.0, 0, 0, Vector2(0.08, 1), 0.0, 0.0, 0, 0, Vector2(0.65, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
+point_count = 4
+
+[sub_resource type="QuadMesh" id="QuadMesh_cloud"]
+material = ExtResource("3_soft")
+
+[sub_resource type="Curve" id="Curve_cloud"]
+_data = [Vector2(0, 0.45), 0.0, 0.0, 0, 0, Vector2(1, 1), 0.0, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="Gradient" id="Gradient_cloud"]
+offsets = PackedFloat32Array(0, 0.25, 1)
+colors = PackedColorArray(1, 1, 1, 0.75, 1, 1, 1, 0.5, 1, 1, 1, 0)
+
+[node name="FurPuff" type="Node3D"]
+script = ExtResource("1_puff")
+
+[node name="Tufts" type="CPUParticles3D" parent="."]
+cast_shadow = 0
+emitting = false
+amount = 64
+lifetime = 2.0
+one_shot = true
+explosiveness = 0.97
+randomness = 0.3
+lifetime_randomness = 0.35
+mesh = ExtResource("2_tuft")
+emission_shape = 1
+emission_sphere_radius = 0.9
+particle_flag_align_y = true
+direction = Vector3(0, 1, 0)
+spread = 180.0
+gravity = Vector3(0, -3.5, 0)
+initial_velocity_min = 5.0
+initial_velocity_max = 17.0
+damping_min = 9.0
+damping_max = 15.0
+scale_amount_min = 0.8
+scale_amount_max = 1.7
+scale_amount_curve = SubResource("Curve_tuft")
+
+[node name="Cloud" type="CPUParticles3D" parent="."]
+cast_shadow = 0
+emitting = false
+amount = 9
+lifetime = 0.8
+one_shot = true
+explosiveness = 0.97
+mesh = SubResource("QuadMesh_cloud")
+emission_shape = 1
+emission_sphere_radius = 0.7
+direction = Vector3(0, 1, 0)
+spread = 180.0
+gravity = Vector3(0, 1, 0)
+initial_velocity_min = 3.0
+initial_velocity_max = 8.0
+damping_min = 7.0
+damping_max = 10.0
+angle_max = 360.0
+scale_amount_min = 1.8
+scale_amount_max = 3.0
+scale_amount_curve = SubResource("Curve_cloud")
+color_ramp = SubResource("Gradient_cloud")

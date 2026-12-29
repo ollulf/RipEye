@@ -2,9 +2,6 @@ class_name SpiderFigure
 extends Node3D
 
 const SPIDER_SCENE := preload("res://scenes/spider.tscn")
-const CROWN_SCENE := "res://scenes/crown.tscn"
-const CROWN_AT := Vector3(0.0, 1.02, -0.72)
-const CROWN_TILT := Vector3(deg_to_rad(-10.0), 0.0, deg_to_rad(-9.0))
 const STAND_HEIGHT := 1.72
 const PHRASE := 16.0
 const BAR := 4.0
@@ -60,11 +57,11 @@ func show_spider(colors: PackedInt32Array, ability: int, weapon: int) -> void:
 
 
 func wear_crown() -> void:
-	if _crown or not ResourceLoader.exists(CROWN_SCENE):
+	if _crown:
 		return
-	_crown = load(CROWN_SCENE).instantiate()
-	_crown.position = CROWN_AT
-	_crown.rotation = CROWN_TILT
+	_crown = load(Spider.CROWN_SCENE).instantiate()
+	_crown.position = Spider.CROWN_AT
+	_crown.rotation = Spider.CROWN_TILT
 	_body.add_child(_crown)
 
 

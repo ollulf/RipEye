@@ -15,6 +15,7 @@ const VARIANTS := {
 	&"dash": 3, &"reload_done": 0, &"hook_shot": 0, &"hook_hit": 0, &"hook_free": 0, &"hook_reel": 0, &"empty": 0, &"web_free": 0, &"hit_confirm": 0, &"button_press": 0,
 	&"match_start": 0, &"match_win": 0, &"match_lose": 0, &"wind_loop": 0, &"rush_loop": 0, &"rocket_loop": 0,
 	&"time_warning": 0, &"time_tick": 0, &"time_tick_last": 0, &"time_up": 0,
+	&"hit_double": 0, &"hit_streak": 0, &"crown_gain": 0, &"crown_lost": 0, &"podium": 0, &"fur_puff": 3,
 }
 
 var _streams: Dictionary[StringName, Array] = {}
