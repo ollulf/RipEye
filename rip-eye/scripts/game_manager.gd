@@ -11,7 +11,7 @@ signal rocket_fired(rocket_id: int, shooter_id: int, start: Vector3, direction: 
 signal web_requested(id: int, aim: Vector3)
 signal web_landed(rocket_id: int, position: Vector3, normal: Vector3, victim_id: int)
 signal hook_changed(id: int, life: int, on: bool, at: Vector3, kind: int, index: int)
-signal spider_dashed(id: int, side: float)
+signal spider_dashed(id: int, direction: Vector3)
 signal reload_requested(id: int)
 signal reload_started(id: int)
 signal spider_freed(id: int)
@@ -161,11 +161,11 @@ func send_hook(id: int, life: int, on: bool, at := Vector3.ZERO, kind := 0, inde
 		_request_hook.rpc_id(1, life, on, at, kind, index)
 
 
-func send_dash(id: int, side: float) -> void:
+func send_dash(id: int, direction: Vector3) -> void:
 	if NetworkManager.is_host():
-		_show_dash.rpc(id, side)
+		_show_dash.rpc(id, direction)
 	elif NetworkManager.in_session():
-		_request_dash.rpc_id(1, side)
+		_request_dash.rpc_id(1, direction)
 
 
 func land_web(rocket_id: int, position: Vector3, normal: Vector3, victim_id: int) -> void:
@@ -325,15 +325,15 @@ func _show_hook(id: int, life: int, on: bool, at: Vector3, kind: int, index: int
 
 
 @rpc("any_peer", "call_remote", "reliable")
-func _request_dash(side: float) -> void:
+func _request_dash(direction: Vector3) -> void:
 	var id := multiplayer.get_remote_sender_id()
-	if NetworkManager.is_host() and NetworkManager.players.has(id) and state == State.PLAYING and side != 0.0 and is_finite(side):
-		_show_dash.rpc(id, signf(side))
+	if NetworkManager.is_host() and NetworkManager.players.has(id) and state == State.PLAYING and direction.is_finite() and direction.length() > 0.5:
+		_show_dash.rpc(id, direction.normalized())
 
 
 @rpc("authority", "call_local", "reliable")
-func _show_dash(id: int, side: float) -> void:
-	spider_dashed.emit(id, side)
+func _show_dash(id: int, direction: Vector3) -> void:
+	spider_dashed.emit(id, direction)
 
 
 @rpc("authority", "call_local", "reliable")

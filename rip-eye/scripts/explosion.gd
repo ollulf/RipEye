@@ -16,6 +16,7 @@ func _ready() -> void:
 	scale = Vector3.ONE * weapon.blast_size
 	_light.omni_range *= weapon.blast_size
 	for particles: CPUParticles3D in find_children("*", "CPUParticles3D"):
+		particles.local_coords = true
 		particles.emitting = true
 	Sfx.play_at(weapon.explosion_sound, global_position, weapon.explosion_db, weapon.explosion_size)
 	_light.light_energy = FLASH_ENERGY

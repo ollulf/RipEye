@@ -240,7 +240,10 @@ func _try_dash(distance: float, delta: float) -> void:
 	if _spider.ability != PlayerInfo.Ability.THRUSTERS or _dash_left > 0.0 or distance > DASH_RANGE or not _sees_target:
 		return
 	_dash_left = randf_range(DASH_PAUSE_MIN, DASH_PAUSE_MAX)
-	_spider.dash(1.0 if randf() < 0.5 else -1.0)
+	var toward := (_target.global_position - _spider.global_position).normalized()
+	var across := _spider.orientation.x * (1.0 if randf() < 0.5 else -1.0)
+	var ahead := toward if distance > CHASE_DISTANCE else -toward if distance < RETREAT_DISTANCE else Vector3.ZERO
+	_spider.dash((across + ahead * randf()).normalized())
 
 
 func _walk(wish: Vector3, speed: float, delta: float) -> void:
