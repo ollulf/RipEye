@@ -4,6 +4,7 @@ const TIME_LIMIT := 90.0
 
 var _role := "join"
 var _bot_name := "Bot"
+var _address := "127.0.0.1"
 var _expected := 2
 var _bots := 0
 var _bot_shots := 0
@@ -29,6 +30,8 @@ func _ready() -> void:
 		if arg == "--host":
 			_role = "host"
 			GameManager.score_to_win = 2
+		elif arg.begins_with("--address="):
+			_address = arg.get_slice("=", 1)
 		elif arg.begins_with("--port="):
 			NetworkManager.port = int(arg.get_slice("=", 1))
 		elif arg.begins_with("--name="):
@@ -72,7 +75,7 @@ func _start() -> void:
 		for i in _bots:
 			NetworkManager.add_bot()
 	else:
-		NetworkManager.join("127.0.0.1", _bot_name)
+		NetworkManager.join(_address, _bot_name)
 
 
 func _process(delta: float) -> void:

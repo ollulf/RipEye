@@ -131,6 +131,14 @@ func local_addresses() -> Array[String]:
 	return result
 
 
+func tailscale_address() -> String:
+	for address in IP.get_local_addresses():
+		var second := int(address.get_slice(".", 1))
+		if address.count(".") == 3 and address.begins_with("100.") and second >= 64 and second <= 127:
+			return address
+	return ""
+
+
 func sync_players() -> void:
 	var data := []
 	for info: PlayerInfo in players.values():

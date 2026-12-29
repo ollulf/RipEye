@@ -39,6 +39,8 @@ Godot 4.5 3D multiplayer game (GDScript, GL Compatibility, Jolt), spiders with r
 - `scripts/network_manager.gd` (autoload): host, join, leave, player list. `_create_host_peer` and `_create_client_peer` are the only places that know ENet; Steam replaces those two (plus the address field in the start menu).
 - `scripts/game_manager.gd` (autoload): match flow (lobby, loading, playing, finished) and every match RPC. Keep RPCs on autoloads, because scenes load at different times on each peer.
 - Bots are players with a negative id (`PlayerInfo.is_bot`), added by the host in the lobby. The host simulates their spider (`Spider.is_simulated`, `steering`) and `scripts/bot_brain.gd` (moods: hunt, stroll, rest) steers it with the same requests a player sends; other peers see a normal remote spider. A joining player takes the place of a bot when the game is full.
+- Playing over the internet works through Tailscale: the host's lobby shows that address (`NetworkManager.tailscale_address`), others enter it as host address. UDP port 24565.
+- Windows build: `<godot> --headless --path rip-eye --export-release Windows <file>.exe` (`export_presets.cfg`, one file, without `tools/`).
 - Raise `PROTOCOL_VERSION` when an RPC changes.
 
 ## Network test
@@ -49,4 +51,5 @@ Start one host and two bots in separate processes (the host sets 2 hits to win);
 - `--hook` gives a test player the grappling hook and `--thrusters` the thrusters, otherwise it has the web.
 - `--bots=<n>` on the host adds bots, `--score=<n>` changes the hits to win; with bots `--players=1` is enough and no second process is needed.
 - `--map=<n>` on the host picks the map (0 box, 1 workshop).
+- `--address=<address>` on a joining player connects somewhere other than this computer, for example a Tailscale address.
 - `--port=<port>` (on all of them) keeps the test away from a game that is already open on the default port.

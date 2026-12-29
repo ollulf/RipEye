@@ -30,11 +30,7 @@ func _build() -> void:
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	box.add_child(title)
 	if NetworkManager.is_host():
-		var address := Label.new()
-		address.text = "Your address: %s" % ", ".join(NetworkManager.local_addresses())
-		address.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		address.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		box.add_child(address)
+		_build_addresses(box)
 	var columns := HBoxContainer.new()
 	columns.add_theme_constant_override("separation", 28)
 	box.add_child(columns)
@@ -142,3 +138,26 @@ func _refresh() -> void:
 		_status.text = "%d players are ready" % count
 	else:
 		_status.text = "Waiting for the host to start..."
+
+
+func _build_addresses(box: VBoxContainer) -> void:
+	var row := HBoxContainer.new()
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.add_theme_constant_override("separation", 12)
+	box.add_child(row)
+	var tailscale := NetworkManager.tailscale_address()
+	var home := ", ".join(NetworkManager.local_addresses())
+	var label := Label.new()
+	label.text = "Your address: %s" % home if tailscale == "" else "Tailscale: %s" % tailscale
+	row.add_child(label)
+	if tailscale == "":
+		return
+	var copy := Button.new()
+	copy.text = "Copy"
+	copy.pressed.connect(func() -> void:
+		DisplayServer.clipboard_set(tailscale)
+		copy.text = "Copied")
+	row.add_child(copy)
+	var home_label := Label.new()
+	home_label.text = "Home: %s" % home
+	row.add_child(home_label)
