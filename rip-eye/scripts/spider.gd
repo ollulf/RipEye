@@ -62,7 +62,12 @@ const LEAN_SPEED := 16.0
 const RECOIL_FADE := 6.0
 const RECOIL_HOP_SPEED := 6.0
 const TIPS_BACK_AT := 0.9
-const RESPAWN_TIME := 9.0
+const RESPAWN_TIME := 5.0
+const CROWN_SCENE := "res://scenes/crown.tscn"
+const CROWN_AT := Vector3(-0.44, 1.1, -1.0)
+const CROWN_TILT := Vector3(deg_to_rad(4.0), 0.0, deg_to_rad(18.0))
+const OWN_CROWN_AT := Vector3(0.0, 0.85, 2.0)
+const OWN_CROWN_TILT := Vector3(deg_to_rad(24.0), 0.0, deg_to_rad(-9.0))
 const BODY_LAYER := 2
 const CORPSE_HEIGHT := 0.95
 const CORPSE_HOP := 7.0
@@ -70,7 +75,7 @@ const CORPSE_DRIFT := 0.35
 const CORPSE_MAX_DRIFT := 12.0
 const CORPSE_TURN_SPEED := 9.0
 const DEAD_TURN_SPEED := 0.12
-const WATCH_DELAY := 1.3
+const WATCH_DELAY := 0.9
 const WATCH_LOST_TIME := 0.4
 const LOOK_TURN_SPEED := 4.0
 const LOOK_START := 2.2
@@ -79,8 +84,8 @@ const LOOK_FOV_MIN := 28.0
 const LOOK_FRAME := 12.0
 const LOOK_HEAD := 1.2
 const WATCH_GLIDE_SPEED := 110.0
-const WATCH_GLIDE_MIN := 0.9
-const WATCH_GLIDE_MAX := 2.2
+const WATCH_GLIDE_MIN := 0.8
+const WATCH_GLIDE_MAX := 1.5
 const WATCH_TURN_SPEED := 3.0
 const WATCH_PITCH := deg_to_rad(-8.0)
 const WATCH_TILT := deg_to_rad(-22.0)
@@ -174,6 +179,8 @@ var _focus := Vector3.ZERO
 var _camera_reach := 1.0
 var _camera_cut := true
 var _killer: Spider
+var _crown: Node3D
+var _crowned := false
 var _corpse_velocity := Vector3.ZERO
 var _corpse_turn := Basis.IDENTITY
 var _corpse_landed := false
@@ -288,6 +295,11 @@ func respawn() -> void:
 	_reset_to_spawn()
 	_show_alive(true)
 	active = true
+
+
+func wear_crown(on: bool) -> void:
+	_crowned = on
+	_show_crown()
 
 
 func pack_state() -> Dictionary:
@@ -997,18 +1009,30 @@ func _turn_launcher(delta: float) -> void:
 
 
 func _update_pivot() -> void:
+	var held := _camera.global_transform
 	_pivot.global_transform = Transform3D(orientation, shown_position())
+	if dead:
+		_camera.global_transform = held
 
 
 func _watch(delta: float) -> void:
-	var gone := not is_instance_valid(_killer) or _killer.dead
+	var present := is_instance_valid(_killer)
+	var gone := not present or _killer.dead
 	if not _watching:
-		if not gone and _hidden_for < WATCH_DELAY:
+		if _looking and not present:
+			_looking = false
+			_start_glide(_watch_center)
+		elif _looking and gone:
+			_look_at = _killer.shown_position()
+		elif present and _hidden_for < WATCH_DELAY:
 			_check_sight(delta)
 		if _looking:
 			return
 	if gone or not _watching and _hidden_for < WATCH_DELAY:
-		_watching = false
+		if _watching and present:
+			_watch_center = _killer.shown_position()
+		else:
+			_watching = false
 		_view = Basis(_view.y, DEAD_TURN_SPEED * delta) * _view
 		return
 	_watch_center = _killer.shown_position()
@@ -1019,14 +1043,18 @@ func _watch(delta: float) -> void:
 		_watch_tilt = WATCH_TILT
 		_killer._name_label.hide()
 		_view = _killer.heading()
-		_glide = 0.0
-		_glide_time = clampf(_camera.global_position.distance_to(_watch_center) / WATCH_GLIDE_SPEED, WATCH_GLIDE_MIN, WATCH_GLIDE_MAX)
-		_glide_from = _camera.global_transform
-		_glide_fov = _camera.fov
-		_camera_cut = true
+		_start_glide(_watch_center)
 	var frame := _killer.heading()
 	var behind := Basis(frame.y, _watch_yaw) * frame
 	_view = _view.slerp(behind, 1.0 - exp(-WATCH_TURN_SPEED * delta)).orthonormalized()
+
+
+func _start_glide(to: Vector3) -> void:
+	_glide = 0.0
+	_glide_time = clampf(_camera.global_position.distance_to(to) / WATCH_GLIDE_SPEED, WATCH_GLIDE_MIN, WATCH_GLIDE_MAX)
+	_glide_from = _camera.global_transform
+	_glide_fov = _camera.fov
+	_camera_cut = true
 
 
 func _check_sight(delta: float) -> void:
@@ -1157,6 +1185,17 @@ func _show_alive(alive: bool) -> void:
 	_eyes.set_asleep(not alive)
 	_legs.start_curl()
 	_name_label.visible = alive and not is_local
+	_show_crown()
+
+
+func _show_crown() -> void:
+	if _crowned and _crown == null:
+		_crown = load(CROWN_SCENE).instantiate()
+		_crown.position = OWN_CROWN_AT if is_local else CROWN_AT
+		_crown.rotation = OWN_CROWN_TILT if is_local else CROWN_TILT
+		_body.add_child(_crown)
+	if _crown:
+		_crown.visible = _crowned and not dead
 
 
 func _on_back(ground: Vector3) -> Basis:
