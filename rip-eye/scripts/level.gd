@@ -9,7 +9,7 @@ const MAPS := [
 const FRICTION := 0.6
 const SURFACES_META := &"surfaces"
 const DEFAULT_SURFACE := &"sand"
-const SURFACES := {"TreeGroup": &"wood", "DeadTreeGroup": &"wood", "GoalGroup": &"wood", "PumpkinGroup": &"wood", "BoxGroup": &"cardboard", "WoodGroup": &"wood"}
+const SURFACES := {"TreeGroup": &"wood", "DeadTreeGroup": &"wood", "GoalGroup": &"wood", "PumpkinGroup": &"wood", "BoxGroup": &"cardboard", "WoodGroup": &"wood", "LeafGroup": &"sand", "MushroomGroup": &"cardboard", "ToyGroup": &"wood"}
 
 static var is_outdoor := true
 
