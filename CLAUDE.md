@@ -26,9 +26,10 @@ Godot 4.5 3D multiplayer game (GDScript, GL Compatibility, Jolt), spiders with r
 - The web leaves from the raised abdomen (`WEB_START`, `_raise`). While the hook is busy `can_fire` is false, and `SpiderLegs` drags the legs behind (`_drag_pose`).
 - A hit calls `Spider.die`: the spider is hidden and not sent for `RESPAWN_TIME` (9 s), then the host sends `respawn_spider`. Only then, and in the lobby, the host accepts a new ability (`GameManager.is_waiting`). `ChoicePicker` holds the buttons for abilities (keys 1-3) and weapons (keys 4-6) in the lobby and the respawn panel.
 - Grappling hook: `scripts/grapple.gd` holds rope, tip and state on every peer. The owner fires and is pulled at once (`Spider.fire_hook`, `_pull`); `GameManager.send_hook` only tells the others so they draw the rope. It can hold on to the world, props and spiders.
-- Thrusters: `Spider.dash` moves the owner at once (`start_dash`: 80 m/s for 0.2 s, cooldown 2.5 s); `GameManager.send_dash` tells the others so they show flame and sound (`scripts/thruster.gd`, `scenes/thruster.tscn`).
+- Thrusters: `Spider.dash` moves the owner at once (`start_dash`: 80 m/s for 0.2 s, cooldown 2.5 s, in the direction of the pressed keys or the view); `GameManager.send_dash` tells the others so they show flame and sound (`scripts/thruster.gd`, `scenes/thruster.tscn`).
 - Fur is 16 shells in one mesh (`models/spider_fur.res`, `shaders/fur.gdshader`): rest position in CUSTOM0, shell and hair length in UV2. Models face outward with clockwise triangles.
-- Kill cam: `Spider._watch` follows the shooter while dead; `die` gets the killer.
+- Kill cam: while dead the camera stays at the place of death and looks at the killer; once the view is blocked for 0.4 s it follows them (`Spider._watch`). `die` gets the killer.
+- Every shot pushes the shooter back (`Weapon.recoil`), applied where the spider is simulated.
 - Music: `scripts/music.gd` (autoload) picks menu or match track by scene, on the `Music` bus; off in headless and movie runs.
 - `scenes/level.tscn`: nodes under `Static` get their collision from their mesh at start (`scripts/level.gd`), so they can be moved freely in the editor. `Props` are the pumpkins and one gravestone with physics.
 - Maps: `Level.MAPS` lists name and scene; the host picks one in the lobby (`NetworkManager.map`), and `arena.gd` loads it. Every map needs `Static`, `Props` (bodies with a `Mesh` child) and `Spawns`; nodes under `Decor` have no collision. `scenes/workshop.tscn` uses `models/workshop/` and `materials/workshop/`, 1 m stands for 1 cm.

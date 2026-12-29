@@ -11,7 +11,7 @@ Multiplayer game made with Godot 4.5.1: spiders with rocket launchers fight in a
 - Ability: pick one in the lobby, use it with E
   - Web: a fast spider web that traps a spider; press Space 6 times to break free
   - Grappling hook: pulls you to whatever it hits; E again lets go; no shooting while hooked
-  - Thrusters: a quick dash to the side you are moving (A or D), 2.5 s cooldown
+  - Thrusters: a quick dash in the direction you are moving, or where you look, 2.5 s cooldown
 - Launcher: pick one in the lobby: Standard (8 rockets), Double (2 fast rockets) or Big (1 slow rocket with a huge blast)
 - Two maps, picked by the host in the lobby: the box and a workshop
 - "Customize spider" in the lobby sets the colours of your fur, stripes and launcher
