@@ -228,7 +228,7 @@ func _move(delta: float) -> void:
 
 func _try_hook(distance: float, delta: float) -> void:
 	_hook_left -= delta
-	if _spider.ability != PlayerInfo.Ability.HOOK or _hook_left > 0.0 or distance < HOOK_MIN_DISTANCE or not _spider.grapple.is_ready():
+	if _spider.ability != PlayerInfo.Ability.HOOK or _hook_left > 0.0 or distance < HOOK_MIN_DISTANCE or distance > Grapple.RANGE or not _spider.grapple.is_ready():
 		return
 	_hook_left = randf_range(HOOK_PAUSE_MIN, HOOK_PAUSE_MAX)
 	var beside := Vector3(randf_range(-1.0, 1.0), randf_range(-0.2, 1.0), randf_range(-1.0, 1.0)) * HOOK_SPREAD

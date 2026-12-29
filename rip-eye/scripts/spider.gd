@@ -64,6 +64,11 @@ const RECOIL_HOP_SPEED := 6.0
 const TIPS_BACK_AT := 0.9
 const RESPAWN_TIME := 9.0
 const BODY_LAYER := 2
+const CORPSE_HEIGHT := 0.95
+const CORPSE_HOP := 7.0
+const CORPSE_DRIFT := 0.35
+const CORPSE_MAX_DRIFT := 12.0
+const CORPSE_TURN_SPEED := 9.0
 const DEAD_TURN_SPEED := 0.12
 const WATCH_DELAY := 1.3
 const WATCH_LOST_TIME := 0.4
@@ -168,6 +173,9 @@ var _focus := Vector3.ZERO
 var _camera_reach := 1.0
 var _camera_cut := true
 var _killer: Spider
+var _corpse_velocity := Vector3.ZERO
+var _corpse_turn := Basis.IDENTITY
+var _corpse_landed := false
 var _watching := false
 var _looking := false
 var _look_at := Vector3.ZERO
@@ -193,6 +201,8 @@ var _grip_shape := SphereShape3D.new()
 @onready var _pivot: Node3D = $Pivot
 @onready var _body: Node3D = $Pivot/Body
 @onready var _legs: SpiderLegs = $Pivot/Body/Legs
+@onready var _eyes: SpiderEyes = $Pivot/Body/Eyes
+@onready var _mount: Node3D = $Pivot/Body/Mount
 @onready var _launcher: Node3D = $Pivot/Body/Launcher
 @onready var _thrusters: Node3D = $Pivot/Body/Thrusters
 @onready var _left_thruster: Thruster = $Pivot/Body/Thrusters/Left
@@ -242,6 +252,9 @@ func die(new_life: int, killer: Spider, silent := false) -> void:
 	release()
 	grapple.clear()
 	dead = true
+	_corpse_velocity = (motion * CORPSE_DRIFT).limit_length(CORPSE_MAX_DRIFT) + Vector3.UP * CORPSE_HOP
+	_corpse_landed = false
+	_corpse_turn = _on_back(Vector3.UP)
 	active = false
 	_stop_dash()
 	dash_cooldown = 0.0
@@ -252,6 +265,7 @@ func die(new_life: int, killer: Spider, silent := false) -> void:
 	steering = Vector2.ZERO
 	_target = position
 	_show_alive(false)
+	_body.visible = not silent
 
 
 func respawn() -> void:
@@ -452,6 +466,10 @@ func fire_hook(at: Vector3) -> void:
 	GameManager.send_hook(player_id, life, true, end, kind, index)
 
 
+func hook_reaches() -> bool:
+	return global_position.distance_to(aim_point()) <= Grapple.RANGE
+
+
 func recoil(push: Vector3) -> void:
 	if not active or stuck:
 		return
@@ -610,9 +628,10 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _process(delta: float) -> void:
-	if is_simulated:
-		if not dead:
-			_align(delta)
+	if dead:
+		orientation = orientation.slerp(_corpse_turn, 1.0 - exp(-CORPSE_TURN_SPEED * delta)).orthonormalized()
+	elif is_simulated:
+		_align(delta)
 	else:
 		orientation = orientation.slerp(_target_orientation, 1.0 - exp(-FOLLOW_SPEED * delta)).orthonormalized()
 	_landing_dip = move_toward(_landing_dip, 0.0, delta * 2.5)
@@ -626,7 +645,10 @@ func _process(delta: float) -> void:
 	_lean = _lean.lerp(lean, 1.0 - exp(-LEAN_SPEED * delta))
 	_body.rotation = Vector3(RAISE_ANGLE * _raise + _lean.x, 0.0, _lean.y)
 	var pull := (grapple.anchor() - global_position).normalized() if grapple.is_pulling() else Vector3.ZERO
-	_legs.animate(delta, motion, airborne, pull)
+	if dead:
+		_legs.curl(delta)
+	else:
+		_legs.animate(delta, motion, airborne, pull)
 	_update_thread()
 	if is_local:
 		if dead:
@@ -645,6 +667,9 @@ func _process(delta: float) -> void:
 
 func _physics_process(delta: float) -> void:
 	_count_down(delta)
+	if dead:
+		_tumble(delta)
+		return
 	if not is_simulated:
 		var before := position
 		if position.distance_to(_target) > SNAP_DISTANCE:
@@ -1123,8 +1148,37 @@ func _update_thread() -> void:
 
 func _show_alive(alive: bool) -> void:
 	collision_layer = BODY_LAYER if alive else 0
-	_body.visible = alive
+	_body.visible = true
+	_launcher.visible = alive
+	_mount.visible = alive
+	_eyes.set_asleep(not alive)
+	_legs.start_curl()
 	_name_label.visible = alive and not is_local
+
+
+func _on_back(ground: Vector3) -> Basis:
+	var forward := (-orientation.z).slide(ground)
+	if forward.length() < 0.05:
+		forward = orientation.x.slide(ground)
+	return _basis_facing(forward.normalized(), -ground)
+
+
+func _tumble(delta: float) -> void:
+	if _corpse_landed or global_position.y < FALL_LIMIT:
+		return
+	_corpse_velocity += Vector3.DOWN * GRAVITY * delta
+	var step := _corpse_velocity * delta
+	var hit := _ray(global_position, step + step.normalized() * CORPSE_HEIGHT)
+	if hit.is_empty():
+		global_position += step
+		return
+	if hit.normal.y < 0.5:
+		_corpse_velocity = _corpse_velocity.slide(hit.normal) * 0.5 + hit.normal
+		return
+	global_position = hit.position + hit.normal * CORPSE_HEIGHT
+	_corpse_turn = _on_back(hit.normal)
+	_corpse_landed = true
+	Sfx.play_at(&"land", global_position, -4.0)
 
 
 func _reset_to_spawn() -> void:

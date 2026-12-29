@@ -13,7 +13,9 @@
 [ext_resource type="Script" path="res://scripts/grapple.gd" id="13_aopah"]
 [ext_resource type="Material" path="res://materials/silk.tres" id="13_qt6rs"]
 [ext_resource type="Material" path="res://materials/grapple_rope.tres" id="14_1wupe"]
-[ext_resource type="ArrayMesh" path="res://models/grapple_hook.res" id="15_lyt7p"]
+[ext_resource type="ArrayMesh" path="res://models/web_flying.res" id="15_lyt7p"]
+[ext_resource type="ArrayMesh" path="res://models/web_rope.res" id="web_rope"]
+[ext_resource type="ArrayMesh" path="res://models/web_flat.res" id="web_flat"]
 
 [sub_resource type="SphereShape3D" id="SphereShape3D_riq2y"]
 radius = 1.0
@@ -128,15 +130,6 @@ shader_parameter/pupil = 0.8
 
 [sub_resource type="BoxMesh" id="BoxMesh_jnfey"]
 size = Vector3(0.05, 1, 0.05)
-
-[sub_resource type="CylinderMesh" id="CylinderMesh_du6yn"]
-top_radius = 0.1
-bottom_radius = 0.1
-height = 1.0
-radial_segments = 7
-rings = 60
-cap_top = false
-cap_bottom = false
 
 [node name="Spider" type="CharacterBody3D"]
 collision_layer = 2
@@ -368,7 +361,12 @@ script = ExtResource("13_aopah")
 [node name="Rope" type="MeshInstance3D" parent="Grapple"]
 material_override = ExtResource("14_1wupe")
 extra_cull_margin = 2.0
-mesh = SubResource("CylinderMesh_du6yn")
+mesh = ExtResource("web_rope")
 
 [node name="Tip" type="MeshInstance3D" parent="Grapple"]
 mesh = ExtResource("15_lyt7p")
+
+[node name="Splat" type="MeshInstance3D" parent="Grapple"]
+visible = false
+cast_shadow = 0
+mesh = ExtResource("web_flat")

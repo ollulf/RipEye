@@ -10,6 +10,8 @@ const DOUBLE_CHANCE := 0.2
 const DOUBLE_PAUSE := 0.12
 
 var _pause := 0.0
+var _asleep := false
+var _tween: Tween
 var _materials: Array[ShaderMaterial] = []
 
 
@@ -22,6 +24,8 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
+	if _asleep:
+		return
 	_pause -= delta
 	if _pause <= 0.0:
 		blink()
@@ -32,14 +36,21 @@ func set_lid(color: Color) -> void:
 		eye.material_override.set_shader_parameter(&"lid", color)
 
 
+func set_asleep(asleep: bool) -> void:
+	_asleep = asleep
+	if _tween:
+		_tween.kill()
+	_close(1.0 if asleep else 0.0)
+
+
 func blink() -> void:
 	var twice := randf() < DOUBLE_CHANCE
 	_pause = randf_range(PAUSE_MIN, PAUSE_MAX)
-	var tween := create_tween()
-	_add_blink(tween)
+	_tween = create_tween()
+	_add_blink(_tween)
 	if twice:
-		tween.tween_interval(DOUBLE_PAUSE)
-		_add_blink(tween)
+		_tween.tween_interval(DOUBLE_PAUSE)
+		_add_blink(_tween)
 
 
 func _add_blink(tween: Tween) -> void:

@@ -110,7 +110,9 @@ func _web_text(me: Spider) -> String:
 func _hook_text(me: Spider) -> String:
 	if me.grapple.is_busy():
 		return "Let go [E]"
-	return "Hook ready [E]" if me.grapple.is_ready() else "Hook %.1f" % me.grapple.cooldown_left
+	if not me.grapple.is_ready():
+		return "Hook %.1f" % me.grapple.cooldown_left
+	return "Hook ready [E]" if me.hook_reaches() else "Too far to hook"
 
 
 func _refresh() -> void:

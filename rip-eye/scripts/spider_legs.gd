@@ -26,6 +26,11 @@ const PULL_SPREAD := [0.62, 0.42, 0.26, 0.12]
 const PULL_LIFT := [0.3, 0.05, -0.12, 0.12]
 const FLUTTER := 0.13
 const FLUTTER_SPEED := 34.0
+const CURL_FEET := [Vector3(0.45, -1.75, -0.75), Vector3(0.35, -1.95, -0.3), Vector3(0.35, -1.95, 0.25), Vector3(0.45, -1.8, 0.85)]
+const CURL_SPEED := 5.0
+const KICK_TIME := 1.1
+const KICK_SPEED := 30.0
+const KICK_SIZE := 0.7
 
 var _feet: Array[Vector3] = []
 var _from: Array[Vector3] = []
@@ -34,6 +39,7 @@ var _surface := &"sand"
 var _drag := 0.0
 var _drag_back := Vector3.BACK
 var _time := 0.0
+var _curl_time := 0.0
 
 
 func _init() -> void:
@@ -70,6 +76,26 @@ func animate(delta: float, velocity: Vector3, airborne: bool, pull := Vector3.ZE
 			_walk_leg(i, delta, up, lead, step_time, busy[1 - _group(i)])
 		if _feet[i].distance_to(global_position) > SNAP_DISTANCE:
 			_feet[i] = global_transform * leg_point(FEET, i)
+		_pose_leg(i)
+
+
+func start_curl() -> void:
+	_curl_time = 0.0
+
+
+func curl(delta: float) -> void:
+	if _curl_time == 0.0:
+		for i in LEG_COUNT:
+			_from[i] = to_local(_feet[i])
+	_curl_time += delta
+	var kick := clampf(1.0 - _curl_time / KICK_TIME, 0.0, 1.0) * KICK_SIZE
+	var curled := smoothstep(0.15, 1.0, clampf(_curl_time / KICK_TIME, 0.0, 1.0))
+	for i in LEG_COUNT:
+		var pose := _air_pose(i).lerp(leg_point(CURL_FEET, i), curled)
+		pose += Vector3(0.0, sin(_curl_time * KICK_SPEED + i * 2.1), cos(_curl_time * KICK_SPEED * 0.8 + i * 1.3)) * kick
+		_from[i] = _from[i].lerp(pose, 1.0 - exp(-CURL_SPEED * (1.0 + 2.0 * kick) * delta))
+		_feet[i] = to_global(_from[i])
+		_progress[i] = 1.0
 		_pose_leg(i)
 
 
