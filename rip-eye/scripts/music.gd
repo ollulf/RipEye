@@ -10,6 +10,8 @@ const FADE_TIME := 1.5
 const DUCK_TIME := 0.25
 const MAX_STEP := 0.05
 
+var enabled := Settings.enabled
+
 var _menu: AudioStreamPlayer
 var _match: AudioStreamPlayer
 var _current: AudioStreamPlayer
@@ -52,7 +54,7 @@ func _follow_scene() -> void:
 
 
 func _switch_to(player: AudioStreamPlayer) -> void:
-	if player == _current:
+	if not enabled or player == _current:
 		return
 	if _current == null:
 		_levels[player] = 1.0
