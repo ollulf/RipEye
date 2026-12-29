@@ -4,6 +4,7 @@ extends Node3D
 const SCENE := preload("res://scenes/fur_puff.tscn")
 const LIFE_TIME := 2.4
 const SOUND := &"fur_puff"
+const SOUND_RANGE := 20.0
 const STRIPE_SHARE := 0.4
 const CLOUD_LIGHTER := 0.25
 
@@ -19,7 +20,7 @@ func _ready() -> void:
 	for particles: CPUParticles3D in get_children():
 		particles.emitting = true
 	if Sfx.VARIANTS.has(SOUND):
-		Sfx.play_at(SOUND, global_position)
+		Sfx.play_at(SOUND, global_position, 0.0, SOUND_RANGE)
 	get_tree().create_timer(LIFE_TIME).timeout.connect(queue_free)
 
 

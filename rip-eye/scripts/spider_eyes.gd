@@ -85,7 +85,7 @@ func _look(delta: float) -> void:
 			var toward := (to_local(_enemy.shown_position()) - _eyes[i].position).normalized()
 			var angle := _rest[i].angle_to(toward)
 			wanted = _rest[i].slerp(toward, minf(TURN_LIMIT / angle, 1.0)) if angle > 0.01 and angle < PI - 0.01 else _rest[i]
-		_gaze[i] = _gaze[i].slerp(wanted, weight).normalized()
+		_gaze[i] = _gaze[i].lerp(wanted, weight).normalized()
 		_materials[i].set_shader_parameter(&"gaze", _gaze[i])
 
 
