@@ -1,0 +1,11 @@
+[gd_resource type="ShaderMaterial" load_steps=2 format=3]
+
+[ext_resource type="Shader" path="res://shaders/flat.gdshader" id="1_ij30p"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_ij30p")
+shader_parameter/color = Color(0.96862745, 0.93333334, 0.84705883, 1)
+shader_parameter/glow = Color(0, 0, 0, 1)
+shader_parameter/hole_color = Color(0.2, 0.12, 0.08, 1)
+shader_parameter/holes = 0.0

@@ -1,37 +1,187 @@
-[gd_scene load_steps=64 format=3]
+[gd_scene load_steps=200 format=3]
 
 [ext_resource type="Script" path="res://scripts/level.gd" id="1_xy2fk"]
 [ext_resource type="Material" path="res://materials/terrain.tres" id="2_cmcjb"]
+[ext_resource type="Shader" path="res://shaders/paper_sky.gdshader" id="2_ikv53"]
 [ext_resource type="Shape3D" path="res://models/terrain_shape.res" id="3_556r4"]
-[ext_resource type="Material" path="res://materials/bark.tres" id="4_7agi7"]
-[ext_resource type="ArrayMesh" path="res://models/tree.obj" id="5_kih21"]
-[ext_resource type="Material" path="res://materials/plain_stone.tres" id="6_w3o6u"]
-[ext_resource type="ArrayMesh" path="res://models/gravestone.obj" id="7_2e2fo"]
-[ext_resource type="Material" path="res://materials/pumpkin.tres" id="8_gur6y"]
-[ext_resource type="ArrayMesh" path="res://models/pumpkin.obj" id="9_v3why"]
-[ext_resource type="Material" path="res://materials/marble.tres" id="10_asl66"]
-[ext_resource type="ArrayMesh" path="res://models/bone.obj" id="11_2jdvr"]
-[ext_resource type="Material" path="res://materials/copper.tres" id="12_q4oe8"]
-[ext_resource type="ArrayMesh" path="res://models/lamp_short.obj" id="13_svjb4"]
-[ext_resource type="ArrayMesh" path="res://models/lamp_tall.obj" id="14_c1pbi"]
-[ext_resource type="Material" path="res://materials/bricks.tres" id="15_535f6"]
-[ext_resource type="ArrayMesh" path="res://models/wall_long.obj" id="16_50fbu"]
-[ext_resource type="ArrayMesh" path="res://models/wall_short.obj" id="17_0fmhk"]
-[ext_resource type="ArrayMesh" path="res://models/goal.obj" id="18_iafhg"]
-[ext_resource type="Material" path="res://materials/rock.tres" id="19_cr74b"]
-[ext_resource type="ArrayMesh" path="res://models/stone_round.obj" id="20_uhfbm"]
-[ext_resource type="ArrayMesh" path="res://models/stone_wide.obj" id="21_lqb7q"]
-[ext_resource type="ArrayMesh" path="res://models/stone_flat.obj" id="22_ok3ci"]
-[ext_resource type="ArrayMesh" path="res://models/dead_tree.obj" id="23_hv3ux"]
-[ext_resource type="Material" path="res://materials/cardboard.tres" id="24_j4eoh"]
+[ext_resource type="ArrayMesh" path="res://models/box/tree.res" id="5_koa75"]
+[ext_resource type="ArrayMesh" path="res://models/box/gravestone.res" id="6_2op70"]
+[ext_resource type="ArrayMesh" path="res://models/box/pumpkin.res" id="7_3xenl"]
+[ext_resource type="ArrayMesh" path="res://models/box/bone.res" id="8_rgio3"]
+[ext_resource type="ArrayMesh" path="res://models/box/lamp_short.res" id="9_yynpt"]
+[ext_resource type="ArrayMesh" path="res://models/box/lamp_tall.res" id="10_v65ao"]
+[ext_resource type="ArrayMesh" path="res://models/box/wall_long.res" id="11_3ppff"]
+[ext_resource type="ArrayMesh" path="res://models/box/wall_short.res" id="12_gwyuy"]
+[ext_resource type="ArrayMesh" path="res://models/box/goal.res" id="13_xwsfi"]
+[ext_resource type="ArrayMesh" path="res://models/box/stone_round.res" id="14_cwhec"]
+[ext_resource type="ArrayMesh" path="res://models/box/stone_wide.res" id="15_d5ouc"]
+[ext_resource type="ArrayMesh" path="res://models/box/stone_flat.res" id="16_vwvcq"]
+[ext_resource type="ArrayMesh" path="res://models/box/dead_tree.res" id="17_6bfqh"]
+[ext_resource type="Material" path="res://materials/box/wall.tres" id="18_rrs1e"]
+[ext_resource type="ArrayMesh" path="res://models/box/paper_cloud.res" id="20_g31u5"]
+[ext_resource type="ArrayMesh" path="res://models/box/paper_star.res" id="21_dcfgc"]
+[ext_resource type="ArrayMesh" path="res://models/box/tree_leaves.res" id="22_td5iv"]
+[ext_resource type="ArrayMesh" path="res://models/box/dead_tree_blossom.res" id="23_4fwy4"]
+[ext_resource type="ArrayMesh" path="res://models/box/dead_tree_autumn.res" id="24_l5p7p"]
 [ext_resource type="ArrayMesh" path="res://models/box.obj" id="25_bhb1k"]
-[ext_resource type="Material" path="res://materials/melon.tres" id="26_tcyu4"]
+[ext_resource type="ArrayMesh" path="res://models/box/dead_tree_leaf.res" id="25_rbs36"]
+[ext_resource type="ArrayMesh" path="res://models/box/bush2.res" id="26_vky28"]
+[ext_resource type="ArrayMesh" path="res://models/box/bush1.res" id="27_d635u"]
+[ext_resource type="ArrayMesh" path="res://models/box/sandcastle.res" id="28_vbci2"]
+[ext_resource type="ArrayMesh" path="res://models/box/bucket.res" id="29_kpr2a"]
+[ext_resource type="ArrayMesh" path="res://models/box/spade.res" id="30_1lic4"]
+[ext_resource type="ArrayMesh" path="res://models/box/beach_ball.res" id="31_pudow"]
+[ext_resource type="ArrayMesh" path="res://models/box/crayon_blue.res" id="32_2bamd"]
+[ext_resource type="ArrayMesh" path="res://models/box/crayon_green.res" id="33_apeb7"]
+[ext_resource type="ArrayMesh" path="res://models/box/crayon_orange.res" id="34_12ntp"]
+[ext_resource type="ArrayMesh" path="res://models/box/crayon_yellow.res" id="35_wdhet"]
+[ext_resource type="ArrayMesh" path="res://models/box/crayon_red.res" id="36_ih21g"]
+[ext_resource type="ArrayMesh" path="res://models/box/block_green.res" id="37_txx7v"]
+[ext_resource type="ArrayMesh" path="res://models/box/block_red.res" id="38_hwvlq"]
+[ext_resource type="ArrayMesh" path="res://models/box/block_blue.res" id="39_i81it"]
+[ext_resource type="ArrayMesh" path="res://models/box/block_yellow.res" id="40_sp3fe"]
+[ext_resource type="ArrayMesh" path="res://models/box/pinwheel.res" id="41_4xhkh"]
+[ext_resource type="ArrayMesh" path="res://models/box/paper_boat.res" id="42_pgq2r"]
+[ext_resource type="ArrayMesh" path="res://models/box/fence.res" id="43_3qi2c"]
+[ext_resource type="ArrayMesh" path="res://models/box/beam.res" id="44_s4840"]
+[ext_resource type="ArrayMesh" path="res://models/box/mushroom_red.res" id="45_sywrj"]
+[ext_resource type="ArrayMesh" path="res://models/box/mushroom_orange.res" id="46_0cf4c"]
+[ext_resource type="ArrayMesh" path="res://models/box/melon.res" id="47_kbixy"]
+[ext_resource type="ArrayMesh" path="res://models/box/thread.res" id="48_yki33"]
+[ext_resource type="ArrayMesh" path="res://models/box/bunting1.res" id="49_5o4kg"]
+[ext_resource type="ArrayMesh" path="res://models/box/bunting2.res" id="50_ip2dk"]
+[ext_resource type="ArrayMesh" path="res://models/box/bunting3.res" id="51_62n8s"]
+[ext_resource type="ArrayMesh" path="res://models/box/bunting4.res" id="52_eue76"]
+[ext_resource type="MultiMesh" path="res://models/box/grass1.res" id="53_1sjf7"]
+[ext_resource type="MultiMesh" path="res://models/box/grass2.res" id="54_f021t"]
+[ext_resource type="MultiMesh" path="res://models/box/grass3.res" id="55_fsoix"]
+[ext_resource type="MultiMesh" path="res://models/box/grass4.res" id="56_yr4qc"]
+[ext_resource type="MultiMesh" path="res://models/box/grass5.res" id="57_msc6e"]
+[ext_resource type="MultiMesh" path="res://models/box/grass6.res" id="58_v4ji8"]
+[ext_resource type="MultiMesh" path="res://models/box/grass7.res" id="59_tcc5g"]
+[ext_resource type="MultiMesh" path="res://models/box/grass8.res" id="60_li0i2"]
+[ext_resource type="MultiMesh" path="res://models/box/grass9.res" id="61_u703y"]
+[ext_resource type="MultiMesh" path="res://models/box/grass10.res" id="62_md8o1"]
+[ext_resource type="MultiMesh" path="res://models/box/grass11.res" id="63_2lxij"]
+[ext_resource type="MultiMesh" path="res://models/box/grass12.res" id="64_iv184"]
+[ext_resource type="MultiMesh" path="res://models/box/grass13.res" id="65_qubtq"]
+[ext_resource type="MultiMesh" path="res://models/box/grass14.res" id="66_40tdo"]
+[ext_resource type="MultiMesh" path="res://models/box/grass15.res" id="67_84lfa"]
+[ext_resource type="MultiMesh" path="res://models/box/grass16.res" id="68_4ewg2"]
+[ext_resource type="MultiMesh" path="res://models/box/grass17.res" id="69_b8naa"]
+[ext_resource type="MultiMesh" path="res://models/box/grass18.res" id="70_mbip1"]
+[ext_resource type="MultiMesh" path="res://models/box/grass19.res" id="71_umfwr"]
+[ext_resource type="MultiMesh" path="res://models/box/grass20.res" id="72_we1q2"]
+[ext_resource type="MultiMesh" path="res://models/box/grass21.res" id="73_hhooi"]
+[ext_resource type="MultiMesh" path="res://models/box/grass22.res" id="74_bh862"]
+[ext_resource type="MultiMesh" path="res://models/box/grass23.res" id="75_5vwcq"]
+[ext_resource type="MultiMesh" path="res://models/box/grass24.res" id="76_0gsix"]
+[ext_resource type="MultiMesh" path="res://models/box/grass25.res" id="77_3hs2c"]
+[ext_resource type="MultiMesh" path="res://models/box/grass26.res" id="78_upmjt"]
+[ext_resource type="MultiMesh" path="res://models/box/grass27.res" id="79_ql6nn"]
+[ext_resource type="MultiMesh" path="res://models/box/grass28.res" id="80_ybb54"]
+[ext_resource type="MultiMesh" path="res://models/box/grass29.res" id="81_pamfo"]
+[ext_resource type="MultiMesh" path="res://models/box/grass30.res" id="82_1g0co"]
+[ext_resource type="MultiMesh" path="res://models/box/grass31.res" id="83_4terg"]
+[ext_resource type="MultiMesh" path="res://models/box/grass32.res" id="84_j25y6"]
+[ext_resource type="MultiMesh" path="res://models/box/grass33.res" id="85_kaivk"]
+[ext_resource type="MultiMesh" path="res://models/box/grass34.res" id="86_cum3f"]
+[ext_resource type="MultiMesh" path="res://models/box/grass35.res" id="87_nvlaw"]
+[ext_resource type="MultiMesh" path="res://models/box/grass36.res" id="88_xc3so"]
+[ext_resource type="MultiMesh" path="res://models/box/flowers1.res" id="89_2eb5f"]
+[ext_resource type="MultiMesh" path="res://models/box/flowers2.res" id="90_f5w0b"]
+[ext_resource type="MultiMesh" path="res://models/box/flowers3.res" id="91_qod8n"]
+[ext_resource type="MultiMesh" path="res://models/box/flowers4.res" id="92_tf538"]
+[ext_resource type="MultiMesh" path="res://models/box/flowers5.res" id="93_0flyn"]
+[ext_resource type="MultiMesh" path="res://models/box/flowers6.res" id="94_hwnun"]
+[ext_resource type="MultiMesh" path="res://models/box/flowers7.res" id="95_h423s"]
+[ext_resource type="MultiMesh" path="res://models/box/flowers8.res" id="96_3ek4g"]
+[ext_resource type="MultiMesh" path="res://models/box/flowers9.res" id="97_7ede4"]
+[ext_resource type="MultiMesh" path="res://models/box/flowers10.res" id="98_dh7tm"]
+[ext_resource type="MultiMesh" path="res://models/box/flowers11.res" id="99_ckhyv"]
+[ext_resource type="MultiMesh" path="res://models/box/flowers12.res" id="100_sgn26"]
+[ext_resource type="MultiMesh" path="res://models/box/flowers13.res" id="101_ipooi"]
+[ext_resource type="MultiMesh" path="res://models/box/flowers14.res" id="102_2b1y3"]
+[ext_resource type="MultiMesh" path="res://models/box/flowers15.res" id="103_qwxy0"]
+[ext_resource type="MultiMesh" path="res://models/box/flowers16.res" id="104_4762f"]
+[ext_resource type="MultiMesh" path="res://models/box/flowers17.res" id="105_gyx5g"]
+[ext_resource type="MultiMesh" path="res://models/box/flowers18.res" id="106_1tja7"]
+[ext_resource type="MultiMesh" path="res://models/box/flowers19.res" id="107_qvdeo"]
+[ext_resource type="MultiMesh" path="res://models/box/flowers20.res" id="108_0igxi"]
+[ext_resource type="MultiMesh" path="res://models/box/flowers21.res" id="109_j4h4y"]
+[ext_resource type="MultiMesh" path="res://models/box/flowers22.res" id="110_av2nq"]
+[ext_resource type="MultiMesh" path="res://models/box/flowers23.res" id="111_vv325"]
+[ext_resource type="MultiMesh" path="res://models/box/flowers24.res" id="112_ixpuu"]
+[ext_resource type="MultiMesh" path="res://models/box/flowers25.res" id="113_xulyg"]
+[ext_resource type="MultiMesh" path="res://models/box/flowers26.res" id="114_jsyds"]
+[ext_resource type="MultiMesh" path="res://models/box/flowers27.res" id="115_cfydv"]
+[ext_resource type="MultiMesh" path="res://models/box/flowers28.res" id="116_uapyc"]
+[ext_resource type="MultiMesh" path="res://models/box/flowers29.res" id="117_p6djk"]
+[ext_resource type="MultiMesh" path="res://models/box/flowers30.res" id="118_kd1gl"]
+[ext_resource type="MultiMesh" path="res://models/box/flowers31.res" id="119_3mj5x"]
+[ext_resource type="MultiMesh" path="res://models/box/flowers32.res" id="120_65ot6"]
+[ext_resource type="MultiMesh" path="res://models/box/flowers33.res" id="121_gw3nu"]
+[ext_resource type="MultiMesh" path="res://models/box/flowers34.res" id="122_llpq0"]
+[ext_resource type="MultiMesh" path="res://models/box/flowers35.res" id="123_2kgb0"]
+[ext_resource type="MultiMesh" path="res://models/box/flowers36.res" id="124_pfb28"]
+[ext_resource type="MultiMesh" path="res://models/box/pebbles1.res" id="125_jg67h"]
+[ext_resource type="MultiMesh" path="res://models/box/pebbles2.res" id="126_hdjqt"]
+[ext_resource type="MultiMesh" path="res://models/box/pebbles3.res" id="127_mnr56"]
+[ext_resource type="MultiMesh" path="res://models/box/pebbles4.res" id="128_omhl7"]
+[ext_resource type="MultiMesh" path="res://models/box/pebbles5.res" id="129_57rfq"]
+[ext_resource type="MultiMesh" path="res://models/box/pebbles6.res" id="130_ucmxi"]
+[ext_resource type="MultiMesh" path="res://models/box/pebbles7.res" id="131_3c03b"]
+[ext_resource type="MultiMesh" path="res://models/box/pebbles8.res" id="132_pf2nd"]
+[ext_resource type="MultiMesh" path="res://models/box/pebbles9.res" id="133_fjwh2"]
+[ext_resource type="MultiMesh" path="res://models/box/pebbles10.res" id="134_h5h5j"]
+[ext_resource type="MultiMesh" path="res://models/box/pebbles11.res" id="135_u3aoi"]
+[ext_resource type="MultiMesh" path="res://models/box/pebbles12.res" id="136_qyxrn"]
+[ext_resource type="MultiMesh" path="res://models/box/pebbles13.res" id="137_pb3gb"]
+[ext_resource type="MultiMesh" path="res://models/box/pebbles14.res" id="138_x5k6m"]
+[ext_resource type="MultiMesh" path="res://models/box/pebbles15.res" id="139_sxdd5"]
+[ext_resource type="MultiMesh" path="res://models/box/pebbles16.res" id="140_c8mm0"]
+[ext_resource type="MultiMesh" path="res://models/box/pebbles17.res" id="141_sjq5v"]
+[ext_resource type="MultiMesh" path="res://models/box/pebbles18.res" id="142_yeoxj"]
+[ext_resource type="MultiMesh" path="res://models/box/pebbles19.res" id="143_pfr4k"]
+[ext_resource type="MultiMesh" path="res://models/box/pebbles20.res" id="144_m27pj"]
+[ext_resource type="MultiMesh" path="res://models/box/pebbles21.res" id="145_4ld77"]
+[ext_resource type="MultiMesh" path="res://models/box/pebbles22.res" id="146_u0idk"]
+[ext_resource type="MultiMesh" path="res://models/box/pebbles23.res" id="147_b6t3q"]
+[ext_resource type="MultiMesh" path="res://models/box/pebbles24.res" id="148_1cq8d"]
+[ext_resource type="MultiMesh" path="res://models/box/pebbles25.res" id="149_b23gb"]
+[ext_resource type="MultiMesh" path="res://models/box/pebbles26.res" id="150_qbsse"]
+[ext_resource type="MultiMesh" path="res://models/box/pebbles27.res" id="151_m8sa2"]
+[ext_resource type="MultiMesh" path="res://models/box/pebbles28.res" id="152_ntm50"]
+[ext_resource type="MultiMesh" path="res://models/box/pebbles29.res" id="153_02ouj"]
+[ext_resource type="MultiMesh" path="res://models/box/pebbles30.res" id="154_mw8sl"]
+[ext_resource type="MultiMesh" path="res://models/box/pebbles31.res" id="155_2r3c4"]
+[ext_resource type="MultiMesh" path="res://models/box/pebbles32.res" id="156_pewyp"]
+[ext_resource type="MultiMesh" path="res://models/box/pebbles33.res" id="157_j463k"]
+[ext_resource type="MultiMesh" path="res://models/box/pebbles34.res" id="158_lklwn"]
+[ext_resource type="MultiMesh" path="res://models/box/pebbles35.res" id="159_3ftg4"]
+[ext_resource type="MultiMesh" path="res://models/box/pebbles36.res" id="160_ef6p3"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_gghs1"]
+shader = ExtResource("2_ikv53")
+shader_parameter/low = Color(0.63, 0.86, 0.87, 1)
+shader_parameter/high = Color(0.4, 0.73, 0.83, 1)
+shader_parameter/cloud = Color(1, 0.99, 0.94, 1)
+
+[sub_resource type="Sky" id="Sky_emw4m"]
+sky_material = SubResource("ShaderMaterial_gghs1")
 
 [sub_resource type="Environment" id="Environment_vmndo"]
-background_mode = 1
+background_mode = 2
 background_color = Color(0.0106, 0.0456, 0.1029, 1)
+sky = SubResource("Sky_emw4m")
 ambient_light_source = 2
-ambient_light_color = Color(0.3235, 0.3235, 0.3235, 1)
+ambient_light_color = Color(0.7058824, 0.7529412, 0.93333334, 1)
+ambient_light_energy = 0.8
+reflected_light_source = 1
+fog_enabled = true
+fog_light_color = Color(0.8117647, 0.93333334, 0.89411765, 1)
+fog_density = 0.0008
+fog_sky_affect = 0.0
 
 [sub_resource type="PhysicsMaterial" id="PhysicsMaterial_bo6tc"]
 friction = 0.6
@@ -667,448 +817,1016 @@ shape = ExtResource("3_556r4")
 
 [node name="Tree1" type="MeshInstance3D" parent="Static/TreeGroup"]
 transform = Transform3D(6.153592, 0, 7.8367333, 0, 9.963987, 0, -7.836738, 0, 6.1535883, -123.88, 12.38806, -79.73)
-material_override = ExtResource("4_7agi7")
-mesh = ExtResource("5_kih21")
+mesh = ExtResource("5_koa75")
 
 [node name="Tree2" type="MeshInstance3D" parent="Static/TreeGroup"]
 transform = Transform3D(-7.4809365, 0, 6.5815415, 0, 9.963987, 0, -6.5815454, 0, -7.480932, -72.4, 9.199999, 10.799995)
-material_override = ExtResource("4_7agi7")
-mesh = ExtResource("5_kih21")
+mesh = ExtResource("5_koa75")
 
 [node name="Tree3" type="MeshInstance3D" parent="Static/TreeGroup"]
 transform = Transform3D(16.637663, 0, -2.6488938, 0, 16.84719, 0, 2.648897, 0, 16.637644, 10.159995, 4.34, -6.830002)
-material_override = ExtResource("4_7agi7")
-mesh = ExtResource("5_kih21")
+mesh = ExtResource("5_koa75")
 
 [node name="Tree4" type="MeshInstance3D" parent="Static/TreeGroup"]
 transform = Transform3D(3.747544, 0, -17.804844, 0, 18.19497, 0, 17.804865, 0, 3.7475398, 16.399996, 4.34, -72.70001)
-material_override = ExtResource("4_7agi7")
-mesh = ExtResource("5_kih21")
+mesh = ExtResource("5_koa75")
 
 [node name="Tree5" type="MeshInstance3D" parent="Static/TreeGroup"]
 transform = Transform3D(-9.820282, 0, 15.317297, 0, 18.19497, 0, -15.317312, 0, -9.8202715, 137.39996, 10.699999, -129.90001)
-material_override = ExtResource("4_7agi7")
-mesh = ExtResource("5_kih21")
+mesh = ExtResource("5_koa75")
 
 [node name="Tree6" type="MeshInstance3D" parent="Static/TreeGroup"]
 transform = Transform3D(-6.2173724, 0, 12.201543, 0, 13.69428, 0, -12.201551, 0, -6.2173676, 72.299995, 11.199999, 76.7)
-material_override = ExtResource("4_7agi7")
-mesh = ExtResource("5_kih21")
+mesh = ExtResource("5_koa75")
 
 [node name="Tree7" type="MeshInstance3D" parent="Static/TreeGroup"]
 transform = Transform3D(3.747544, 0, -17.804844, 0, 18.19497, 0, 17.804865, 0, 3.7475398, 59.199993, 4.34, 186.19998)
-material_override = ExtResource("4_7agi7")
-mesh = ExtResource("5_kih21")
+mesh = ExtResource("5_koa75")
 
 [node name="Tree8" type="MeshInstance3D" parent="Static/TreeGroup"]
 transform = Transform3D(3.747544, 0, -17.804844, 0, 18.19497, 0, 17.804865, 0, 3.7475398, 0.49999285, 10.9, 134)
-material_override = ExtResource("4_7agi7")
-mesh = ExtResource("5_kih21")
+mesh = ExtResource("5_koa75")
 
 [node name="Tree9" type="MeshInstance3D" parent="Static/TreeGroup"]
 transform = Transform3D(17.976692, 0, 2.8099568, 0, 18.19497, 0, -2.8099585, 0, 17.97668, 22.299995, 12.7, -191.6)
-material_override = ExtResource("4_7agi7")
-mesh = ExtResource("5_kih21")
+mesh = ExtResource("5_koa75")
 
 [node name="GravestoneGroup" type="Node3D" parent="Static"]
 
 [node name="Gravestone1" type="MeshInstance3D" parent="Static/GravestoneGroup"]
 transform = Transform3D(106.8199, 0, 0, 0, 115.1032, 0, 0, 0, 114.9433, -49.251827, 0.56114477, 46.290188)
-material_override = ExtResource("6_w3o6u")
-mesh = ExtResource("7_2e2fo")
+mesh = ExtResource("6_2op70")
 
 [node name="Gravestone2" type="MeshInstance3D" parent="Static/GravestoneGroup"]
 transform = Transform3D(-14.564081, 0, 71.84953, 0, 73.31072, 0, -71.84949, 0, -14.56409, -45.353943, 0.71952474, 53.491207)
-material_override = ExtResource("6_w3o6u")
-mesh = ExtResource("7_2e2fo")
+mesh = ExtResource("6_2op70")
 
 [node name="Gravestone3" type="MeshInstance3D" parent="Static/GravestoneGroup"]
 transform = Transform3D(42.505005, 0, 51.185196, 0, 66.5327, 0, -51.18519, 0, 42.50501, -47.683727, 1.3111448, 51.525787)
-material_override = ExtResource("6_w3o6u")
-mesh = ExtResource("7_2e2fo")
+mesh = ExtResource("6_2op70")
 
 [node name="Gravestone4" type="MeshInstance3D" parent="Static/GravestoneGroup"]
 transform = Transform3D(79.475685, 0, 76.80075, 0, 115.1032, 0, -71.373, 0, 85.51962, 112.86067, 0.63114476, 43.9248)
-material_override = ExtResource("6_w3o6u")
-mesh = ExtResource("7_2e2fo")
+mesh = ExtResource("6_2op70")
 
 [node name="Gravestone5" type="MeshInstance3D" parent="Static/GravestoneGroup"]
 transform = Transform3D(103.788574, 11.787203, -25.623192, -8.667742, 148.52193, 2.1409858e-06, 23.733799, 2.6954296, 112.05095, 114.55748, 0.8710003, 49.308163)
-material_override = ExtResource("6_w3o6u")
-mesh = ExtResource("7_2e2fo")
+mesh = ExtResource("6_2op70")
 
 [node name="Gravestone6" type="MeshInstance3D" parent="Static/GravestoneGroup"]
 transform = Transform3D(198.55531, 33.34391, -196.8082, -19.082048, 420.14224, 11.725173, 183.15797, 7.624916, 214.57462, 68.11707, 12.971146, 58.386185)
-material_override = ExtResource("6_w3o6u")
-mesh = ExtResource("7_2e2fo")
+mesh = ExtResource("6_2op70")
 
 [node name="Gravestone7" type="MeshInstance3D" parent="Static/GravestoneGroup"]
 transform = Transform3D(-117.82535, 11.375472, -179.02945, 39.859707, 266.18213, -19.395464, 161.756, -57.306206, -125.628136, 62.907074, 12.271145, 49.196186)
-material_override = ExtResource("6_w3o6u")
-mesh = ExtResource("7_2e2fo")
+mesh = ExtResource("6_2op70")
 
 [node name="Gravestone8" type="MeshInstance3D" parent="Static/GravestoneGroup"]
 transform = Transform3D(122.878174, -3.0884416, -2.1976376, 2.4769452, 151.11731, -2.2253792, 2.0838723, 2.4918857, 132.23161, 63.407074, 12.351145, 58.816185)
-material_override = ExtResource("6_w3o6u")
-mesh = ExtResource("7_2e2fo")
+mesh = ExtResource("6_2op70")
 
 [node name="Gravestone9" type="MeshInstance3D" parent="Static/GravestoneGroup"]
 transform = Transform3D(269.89194, 33.3439, -6.3337793, -21.519619, 420.14224, -4.7837887, 5.5150795, 7.624911, 291.2906, 194.01707, 13.371145, -78.03381)
-material_override = ExtResource("6_w3o6u")
-mesh = ExtResource("7_2e2fo")
+mesh = ExtResource("6_2op70")
 
 [node name="Gravestone10" type="MeshInstance3D" parent="Static/GravestoneGroup"]
 transform = Transform3D(155.71376, 16.696253, -132.09334, -14.588389, 210.37717, 7.4300284, 122.89933, 3.8179872, 168.24454, 193.79707, 13.201145, -67.91382)
-material_override = ExtResource("6_w3o6u")
-mesh = ExtResource("7_2e2fo")
+mesh = ExtResource("6_2op70")
 
 [node name="Gravestone11" type="MeshInstance3D" parent="Static/GravestoneGroup"]
 transform = Transform3D(71.15032, 0, 85.73421, 0, 115.1032, 0, -79.67511, 0, 76.56113, -155.80693, 11.541145, 10.480537)
-material_override = ExtResource("6_w3o6u")
-mesh = ExtResource("7_2e2fo")
+mesh = ExtResource("6_2op70")
 
 [node name="Gravestone12" type="MeshInstance3D" parent="Static/GravestoneGroup"]
 transform = Transform3D(-131.7666, 7.7850237, 95.894806, -4.6559644, 170.195, -21.186262, -89.288666, -20.363483, -140.4108, -155.66293, 10.981144, 17.736187)
-material_override = ExtResource("6_w3o6u")
-mesh = ExtResource("7_2e2fo")
+mesh = ExtResource("6_2op70")
 
 [node name="Gravestone13" type="MeshInstance3D" parent="Static/GravestoneGroup"]
 transform = Transform3D(70.85042, 0, 35.32359, 0, 68.90334, 0, -32.827164, 0, 76.23842, -155.80182, 11.151144, 13.246185)
-material_override = ExtResource("6_w3o6u")
-mesh = ExtResource("7_2e2fo")
+mesh = ExtResource("6_2op70")
 
 [node name="PumpkinGroup" type="Node3D" parent="Static"]
 
 [node name="Pumpkin1" type="MeshInstance3D" parent="Static/PumpkinGroup"]
 transform = Transform3D(94.39491, 0, 0, 0, 101.2884, 0, 0, 0, 111.9386, -48.80789, -5.05, 55.588894)
-material_override = ExtResource("8_gur6y")
-mesh = ExtResource("9_v3why")
+mesh = ExtResource("7_3xenl")
 
 [node name="BoneGroup" type="Node3D" parent="Static"]
 
 [node name="Bone1" type="MeshInstance3D" parent="Static/BoneGroup"]
 transform = Transform3D(252.0162, 0, 0, 0, 18.1039, 0, 0, 0, 18.07876, -49.022247, -5.1588554, 54.48538)
-material_override = ExtResource("10_asl66")
-mesh = ExtResource("11_2jdvr")
+mesh = ExtResource("8_rgio3")
 
 [node name="Bone2" type="MeshInstance3D" parent="Static/BoneGroup"]
 transform = Transform3D(-118.57966, 29.130531, 2.0520792, -451.5369, -7.650069, 7.814062, 120.84015, -1.5707913e-06, 31.212082, -49.563416, 3.8688498, 79.63855)
-material_override = ExtResource("10_asl66")
-mesh = ExtResource("11_2jdvr")
+mesh = ExtResource("8_rgio3")
 
 [node name="Bone3" type="MeshInstance3D" parent="Static/BoneGroup"]
 transform = Transform3D(80.83444, 18.441181, -18.96092, -383.18826, 10.303849, 3.1917634, 146.21861, 16.807924, 18.846725, -50.882927, 3.3711448, 78.386185)
-material_override = ExtResource("10_asl66")
-mesh = ExtResource("11_2jdvr")
+mesh = ExtResource("8_rgio3")
 
 [node name="Bone4" type="MeshInstance3D" parent="Static/BoneGroup"]
 transform = Transform3D(-308.44412, 75.77468, 5.3362074, -1174.5177, -19.89945, 20.319614, 314.324, -4.0859604e-06, 81.163605, 6.9270744, 7.501145, 74.996185)
-material_override = ExtResource("10_asl66")
-mesh = ExtResource("11_2jdvr")
+mesh = ExtResource("8_rgio3")
 
 [node name="Bone5" type="MeshInstance3D" parent="Static/BoneGroup"]
 transform = Transform3D(-2.7627413, 36.565228, 44.169636, -1428.6351, -18.488937, 20.547382, 792.4291, -33.20541, 37.197952, 5.8370743, 9.521145, 74.816185)
-material_override = ExtResource("10_asl66")
-mesh = ExtResource("11_2jdvr")
+mesh = ExtResource("8_rgio3")
 
 [node name="Bone6" type="MeshInstance3D" parent="Static/BoneGroup"]
 transform = Transform3D(-1.923354, 25.490284, 30.791443, -994.58136, -12.888975, 14.323948, 551.67004, -23.148096, 25.931358, 132.01707, 4.2611446, -64.54381)
-material_override = ExtResource("10_asl66")
-mesh = ExtResource("11_2jdvr")
+mesh = ExtResource("8_rgio3")
 
 [node name="Bone7" type="MeshInstance3D" parent="Static/BoneGroup"]
 transform = Transform3D(125.46923, -35.494293, 10.092978, -1128.2743, -3.3973365, 3.6593645, -69.210915, -8.962651, -41.35776, 130.70517, 3.6486928, -65.61832)
-material_override = ExtResource("10_asl66")
-mesh = ExtResource("11_2jdvr")
+mesh = ExtResource("8_rgio3")
 
 [node name="Bone8" type="MeshInstance3D" parent="Static/BoneGroup"]
 transform = Transform3D(63.188538, 28.581488, 26.77168, -1107.402, 6.658622, -5.912453, -251.40282, -22.14672, 32.772606, 104.27498, 5.368694, 42.847866)
-material_override = ExtResource("10_asl66")
-mesh = ExtResource("11_2jdvr")
+mesh = ExtResource("8_rgio3")
 
 [node name="Bone9" type="MeshInstance3D" parent="Static/BoneGroup"]
 transform = Transform3D(127.59074, 15.857194, 25.162277, -562.87805, 3.694246, 5.426647, -4.5721774, -12.287143, 34.104797, 104.19707, 3.5611448, 43.186188)
-material_override = ExtResource("10_asl66")
-mesh = ExtResource("11_2jdvr")
+mesh = ExtResource("8_rgio3")
 
 [node name="LampShortGroup" type="Node3D" parent="Static"]
 
 [node name="LampShort1" type="MeshInstance3D" parent="Static/LampShortGroup"]
 transform = Transform3D(-2.130515, 0, -11.809358, 0, 12, 0, 11.809358, 0, -2.130515, 0.25687408, 21.049423, -9.843763)
-material_override = ExtResource("12_q4oe8")
-mesh = ExtResource("13_svjb4")
+mesh = ExtResource("9_yynpt")
 
 [node name="LampShort2" type="MeshInstance3D" parent="Static/LampShortGroup"]
 transform = Transform3D(-10.366415, 0, -6.0446196, 0, 12, 0, 6.0446196, 0, -10.366415, 76.38687, 24.659424, 86.75623)
-material_override = ExtResource("12_q4oe8")
-mesh = ExtResource("13_svjb4")
+mesh = ExtResource("9_yynpt")
 
 [node name="LampShort3" type="MeshInstance3D" parent="Static/LampShortGroup"]
 transform = Transform3D(10.689238, 0, -5.453459, 0, 12, 0, 5.453459, 0, 10.689238, -123.32301, 29.749422, -88.163765)
-material_override = ExtResource("12_q4oe8")
-mesh = ExtResource("13_svjb4")
+mesh = ExtResource("9_yynpt")
 
 [node name="LampTallGroup" type="Node3D" parent="Static"]
 
 [node name="LampTall1" type="MeshInstance3D" parent="Static/LampTallGroup"]
 transform = Transform3D(-3.1235418, 0, 11.58635, 0, 12, 0, -11.58635, 0, -3.1235418, 19.652084, 29.327982, -9.272817)
-material_override = ExtResource("12_q4oe8")
-mesh = ExtResource("14_c1pbi")
+mesh = ExtResource("10_v65ao")
 
 [node name="LampTall2" type="MeshInstance3D" parent="Static/LampTallGroup"]
 transform = Transform3D(-9.624021, 0, -7.16786, 0, 12, 0, 7.16786, 0, -9.624021, 7.3439155, 47.86798, -75.18542)
-material_override = ExtResource("12_q4oe8")
-mesh = ExtResource("14_c1pbi")
+mesh = ExtResource("10_v65ao")
 
 [node name="LampTall3" type="MeshInstance3D" parent="Static/LampTallGroup"]
 transform = Transform3D(0.45089078, 0, 11.991526, 0, 12, 0, -11.991526, 0, 0.45089078, 123.03189, 41.56798, -135.45732)
-material_override = ExtResource("12_q4oe8")
-mesh = ExtResource("14_c1pbi")
+mesh = ExtResource("10_v65ao")
 
 [node name="LampTall4" type="MeshInstance3D" parent="Static/LampTallGroup"]
 transform = Transform3D(6.614258, 0, 10.012571, 0, 12, 0, -10.012571, 0, 6.614258, 13.690546, 42.987984, 145.03471)
-material_override = ExtResource("12_q4oe8")
-mesh = ExtResource("14_c1pbi")
+mesh = ExtResource("10_v65ao")
 
 [node name="LampTall5" type="MeshInstance3D" parent="Static/LampTallGroup"]
 transform = Transform3D(11.690556, 0, -2.7075667, 0, 12, 0, 2.7075667, 0, 11.690556, 62.77708, 40.537983, 179.54639)
-material_override = ExtResource("12_q4oe8")
-mesh = ExtResource("14_c1pbi")
+mesh = ExtResource("10_v65ao")
 
 [node name="WallLongGroup" type="Node3D" parent="Static"]
 
 [node name="WallLong1" type="MeshInstance3D" parent="Static/WallLongGroup"]
 transform = Transform3D(1160.3761, 0, 0.13593844, 0, 428.5326, 0, -3.019074, 0, 52.24771, 89.40198, 7.6488, -4.873474)
-material_override = ExtResource("15_535f6")
-mesh = ExtResource("16_50fbu")
+mesh = ExtResource("11_3ppff")
 
 [node name="WallLong2" type="MeshInstance3D" parent="Static/WallLongGroup"]
 transform = Transform3D(1026.0929, 0, 24.398207, 0, 428.5326, 0, -541.8627, 0, 46.201424, 21.160007, 7.6488, 33.35001)
-material_override = ExtResource("15_535f6")
-mesh = ExtResource("16_50fbu")
+mesh = ExtResource("11_3ppff")
 
 [node name="WallShortGroup" type="Node3D" parent="Static"]
 
 [node name="WallShort1" type="MeshInstance3D" parent="Static/WallShortGroup"]
 transform = Transform3D(945.8513, 0, 28.435646, 0, 420.0117, 0, -631.5301, 0, 42.58846, 30.869997, 7.722601, 27.680004)
-material_override = ExtResource("15_535f6")
-mesh = ExtResource("17_0fmhk")
+mesh = ExtResource("12_gwyuy")
 
 [node name="GoalGroup" type="Node3D" parent="Static"]
 
 [node name="Goal1" type="MeshInstance3D" parent="Static/GoalGroup"]
 transform = Transform3D(-44.55683, 0, -180.62921, 0, 186.0435, 0, 180.62932, 0, -44.556805, 150.63724, 4.3999996, -18.005653)
-material_override = ExtResource("12_q4oe8")
-mesh = ExtResource("18_iafhg")
+mesh = ExtResource("13_xwsfi")
 
 [node name="Goal2" type="MeshInstance3D" parent="Static/GoalGroup"]
 transform = Transform3D(-44.556805, 0, -180.62912, 0, 186.0435, 0, 180.62921, 0, -44.556786, -108.60338, 4.3999996, -84.12911)
-material_override = ExtResource("12_q4oe8")
-mesh = ExtResource("18_iafhg")
+mesh = ExtResource("13_xwsfi")
 
 [node name="StoneRoundGroup" type="Node3D" parent="Static"]
 
 [node name="StoneRound1" type="MeshInstance3D" parent="Static/StoneRoundGroup"]
 transform = Transform3D(-126.88272, 0, 514.3147, 0, 529.7344, 0, -514.3147, 0, -126.88272, -69.239975, 5.4344997, -10.089993)
-material_override = ExtResource("19_cr74b")
-mesh = ExtResource("20_uhfbm")
+mesh = ExtResource("14_cwhec")
 
 [node name="StoneRound2" type="MeshInstance3D" parent="Static/StoneRoundGroup"]
 transform = Transform3D(254.2473, 0, 0, 0, 254.2472, 0, 0, 0, 254.2472, -65.64997, 5.415001, -9.999992)
-material_override = ExtResource("19_cr74b")
-mesh = ExtResource("20_uhfbm")
+mesh = ExtResource("14_cwhec")
 
 [node name="StoneRound3" type="MeshInstance3D" parent="Static/StoneRoundGroup"]
 transform = Transform3D(-753.13556, -144.19829, -214.7977, -5.9331337e-06, 661.16327, -443.85385, 258.7108, -419.77704, -625.2997, -71.99277, 7.832941, -6.8056526)
-material_override = ExtResource("19_cr74b")
-mesh = ExtResource("20_uhfbm")
+mesh = ExtResource("14_cwhec")
 
 [node name="StoneRound4" type="MeshInstance3D" parent="Static/StoneRoundGroup"]
 transform = Transform3D(842.1301, 0, 439.21414, 0, 1373.082, 0, -284.31375, 0, 1300.9412, -203.87277, 13.94294, 17.014347)
-material_override = ExtResource("19_cr74b")
-mesh = ExtResource("20_uhfbm")
+mesh = ExtResource("14_cwhec")
 
 [node name="StoneRound5" type="MeshInstance3D" parent="Static/StoneRoundGroup"]
 transform = Transform3D(155.54034, 38.573975, -174.46515, -33.88221, -220.74329, -79.01305, -175.43678, 76.83156, -139.4191, -154.38277, 9.65294, 30.794346)
-material_override = ExtResource("19_cr74b")
-mesh = ExtResource("20_uhfbm")
+mesh = ExtResource("14_cwhec")
 
 [node name="StoneRound6" type="MeshInstance3D" parent="Static/StoneRoundGroup"]
 transform = Transform3D(-126.8829, 0, 514.3153, 0, 529.7344, 0, -514.3154, 0, -126.882866, -148.89278, 11.1829405, 29.964344)
-material_override = ExtResource("19_cr74b")
-mesh = ExtResource("20_uhfbm")
+mesh = ExtResource("14_cwhec")
 
 [node name="StoneRound7" type="MeshInstance3D" parent="Static/StoneRoundGroup"]
 transform = Transform3D(-753.13513, -18.057947, -258.07965, -4.449849e-06, 794.3884, -55.583805, 258.71066, -52.568653, -751.2982, 58.91723, 11.24294, -89.10565)
-material_override = ExtResource("19_cr74b")
-mesh = ExtResource("20_uhfbm")
+mesh = ExtResource("14_cwhec")
 
 [node name="StoneRound8" type="MeshInstance3D" parent="Static/StoneRoundGroup"]
 transform = Transform3D(702.21796, -20.493782, -532.06995, 40.668385, 901.5451, 53.744183, 373.3384, -59.659763, 994.9241, 60.86723, 10.6829405, -94.125656)
-material_override = ExtResource("19_cr74b")
-mesh = ExtResource("20_uhfbm")
+mesh = ExtResource("14_cwhec")
 
 [node name="StoneRound9" type="MeshInstance3D" parent="Static/StoneRoundGroup"]
 transform = Transform3D(-500.6277, -144.19836, 602.2656, -406.0579, 661.16345, -179.23106, -467.58362, -419.77725, -489.18033, -68.312775, 5.0629406, 200.19434)
-material_override = ExtResource("19_cr74b")
-mesh = ExtResource("20_uhfbm")
+mesh = ExtResource("14_cwhec")
 
 [node name="StoneRound10" type="MeshInstance3D" parent="Static/StoneRoundGroup"]
 transform = Transform3D(-577.27704, -74.3983, 543.473, -148.84172, 780.618, -51.237034, -527.96234, -138.72221, -579.792, -28.672775, 13.34294, 164.31435)
-material_override = ExtResource("19_cr74b")
-mesh = ExtResource("20_uhfbm")
+mesh = ExtResource("14_cwhec")
 
 [node name="StoneRound11" type="MeshInstance3D" parent="Static/StoneRoundGroup"]
 transform = Transform3D(3618.276, 0, -587.6447, 0, 3665.671, 0, 587.6457, 0, 3618.2698, -215.27277, 45.04294, 232.31433)
-material_override = ExtResource("19_cr74b")
-mesh = ExtResource("20_uhfbm")
+mesh = ExtResource("14_cwhec")
 
 [node name="StoneRound12" type="MeshInstance3D" parent="Static/StoneRoundGroup"]
 transform = Transform3D(-2035.6401, -48.80858, -1178.175, -1.2027444e-05, 2147.1416, -253.74902, 699.266, -142.0871, -3429.797, 194.32722, 15.84294, -131.18565)
-material_override = ExtResource("19_cr74b")
-mesh = ExtResource("20_uhfbm")
+mesh = ExtResource("14_cwhec")
 
 [node name="StoneRound13" type="MeshInstance3D" parent="Static/StoneRoundGroup"]
 transform = Transform3D(276.88458, -300.0441, -2056.12, 147.20937, 2128.6304, -275.27444, 2129.431, -108.14002, 286.38208, 169.92723, 12.24294, -146.38565)
-material_override = ExtResource("19_cr74b")
-mesh = ExtResource("20_uhfbm")
+mesh = ExtResource("14_cwhec")
 
 [node name="StoneRound14" type="MeshInstance3D" parent="Static/StoneRoundGroup"]
 transform = Transform3D(114.2313, 0, 0, 0, 114.2313, 0, 0, 0, 114.2313, 23.600006, 5.1399994, 30.45)
-material_override = ExtResource("19_cr74b")
-mesh = ExtResource("20_uhfbm")
+mesh = ExtResource("14_cwhec")
 
 [node name="StoneWideGroup" type="Node3D" parent="Static"]
 
 [node name="StoneWide1" type="MeshInstance3D" parent="Static/StoneWideGroup"]
 transform = Transform3D(28.02625, 11.234672, -143.89717, -54.707314, 136.47415, 1.0954655e-05, 133.56543, 53.54131, 30.194185, 55.689995, 7.66, -80.5)
-material_override = ExtResource("19_cr74b")
-mesh = ExtResource("21_lqb7q")
+mesh = ExtResource("15_d5ouc")
 
 [node name="StoneWide2" type="MeshInstance3D" parent="Static/StoneWideGroup"]
 transform = Transform3D(-219.40236, -368.97018, -903.0819, -83.23768, 955.58594, -348.90488, 1272.0708, -1.1101772, -178.59103, 32.100006, 5.6, -81.82999)
-material_override = ExtResource("19_cr74b")
-mesh = ExtResource("21_lqb7q")
+mesh = ExtResource("15_d5ouc")
 
 [node name="StoneWide3" type="MeshInstance3D" parent="Static/StoneWideGroup"]
 transform = Transform3D(-190.07153, -9.51669, -545.2587, -29.632395, 576.7551, 0.26312992, 544.5361, 28.063864, -190.30951, -204.90004, 11.1, 14.670006)
-material_override = ExtResource("19_cr74b")
-mesh = ExtResource("21_lqb7q")
+mesh = ExtResource("15_d5ouc")
 
 [node name="StoneWide4" type="MeshInstance3D" parent="Static/StoneWideGroup"]
 transform = Transform3D(528.4813, 0, 0, 0, 528.4816, 0, 0, 0, 678.36, -64.44004, 10.09, 0.5299988)
-material_override = ExtResource("19_cr74b")
-mesh = ExtResource("21_lqb7q")
+mesh = ExtResource("15_d5ouc")
 
 [node name="StoneWide5" type="MeshInstance3D" parent="Static/StoneWideGroup"]
 transform = Transform3D(101.673, 0, 0, 0, 101.673, 0, 0, 0, 101.673, -158.82004, 8.88, 26.829994)
-material_override = ExtResource("19_cr74b")
-mesh = ExtResource("21_lqb7q")
+mesh = ExtResource("15_d5ouc")
 
 [node name="StoneWide6" type="MeshInstance3D" parent="Static/StoneWideGroup"]
 transform = Transform3D(-472.73373, -522.68756, -1606.1545, 552.5001, 1626.8448, -583.1985, 2141.057, -535.2142, -204.1358, 236.42285, 65.16885, 252.3399)
-material_override = ExtResource("19_cr74b")
-mesh = ExtResource("21_lqb7q")
+mesh = ExtResource("15_d5ouc")
 
 [node name="StoneWide7" type="MeshInstance3D" parent="Static/StoneWideGroup"]
 transform = Transform3D(279.23953, -681.4913, 1238.6343, 38.947956, -1735.6489, -520.2085, 1195.2522, 215.76979, -272.42352, 240.32286, 39.86885, 207.6399)
-material_override = ExtResource("19_cr74b")
-mesh = ExtResource("21_lqb7q")
+mesh = ExtResource("15_d5ouc")
 
 [node name="StoneWide8" type="MeshInstance3D" parent="Static/StoneWideGroup"]
 transform = Transform3D(1260.919, 0, 0, 0, 1260.92, 0, 0, 0, 1618.519, -4.9771423, 8.64825, -213.66011)
-material_override = ExtResource("19_cr74b")
-mesh = ExtResource("21_lqb7q")
+mesh = ExtResource("15_d5ouc")
 
 [node name="StoneWide9" type="MeshInstance3D" parent="Static/StoneWideGroup"]
 transform = Transform3D(-872.03284, 214.57622, 114.22693, 206.6231, 878.3847, -72.65027, -128.05354, -43.9107, -895.10095, -200.37714, 28.36885, 243.8399)
-material_override = ExtResource("19_cr74b")
-mesh = ExtResource("21_lqb7q")
+mesh = ExtResource("15_d5ouc")
 
 [node name="StoneWide10" type="MeshInstance3D" parent="Static/StoneWideGroup"]
 transform = Transform3D(-35.928825, 0, -95.1133, 0, 101.673, 0, 95.1133, 0, -35.928825, -152.56004, 10.14, 26.829994)
-material_override = ExtResource("19_cr74b")
-mesh = ExtResource("21_lqb7q")
+mesh = ExtResource("15_d5ouc")
 
 [node name="StoneFlatGroup" type="Node3D" parent="Static"]
 
 [node name="StoneFlat1" type="MeshInstance3D" parent="Static/StoneFlatGroup"]
 transform = Transform3D(-445.54288, 935.89905, 0, -935.89905, -445.54288, 0, 0, 0, 1036.54, 45, 16.1, -94.93)
-material_override = ExtResource("19_cr74b")
-mesh = ExtResource("22_ok3ci")
+mesh = ExtResource("16_vwvcq")
 
 [node name="StoneFlat2" type="MeshInstance3D" parent="Static/StoneFlatGroup"]
 transform = Transform3D(-411.5564, -268.04144, 912.7927, -756.3187, 695.4773, -136.7792, -577.07764, -720.33356, -471.71634, -40.877144, 3.66885, -185.3601)
-material_override = ExtResource("19_cr74b")
-mesh = ExtResource("22_ok3ci")
+mesh = ExtResource("16_vwvcq")
 
 [node name="StoneFlat3" type="MeshInstance3D" parent="Static/StoneFlatGroup"]
 transform = Transform3D(-21.028063, 2.1114674, 43.457527, -6.4807373e-06, 48.266922, -2.3451428, 43.508827, 1.0204915, 21.003275, -35.19999, 11.94, 162.60999)
-material_override = ExtResource("19_cr74b")
-mesh = ExtResource("22_ok3ci")
+mesh = ExtResource("16_vwvcq")
 
 [node name="StoneFlat4" type="MeshInstance3D" parent="Static/StoneFlatGroup"]
 transform = Transform3D(-1519.0681, 0, -1046.1704, 0, 1599.496, 0, 1195.7512, 0, -1329.0424, -202.40004, 8.7559, -40.63001)
-material_override = ExtResource("19_cr74b")
-mesh = ExtResource("22_ok3ci")
+mesh = ExtResource("16_vwvcq")
 
 [node name="StoneFlat5" type="MeshInstance3D" parent="Static/StoneFlatGroup"]
 transform = Transform3D(41.706825, 1029.5267, -103.43509, -633.52203, 99.697716, 435.57666, 299.78516, 67.456345, 934.87396, -81.30004, 0.92999995, 211.87)
-material_override = ExtResource("19_cr74b")
-mesh = ExtResource("22_ok3ci")
+mesh = ExtResource("16_vwvcq")
 
 [node name="StoneFlat6" type="MeshInstance3D" parent="Static/StoneFlatGroup"]
 transform = Transform3D(1036.54, 0, 0, 0, 1036.54, 0, 0, 0, 1036.54, -195.79994, 11.9, -11.829987)
-material_override = ExtResource("19_cr74b")
-mesh = ExtResource("22_ok3ci")
+mesh = ExtResource("16_vwvcq")
 
 [node name="StoneFlat7" type="MeshInstance3D" parent="Static/StoneFlatGroup"]
 transform = Transform3D(1036.54, 0, 0, 0, 1036.54, 0, 0, 0, 1036.54, -49.899994, 0.92999995, 211.87)
-material_override = ExtResource("19_cr74b")
-mesh = ExtResource("22_ok3ci")
+mesh = ExtResource("16_vwvcq")
 
 [node name="DeadTreeGroup" type="Node3D" parent="Static"]
 
 [node name="DeadTree1" type="MeshInstance3D" parent="Static/DeadTreeGroup"]
 transform = Transform3D(-5.5681224, 0, 5.5081186, 0, 7.832197, 0, -5.5081153, 0, -5.5681257, 10.600006, 11.799999, 104.870026)
-material_override = ExtResource("4_7agi7")
-mesh = ExtResource("23_hv3ux")
+mesh = ExtResource("17_6bfqh")
 
 [node name="DeadTree2" type="MeshInstance3D" parent="Static/DeadTreeGroup"]
 transform = Transform3D(-1.9998512, 0, -10.290373, 0, 10.4829, 0, 10.290363, 0, -1.9998531, 194.92557, 11.099998, -21.025234)
-material_override = ExtResource("4_7agi7")
-mesh = ExtResource("23_hv3ux")
+mesh = ExtResource("17_6bfqh")
 
 [node name="DeadTree3" type="MeshInstance3D" parent="Static/DeadTreeGroup"]
 transform = Transform3D(5.814309, 0, 0, 0, 5.814311, 0, 0, 0, 5.814311, -106.89003, 12.33, 100.02003)
-material_override = ExtResource("4_7agi7")
-mesh = ExtResource("23_hv3ux")
+mesh = ExtResource("17_6bfqh")
 
 [node name="BoxGroup" type="Node3D" parent="Static"]
 
 [node name="Box1" type="MeshInstance3D" parent="Static/BoxGroup"]
 transform = Transform3D(0, 0, -2036.432, 0, 36747.07, 0, 50910.8, 0, 0, -237.50003, 83.100006, 0.47000074)
-material_override = ExtResource("24_j4eoh")
+material_override = ExtResource("18_rrs1e")
 cast_shadow = 0
 mesh = ExtResource("25_bhb1k")
 
 [node name="Box2" type="MeshInstance3D" parent="Static/BoxGroup"]
 transform = Transform3D(0, 0, -2036.432, 0, 36747.07, 0, 50910.8, 0, 0, 254.49998, 83.100006, 0.47000074)
-material_override = ExtResource("24_j4eoh")
+material_override = ExtResource("18_rrs1e")
 cast_shadow = 0
 mesh = ExtResource("25_bhb1k")
 
 [node name="Box3" type="MeshInstance3D" parent="Static/BoxGroup"]
 transform = Transform3D(50910.77, 0, 0, 0, 36747.07, 0, 0, 0, 2036.431, 10, 83.100006, 255.67001)
-material_override = ExtResource("24_j4eoh")
+material_override = ExtResource("18_rrs1e")
 cast_shadow = 0
 mesh = ExtResource("25_bhb1k")
 
 [node name="Box4" type="MeshInstance3D" parent="Static/BoxGroup"]
 transform = Transform3D(50910.77, 0, 0, 0, 36747.07, 0, 0, 0, 2036.431, 10, 83.100006, -247.52997)
-material_override = ExtResource("24_j4eoh")
+material_override = ExtResource("18_rrs1e")
 cast_shadow = 0
 mesh = ExtResource("25_bhb1k")
+
+[node name="PaperCloud1" type="MeshInstance3D" parent="Static/BoxGroup"]
+transform = Transform3D(1.1037668, 0, 0.7930513, 0, 1.359129, 0, -0.7930513, 0, 1.1037668, -120, 128, -120)
+mesh = ExtResource("20_g31u5")
+
+[node name="PaperStar1" type="MeshInstance3D" parent="Static/BoxGroup"]
+transform = Transform3D(0.6462114, 0, -0.76315844, 0, 1, 0, 0.76315844, 0, 0.6462114, -120, 140, -20)
+mesh = ExtResource("21_dcfgc")
+
+[node name="PaperCloud2" type="MeshInstance3D" parent="Static/BoxGroup"]
+transform = Transform3D(1.2991971, 0, -0.3915634, 0, 1.3569211, 0, 0.3915634, 0, 1.2991971, -120, 124, 95)
+mesh = ExtResource("20_g31u5")
+
+[node name="PaperCloud3" type="MeshInstance3D" parent="Static/BoxGroup"]
+transform = Transform3D(1.0956659, 0, 0.8429556, 0, 1.3824103, 0, -0.8429556, 0, 1.0956659, 10, 136, -110)
+mesh = ExtResource("20_g31u5")
+
+[node name="PaperCloud4" type="MeshInstance3D" parent="Static/BoxGroup"]
+transform = Transform3D(0.86479735, 0, -0.87195295, 0, 1.2280784, 0, 0.87195295, 0, 0.86479735, 10, 126, 20)
+mesh = ExtResource("20_g31u5")
+
+[node name="PaperStar2" type="MeshInstance3D" parent="Static/BoxGroup"]
+transform = Transform3D(0.999167, 0, 0.040807594, 0, 1, 0, -0.040807594, 0, 0.999167, 10, 142, 90)
+mesh = ExtResource("21_dcfgc")
+
+[node name="PaperCloud5" type="MeshInstance3D" parent="Static/BoxGroup"]
+transform = Transform3D(1.2876241, 0, -0.21658449, 0, 1.3057123, 0, 0.21658449, 0, 1.2876241, 10, 128, 205)
+mesh = ExtResource("20_g31u5")
+
+[node name="PaperCloud6" type="MeshInstance3D" parent="Static/BoxGroup"]
+transform = Transform3D(1.0062658, 0, 0.28779128, 0, 1.046611, 0, -0.28779128, 0, 1.0062658, 135, 126, -60)
+mesh = ExtResource("20_g31u5")
+
+[node name="PaperCloud7" type="MeshInstance3D" parent="Static/BoxGroup"]
+transform = Transform3D(1.1919668, 0, -0.6211135, 0, 1.3440858, 0, 0.6211135, 0, 1.1919668, 135, 134, 50)
+mesh = ExtResource("20_g31u5")
+
+[node name="PaperStar3" type="MeshInstance3D" parent="Static/BoxGroup"]
+transform = Transform3D(0.6276514, 0, -0.77849454, 0, 1, 0, 0.77849454, 0, 0.6276514, 135, 140, 130)
+mesh = ExtResource("21_dcfgc")
+
+[node name="PaperCloud8" type="MeshInstance3D" parent="Static/BoxGroup"]
+transform = Transform3D(0.9637339, 0, -0.42027873, 0, 1.0513883, 0, 0.42027873, 0, 0.9637339, 135, 138, -170)
+mesh = ExtResource("20_g31u5")
+
+[node name="LeafGroup" type="Node3D" parent="Static"]
+
+[node name="TreeLeaves1" type="MeshInstance3D" parent="Static/LeafGroup"]
+transform = Transform3D(6.153592, 0, 7.8367333, 0, 9.963987, 0, -7.836738, 0, 6.1535883, -123.88, 12.38806, -79.73)
+mesh = ExtResource("22_td5iv")
+
+[node name="TreeLeaves2" type="MeshInstance3D" parent="Static/LeafGroup"]
+transform = Transform3D(-7.4809365, 0, 6.5815415, 0, 9.963987, 0, -6.5815454, 0, -7.480932, -72.4, 9.199999, 10.799995)
+mesh = ExtResource("22_td5iv")
+
+[node name="TreeLeaves3" type="MeshInstance3D" parent="Static/LeafGroup"]
+transform = Transform3D(16.637663, 0, -2.6488938, 0, 16.84719, 0, 2.648897, 0, 16.637644, 10.159995, 4.34, -6.830002)
+mesh = ExtResource("22_td5iv")
+
+[node name="TreeLeaves4" type="MeshInstance3D" parent="Static/LeafGroup"]
+transform = Transform3D(3.747544, 0, -17.804844, 0, 18.19497, 0, 17.804865, 0, 3.7475398, 16.399996, 4.34, -72.70001)
+mesh = ExtResource("22_td5iv")
+
+[node name="TreeLeaves5" type="MeshInstance3D" parent="Static/LeafGroup"]
+transform = Transform3D(-9.820282, 0, 15.317297, 0, 18.19497, 0, -15.317312, 0, -9.8202715, 137.39996, 10.699999, -129.90001)
+mesh = ExtResource("22_td5iv")
+
+[node name="TreeLeaves6" type="MeshInstance3D" parent="Static/LeafGroup"]
+transform = Transform3D(-6.2173724, 0, 12.201543, 0, 13.69428, 0, -12.201551, 0, -6.2173676, 72.299995, 11.199999, 76.7)
+mesh = ExtResource("22_td5iv")
+
+[node name="TreeLeaves7" type="MeshInstance3D" parent="Static/LeafGroup"]
+transform = Transform3D(3.747544, 0, -17.804844, 0, 18.19497, 0, 17.804865, 0, 3.7475398, 59.199993, 4.34, 186.19998)
+mesh = ExtResource("22_td5iv")
+
+[node name="TreeLeaves8" type="MeshInstance3D" parent="Static/LeafGroup"]
+transform = Transform3D(3.747544, 0, -17.804844, 0, 18.19497, 0, 17.804865, 0, 3.7475398, 0.49999285, 10.9, 134)
+mesh = ExtResource("22_td5iv")
+
+[node name="TreeLeaves9" type="MeshInstance3D" parent="Static/LeafGroup"]
+transform = Transform3D(17.976692, 0, 2.8099568, 0, 18.19497, 0, -2.8099585, 0, 17.97668, 22.299995, 12.7, -191.6)
+mesh = ExtResource("22_td5iv")
+
+[node name="BlossomLeaves1" type="MeshInstance3D" parent="Static/LeafGroup"]
+transform = Transform3D(-5.5681224, 0, 5.5081186, 0, 7.832197, 0, -5.5081153, 0, -5.5681257, 10.600006, 11.799999, 104.870026)
+mesh = ExtResource("23_4fwy4")
+
+[node name="AutumnLeaves1" type="MeshInstance3D" parent="Static/LeafGroup"]
+transform = Transform3D(-1.9998512, 0, -10.290373, 0, 10.4829, 0, 10.290363, 0, -1.9998531, 194.92557, 11.099998, -21.025234)
+mesh = ExtResource("24_l5p7p")
+
+[node name="LeafLeaves1" type="MeshInstance3D" parent="Static/LeafGroup"]
+transform = Transform3D(5.814309, 0, 0, 0, 5.814311, 0, 0, 0, 5.814311, -106.89003, 12.33, 100.02003)
+mesh = ExtResource("25_rbs36")
+
+[node name="Bush1" type="MeshInstance3D" parent="Static/LeafGroup"]
+transform = Transform3D(0.8746999, 0, -2.5731316, 0, 2.717739, 0, 2.5731316, 0, 0.8746999, -120.81157, 9.172457, 180.37418)
+mesh = ExtResource("26_vky28")
+
+[node name="Bush2" type="MeshInstance3D" parent="Static/LeafGroup"]
+transform = Transform3D(3.7383552, 0, -0.5675643, 0, 3.7811942, 0, 0.5675643, 0, 3.7383552, 166.93195, 11.705249, -76.32507)
+mesh = ExtResource("27_d635u")
+
+[node name="Bush3" type="MeshInstance3D" parent="Static/LeafGroup"]
+transform = Transform3D(-0.65360475, 0, -4.1719933, 0, 4.2228813, 0, 4.1719933, 0, -0.65360475, -162.03752, 14.270861, 152.92438)
+mesh = ExtResource("26_vky28")
+
+[node name="Bush4" type="MeshInstance3D" parent="Static/LeafGroup"]
+transform = Transform3D(3.089042, 0, -0.9300859, 0, 3.2260253, 0, 0.9300859, 0, 3.089042, -66.77077, 7.0444684, -82.7886)
+mesh = ExtResource("27_d635u")
+
+[node name="Bush5" type="MeshInstance3D" parent="Static/LeafGroup"]
+transform = Transform3D(-0.7350062, 0, 3.8215678, 0, 3.8916082, 0, -3.8215678, 0, -0.7350062, -130.07874, 6.482856, 142.54688)
+mesh = ExtResource("26_vky28")
+
+[node name="Bush6" type="MeshInstance3D" parent="Static/LeafGroup"]
+transform = Transform3D(2.3189194, 0, -0.6091339, 0, 2.3975887, 0, 0.6091339, 0, 2.3189194, -26.704453, 2.549967, -89.98438)
+mesh = ExtResource("27_d635u")
+
+[node name="Bush7" type="MeshInstance3D" parent="Static/LeafGroup"]
+transform = Transform3D(3.7574244, 0, 0.98029006, 0, 3.8831954, 0, -0.98029006, 0, 3.7574244, -52.13875, 11.704011, -108.17786)
+mesh = ExtResource("26_vky28")
+
+[node name="Bush8" type="MeshInstance3D" parent="Static/LeafGroup"]
+transform = Transform3D(-3.1936507, 0, 1.1243744, 0, 3.385797, 0, -1.1243744, 0, -3.1936507, -118.46172, 11.904601, -122.40379)
+mesh = ExtResource("27_d635u")
+
+[node name="Bush9" type="MeshInstance3D" parent="Static/LeafGroup"]
+transform = Transform3D(3.9834807, 0, 1.0938764, 0, 4.1309423, 0, -1.0938764, 0, 3.9834807, -66.66678, 11.805558, -163.14912)
+mesh = ExtResource("26_vky28")
+
+[node name="Bush10" type="MeshInstance3D" parent="Static/LeafGroup"]
+transform = Transform3D(0.7506888, 0, 2.1578932, 0, 2.28474, 0, -2.1578932, 0, 0.7506888, 84.10022, 11.704354, 191.33325)
+mesh = ExtResource("27_d635u")
+
+[node name="Bush11" type="MeshInstance3D" parent="Static/LeafGroup"]
+transform = Transform3D(-2.5308428, 0, -0.45203876, 0, 2.5708957, 0, 0.45203876, 0, -2.5308428, 73.548676, 3.7185783, -56.748962)
+mesh = ExtResource("26_vky28")
+
+[node name="Bush12" type="MeshInstance3D" parent="Static/LeafGroup"]
+transform = Transform3D(-2.3402827, 0, -0.19650227, 0, 2.348518, 0, 0.19650227, 0, -2.3402827, 126.22156, 5.856869, 97.97739)
+mesh = ExtResource("27_d635u")
+
+[node name="Bush13" type="MeshInstance3D" parent="Static/LeafGroup"]
+transform = Transform3D(1.7081916, 0, -2.3510969, 0, 2.9061272, 0, 2.3510969, 0, 1.7081916, -162.24847, 11.996997, -110.51866)
+mesh = ExtResource("26_vky28")
+
+[node name="Bush14" type="MeshInstance3D" parent="Static/LeafGroup"]
+transform = Transform3D(2.8598006, 0, 0.38638636, 0, 2.8857846, 0, -0.38638636, 0, 2.8598006, -135.26346, 11.980452, -115.05323)
+mesh = ExtResource("27_d635u")
+
+[node name="Bush15" type="MeshInstance3D" parent="Static/LeafGroup"]
+transform = Transform3D(2.1013415, 0, 0.91658074, 0, 2.2925436, 0, -0.91658074, 0, 2.1013415, 45.559372, 11.996997, 201.3841)
+mesh = ExtResource("26_vky28")
+
+[node name="Bush16" type="MeshInstance3D" parent="Static/LeafGroup"]
+transform = Transform3D(2.403509, 0, -2.602922, 0, 3.5428884, 0, 2.602922, 0, 2.403509, -125.63522, 11.704011, -143.12517)
+mesh = ExtResource("27_d635u")
+
+[node name="Bush17" type="MeshInstance3D" parent="Static/LeafGroup"]
+transform = Transform3D(-1.4467524, 0, 2.1642554, 0, 2.6032853, 0, -2.1642554, 0, -1.4467524, -22.44954, 10.324523, -157.11815)
+mesh = ExtResource("26_vky28")
+
+[node name="Bush18" type="MeshInstance3D" parent="Static/LeafGroup"]
+transform = Transform3D(-0.114616714, 0, 3.2875338, 0, 3.2895312, 0, -3.2875338, 0, -0.114616714, -76.84321, 11.996997, -138.23492)
+mesh = ExtResource("27_d635u")
+
+[node name="Bush19" type="MeshInstance3D" parent="Static/LeafGroup"]
+transform = Transform3D(-1.3418304, 0, -3.4228964, 0, 3.6765103, 0, 3.4228964, 0, -1.3418304, 72.252014, 3.4647431, 119.92642)
+mesh = ExtResource("26_vky28")
+
+[node name="Bush20" type="MeshInstance3D" parent="Static/LeafGroup"]
+transform = Transform3D(2.9879305, 0, 0.5770254, 0, 3.0431376, 0, -0.5770254, 0, 2.9879305, 116.33005, 2.341923, -17.831451)
+mesh = ExtResource("27_d635u")
+
+[node name="Bush21" type="MeshInstance3D" parent="Static/LeafGroup"]
+transform = Transform3D(3.2527108, 0, 1.0539886, 0, 3.4192133, 0, -1.0539886, 0, 3.2527108, -164.962, 13.633243, -190.85658)
+mesh = ExtResource("26_vky28")
+
+[node name="Bush22" type="MeshInstance3D" parent="Static/LeafGroup"]
+transform = Transform3D(2.1347415, 0, 2.3791416, 0, 3.1964724, 0, -2.3791416, 0, 2.1347415, 54.80513, 0.31666717, 150.59189)
+mesh = ExtResource("27_d635u")
+
+[node name="Bush23" type="MeshInstance3D" parent="Static/LeafGroup"]
+transform = Transform3D(-3.2373319, 0, -0.6822901, 0, 3.3084493, 0, 0.6822901, 0, -3.2373319, -178.55989, 17.794092, 20.405823)
+mesh = ExtResource("26_vky28")
+
+[node name="Bush24" type="MeshInstance3D" parent="Static/LeafGroup"]
+transform = Transform3D(2.5654452, 0, -1.7708427, 0, 3.1172733, 0, 1.7708427, 0, 2.5654452, 108.88513, 11.605958, 196.837)
+mesh = ExtResource("27_d635u")
+
+[node name="Bush25" type="MeshInstance3D" parent="Static/LeafGroup"]
+transform = Transform3D(0.0227091, 0, -4.1970444, 0, 4.197106, 0, 4.1970444, 0, 0.0227091, -145.52689, 14.621029, 184.07462)
+mesh = ExtResource("26_vky28")
+
+[node name="Bush26" type="MeshInstance3D" parent="Static/LeafGroup"]
+transform = Transform3D(-0.42679602, 0, 3.402175, 0, 3.4288406, 0, -3.402175, 0, -0.42679602, -65.0688, 1.8006693, 90.736755)
+mesh = ExtResource("27_d635u")
+
+[node name="Bush27" type="MeshInstance3D" parent="Static/LeafGroup"]
+transform = Transform3D(-3.0211573, 0, -1.2145824, 0, 3.2561636, 0, 1.2145824, 0, -3.0211573, -102.588776, 7.135441, 182.91357)
+mesh = ExtResource("26_vky28")
+
+[node name="Bush28" type="MeshInstance3D" parent="Static/LeafGroup"]
+transform = Transform3D(0.80138886, 0, 2.451417, 0, 2.5790832, 0, -2.451417, 0, 0.80138886, 93.139465, 4.602161, -17.717712)
+mesh = ExtResource("27_d635u")
+
+[node name="Bush29" type="MeshInstance3D" parent="Static/LeafGroup"]
+transform = Transform3D(-2.841991, 0, -3.1186342, 0, 4.2193356, 0, 3.1186342, 0, -2.841991, -128.62213, 4.340291, 5.9806976)
+mesh = ExtResource("26_vky28")
+
+[node name="Bush30" type="MeshInstance3D" parent="Static/LeafGroup"]
+transform = Transform3D(-3.2693937, 0, 1.5695745, 0, 3.6266375, 0, -1.5695745, 0, -3.2693937, -3.189392, 4.700289, -89.62144)
+mesh = ExtResource("27_d635u")
+
+[node name="Bush31" type="MeshInstance3D" parent="Static/LeafGroup"]
+transform = Transform3D(-3.1847665, 0, 1.2469658, 0, 3.4201844, 0, -1.2469658, 0, -3.1847665, 88.806366, 11.640472, -151.04413)
+mesh = ExtResource("26_vky28")
+
+[node name="Bush32" type="MeshInstance3D" parent="Static/LeafGroup"]
+transform = Transform3D(1.1738867, 0, 3.9439898, 0, 4.1149807, 0, -3.9439898, 0, 1.1738867, 90.693634, 3.3832555, -35.25894)
+mesh = ExtResource("27_d635u")
+
+[node name="Bush33" type="MeshInstance3D" parent="Static/LeafGroup"]
+transform = Transform3D(2.2580032, 0, -1.379477, 0, 2.6460414, 0, 1.379477, 0, 2.2580032, 186.2714, 8.505764, 92.32239)
+mesh = ExtResource("26_vky28")
+
+[node name="Bush34" type="MeshInstance3D" parent="Static/LeafGroup"]
+transform = Transform3D(-1.5371926, 0, -2.6023269, 0, 3.022427, 0, 2.6023269, 0, -1.5371926, 206.58762, 18.380867, -78.01201)
+mesh = ExtResource("27_d635u")
+
+[node name="Bush35" type="MeshInstance3D" parent="Static/LeafGroup"]
+transform = Transform3D(-0.11084764, 0, -3.6252346, 0, 3.6269288, 0, 3.6252346, 0, -0.11084764, 107.438354, 54.562393, -199.95667)
+mesh = ExtResource("26_vky28")
+
+[node name="Bush36" type="MeshInstance3D" parent="Static/LeafGroup"]
+transform = Transform3D(-2.9906213, 0, 1.5027313, 0, 3.3469415, 0, -1.5027313, 0, -2.9906213, -53.79312, 5.1000257, -42.953278)
+mesh = ExtResource("27_d635u")
+
+[node name="Bush37" type="MeshInstance3D" parent="Static/LeafGroup"]
+transform = Transform3D(-2.6492815, 0, 2.730369, 0, 3.8044195, 0, -2.730369, 0, -2.6492815, 59.548584, 11.594141, -143.89915)
+mesh = ExtResource("26_vky28")
+
+[node name="Bush38" type="MeshInstance3D" parent="Static/LeafGroup"]
+transform = Transform3D(2.6464424, 0, -0.7974022, 0, 2.7639658, 0, 0.7974022, 0, 2.6464424, 206.42389, 11.705982, -55.83928)
+mesh = ExtResource("27_d635u")
+
+[node name="Bush39" type="MeshInstance3D" parent="Static/LeafGroup"]
+transform = Transform3D(-0.7599955, 0, 4.133636, 0, 4.2029204, 0, -4.133636, 0, -0.7599955, 71.17938, 11.594141, -167.88034)
+mesh = ExtResource("26_vky28")
+
+[node name="Bush40" type="MeshInstance3D" parent="Static/LeafGroup"]
+transform = Transform3D(2.05536, 0, -1.9604282, 0, 2.8403845, 0, 1.9604282, 0, 2.05536, -112.33574, 4.5990844, 40.78653)
+mesh = ExtResource("27_d635u")
+
+[node name="Bush41" type="MeshInstance3D" parent="Static/LeafGroup"]
+transform = Transform3D(-0.7773164, 0, -4.1712995, 0, 4.2431073, 0, 4.1712995, 0, -0.7773164, 181.95917, 10.161922, 76.13071)
+mesh = ExtResource("26_vky28")
+
+[node name="Bush42" type="MeshInstance3D" parent="Static/LeafGroup"]
+transform = Transform3D(-3.416506, 0, 0.4171038, 0, 3.4418728, 0, -0.4171038, 0, -3.416506, 94.080414, 12.315497, 210.56192)
+mesh = ExtResource("27_d635u")
+
+[node name="Bush43" type="MeshInstance3D" parent="Static/LeafGroup"]
+transform = Transform3D(-2.0093052, 0, -1.4745734, 0, 2.4923232, 0, 1.4745734, 0, -2.0093052, 163.34491, 11.594141, 86.31149)
+mesh = ExtResource("26_vky28")
+
+[node name="Bush44" type="MeshInstance3D" parent="Static/LeafGroup"]
+transform = Transform3D(-2.41558, 0, 0.72650814, 0, 2.5224671, 0, -0.72650814, 0, -2.41558, -98.59227, 8.8449135, 154.42532)
+mesh = ExtResource("27_d635u")
+
+[node name="Bush45" type="MeshInstance3D" parent="Static/LeafGroup"]
+transform = Transform3D(-0.6092241, 0, -3.2597563, 0, 3.3161974, 0, 3.2597563, 0, -0.6092241, 186.31409, 15.066064, -192.45688)
+mesh = ExtResource("26_vky28")
+
+[node name="Bush46" type="MeshInstance3D" parent="Static/LeafGroup"]
+transform = Transform3D(1.5051955, 0, -1.9153003, 0, 2.435978, 0, 1.9153003, 0, 1.5051955, -156.49432, 11.996997, -130.78973)
+mesh = ExtResource("27_d635u")
+
+[node name="ToyGroup" type="Node3D" parent="Static"]
+
+[node name="Sandcastle1" type="MeshInstance3D" parent="Static/ToyGroup"]
+transform = Transform3D(0.87758255, 0, 0.47942555, 0, 1, 0, -0.47942555, 0, 0.87758255, -25.641476, 2.0875297, -63.206615)
+mesh = ExtResource("28_vbci2")
+
+[node name="Bucket1" type="MeshInstance3D" parent="Static/ToyGroup"]
+transform = Transform3D(0.921061, 0.3823518, 0.07384962, 0, 0.18964083, -0.98185354, -0.38941833, 0.904347, 0.17467077, 55.91596, 8.68753, 10.915395)
+mesh = ExtResource("29_kpr2a")
+
+[node name="Bucket2" type="MeshInstance3D" parent="Static/ToyGroup"]
+transform = Transform3D(-0.6636544, 0, 0.60791683, 0, 0.9, 0, -0.60791683, 0, -0.6636544, -96.68787, 11.543356, 122.520744)
+mesh = ExtResource("29_kpr2a")
+
+[node name="Spade1" type="MeshInstance3D" parent="Static/ToyGroup"]
+transform = Transform3D(0.62161, 0.24640845, 0.7435617, 0, 0.94923544, -0.31456655, -0.7833269, 0.19553772, 0.5900542, -4.728275, 3.7990844, -38.873714)
+mesh = ExtResource("30_1lic4")
+
+[node name="Spade2" type="MeshInstance3D" parent="Static/ToyGroup"]
+transform = Transform3D(-0.8568887, 0.20074572, 0.47480825, 0, 0.921061, -0.38941833, -0.51550144, -0.33368817, -0.78924674, -85, 10.975787, 135)
+mesh = ExtResource("30_1lic4")
+
+[node name="BeachBall1" type="MeshInstance3D" parent="Static/ToyGroup"]
+transform = Transform3D(0.9759084, -0.20970297, 0.060229104, 0.20970297, 0.8253356, -0.5242574, 0.060229104, 0.5242574, 0.8494273, 43.80017, 13.222637, 117.68993)
+mesh = ExtResource("31_pudow")
+
+[node name="Crayon1" type="MeshInstance3D" parent="Static/ToyGroup"]
+transform = Transform3D(-0.87758255, -0.4794249, -0.00082867144, 0, -0.0017284672, 0.99999857, -0.4794256, 0.87758124, 0.0015168727, -16.404375, 6.961571, -7.7607946)
+mesh = ExtResource("32_2bamd")
+
+[node name="Crayon2" type="MeshInstance3D" parent="Static/ToyGroup"]
+transform = Transform3D(-0.5794012, -0.814994, 0.008891734, 0, 0.010909534, 0.9999405, -0.8150425, 0.5793667, -0.006320997, 97.19364, 6.653815, 4.2847366)
+mesh = ExtResource("33_apeb7")
+
+[node name="Crayon3" type="MeshInstance3D" parent="Static/ToyGroup"]
+transform = Transform3D(-0.89120746, 0.45358792, -0.0027026215, 0, 0.0059582135, 0.9999823, 0.45359594, 0.89119166, -0.005310004, -116.1906, 2.4599023, -26.678612)
+mesh = ExtResource("34_12ntp")
+
+[node name="Crayon4" type="MeshInstance3D" parent="Static/ToyGroup"]
+transform = Transform3D(0.33707222, -0.94147605, 0.0023012192, 0, 0.0024442603, 0.9999971, -0.9414788, -0.33707124, 0.00082389225, 39.299515, 13.947584, -125.80711)
+mesh = ExtResource("35_wdhet")
+
+[node name="Crayon5" type="MeshInstance3D" parent="Static/ToyGroup"]
+transform = Transform3D(-0.19866945, 0.9799674, 0.0139369, 0, -0.014220361, 0.9998988, 0.98006654, 0.19864935, 0.0028251512, 94.755356, 2.660799, 76.01622)
+mesh = ExtResource("36_ih21g")
+
+[node name="Crayon6" type="MeshInstance3D" parent="Static/ToyGroup"]
+transform = Transform3D(-0.9738477, -0.22717963, -0.0031849912, 0, -0.014018327, 0.99990183, -0.22720195, 0.973752, 0.013651716, -64.49139, 13.822575, 156.82373)
+mesh = ExtResource("32_2bamd")
+
+[node name="Crayon7" type="MeshInstance3D" parent="Static/ToyGroup"]
+transform = Transform3D(-0.7833271, 0.62160635, -0.00203606, 0, 0.0032754634, 0.9999945, 0.62160975, 0.7833228, -0.0025657592, -158.9548, 13.6863, -75.604965)
+mesh = ExtResource("33_apeb7")
+
+[node name="Crayon8" type="MeshInstance3D" parent="Static/ToyGroup"]
+transform = Transform3D(-0.6754632, -0.73732746, -0.009887084, 0, -0.013408148, 0.9999101, -0.73739374, 0.67540246, 0.009056711, 58.677246, 13.511166, 54.460495)
+mesh = ExtResource("36_ih21g")
+
+[node name="Crayon9" type="MeshInstance3D" parent="Static/ToyGroup"]
+transform = Transform3D(-0.96355814, 0.2674959, 0.0012962527, 0, -0.004845822, 0.99998826, 0.26749903, 0.9635468, 0.0046692314, 160.8542, 13.805538, 44.161446)
+mesh = ExtResource("35_wdhet")
+
+[node name="Crayon10" type="MeshInstance3D" parent="Static/ToyGroup"]
+transform = Transform3D(-0.34805512, -0.28588274, 0.89282066, 0.28588274, -0.9393727, -0.18934095, 0.89282066, 0.18934095, 0.40868217, -56.28274, 21.415977, 61.525703)
+mesh = ExtResource("36_ih21g")
+
+[node name="Crayon11" type="MeshInstance3D" parent="Static/ToyGroup"]
+transform = Transform3D(-0.2689048, -0.23806256, -0.9332826, 0.23806256, -0.95533645, 0.1750956, -0.9332826, -0.1750956, 0.31356838, 107.86435, 31.709461, -126.99438)
+mesh = ExtResource("35_wdhet")
+
+[node name="Crayon12" type="MeshInstance3D" parent="Static/ToyGroup"]
+transform = Transform3D(-0.6549171, -0.25387, -0.7117821, 0.25387, -0.96105546, 0.10918981, -0.7117821, -0.10918981, 0.69386184, -27.418808, 31.487122, 197.62932)
+mesh = ExtResource("34_12ntp")
+
+[node name="Block1" type="MeshInstance3D" parent="Static/ToyGroup"]
+transform = Transform3D(0.6319541, 0, -0.7750058, 0, 1, 0, 0.7750058, 0, 0.6319541, -138.96472, 9.165621, 55.3965)
+mesh = ExtResource("37_txx7v")
+
+[node name="Block2" type="MeshInstance3D" parent="Static/ToyGroup"]
+transform = Transform3D(0.32789272, 0, -0.94471496, 0, 1, 0, 0.94471496, 0, 0.32789272, -133.83646, 9.165621, 63.154785)
+mesh = ExtResource("38_hwvlq")
+
+[node name="Block3" type="MeshInstance3D" parent="Static/ToyGroup"]
+transform = Transform3D(0.8838698, 0, -0.46773303, 0, 1, 0, 0.46773303, 0, 0.8838698, -136.65701, 17.265621, 58.887726)
+mesh = ExtResource("39_i81it")
+
+[node name="Block4" type="MeshInstance3D" parent="Static/ToyGroup"]
+transform = Transform3D(0.9959656, 0, 0.089735925, 0, 1, 0, -0.089735925, 0, 0.9959656, 120, 8.799085, 10)
+mesh = ExtResource("39_i81it")
+
+[node name="Block5" type="MeshInstance3D" parent="Static/ToyGroup"]
+transform = Transform3D(0.9663532, 0, -0.25721884, 0, 1, 0, 0.25721884, 0, 0.9663532, 129.29951, 8.799085, 10.094329)
+mesh = ExtResource("40_sp3fe")
+
+[node name="Block6" type="MeshInstance3D" parent="Static/ToyGroup"]
+transform = Transform3D(0.8824002, 0, 0.4704996, 0, 1, 0, -0.4704996, 0, 0.8824002, 124.184784, 16.899084, 10.042448)
+mesh = ExtResource("37_txx7v")
+
+[node name="Block7" type="MeshInstance3D" parent="Static/ToyGroup"]
+transform = Transform3D(-0.738194, 0, 0.6745885, 0, 1, 0, -0.6745885, 0, -0.738194, -7.0006847, 15.794141, 153.98549)
+mesh = ExtResource("39_i81it")
+
+[node name="Block8" type="MeshInstance3D" parent="Static/ToyGroup"]
+transform = Transform3D(-0.46212423, 0, 0.8868152, 0, 1, 0, -0.8868152, 0, -0.46212423, -13.205269, 15.794141, 147.05779)
+mesh = ExtResource("40_sp3fe")
+
+[node name="Block9" type="MeshInstance3D" parent="Static/ToyGroup"]
+transform = Transform3D(-0.9426188, 0, 0.33387104, 0, 1, 0, -0.33387104, 0, -0.9426188, -9.7927475, 23.89414, 150.86803)
+mesh = ExtResource("37_txx7v")
+
+[node name="Pinwheel1" type="MeshInstance3D" parent="Static/ToyGroup"]
+transform = Transform3D(-0.7985813, 0.06402314, 0.5984721, 0.07991469, 0.99680173, 0, -0.59655803, 0.047826715, -0.8011436, 106.85624, 0.23186372, 58.819168)
+mesh = ExtResource("41_4xhkh")
+
+[node name="Pinwheel2" type="MeshInstance3D" parent="Static/ToyGroup"]
+transform = Transform3D(0.9181152, -0.073606305, 0.38941833, 0.07991469, 0.99680173, 0, -0.38817286, 0.031120244, 0.921061, -61.19983, 12.062447, -97.31007)
+mesh = ExtResource("41_4xhkh")
+
+[node name="Pinwheel3" type="MeshInstance3D" parent="Static/ToyGroup"]
+transform = Transform3D(-0.8938904, 0.07166417, -0.44252035, 0.07991469, 0.99680173, 0, 0.44110504, -0.035363875, -0.89675844, -22.179033, 11.994141, 153.27608)
+mesh = ExtResource("41_4xhkh")
+
+[node name="Pinwheel4" type="MeshInstance3D" parent="Static/ToyGroup"]
+transform = Transform3D(0.282755, -0.022668777, -0.9589243, 0.07991469, 0.99680173, 0, 0.9558574, -0.076632135, 0.2836622, 143.17032, 0.07011578, -47.67251)
+mesh = ExtResource("41_4xhkh")
+
+[node name="PaperBoat1" type="MeshInstance3D" parent="Static/ToyGroup"]
+transform = Transform3D(0.9560528, 0, 0.8052721, 0, 1.25, 0, -0.8052721, 0, 0.9560528, 102, 2.5494304, -66)
+mesh = ExtResource("42_pgq2r")
+
+[node name="WoodGroup" type="Node3D" parent="Static"]
+
+[node name="Fence1" type="MeshInstance3D" parent="Static/WoodGroup"]
+transform = Transform3D(0.96316105, 0.18124954, 0.19866933, -0.18493594, 0.9827506, 0, -0.1952424, -0.0367411, 0.9800666, -52.983387, 3.89501, 26.172241)
+mesh = ExtResource("43_3qi2c")
+
+[node name="Fence2" type="MeshInstance3D" parent="Static/WoodGroup"]
+transform = Transform3D(0.99711186, -0.058674447, -0.04822063, 0.058742784, 0.99827313, 0, 0.04813736, -0.0028326141, 0.9988367, -34.777477, 2.7051044, 24.788115)
+mesh = ExtResource("43_3qi2c")
+
+[node name="Fence3" type="MeshInstance3D" parent="Static/WoodGroup"]
+transform = Transform3D(0.97196347, 0.06834008, 0.2249813, -0.07013821, 0.99753726, 0, -0.22442722, -0.015779784, 0.9743631, -16.624039, 2.5996084, 23.161917)
+mesh = ExtResource("43_3qi2c")
+
+[node name="Fence4" type="MeshInstance3D" parent="Static/WoodGroup"]
+transform = Transform3D(0.16996711, 0.00011594073, 0.98544973, -0.0006821361, 0.99999976, 0, -0.9854495, -0.0006722108, 0.16996716, 41.563698, 5.1385584, -39.06614)
+mesh = ExtResource("43_3qi2c")
+
+[node name="Fence5" type="MeshInstance3D" parent="Static/WoodGroup"]
+transform = Transform3D(-0.042871315, -0.000310347, 0.99908054, -0.0072388463, 0.9999738, 0, -0.9990543, -0.0072321906, -0.04287244, 42.73297, 5.0656834, -57.323814)
+mesh = ExtResource("43_3qi2c")
+
+[node name="Fence6" type="MeshInstance3D" parent="Static/WoodGroup"]
+transform = Transform3D(0.538966, 0.14779681, 0.82925975, -0.26445967, 0.9643968, 0, -0.7997354, -0.21930575, 0.55886334, -113.42084, 7.8131948, 72.957596)
+mesh = ExtResource("43_3qi2c")
+
+[node name="Fence7" type="MeshInstance3D" parent="Static/WoodGroup"]
+transform = Transform3D(0.48273754, -0.14596382, 0.8635155, 0.28942567, 0.95720047, 0, -0.82655746, 0.24992356, 0.5043223, -103.639534, 8.072119, 57.384064)
+mesh = ExtResource("43_3qi2c")
+
+[node name="Fence8" type="MeshInstance3D" parent="Static/WoodGroup"]
+transform = Transform3D(0.9791084, 0.17303433, -0.10679863, -0.17402965, 0.98474044, 0, 0.105168924, 0.018586127, 0.9942807, 37.45546, 6.6877584, 94.14561)
+mesh = ExtResource("43_3qi2c")
+
+[node name="Fence9" type="MeshInstance3D" parent="Static/WoodGroup"]
+transform = Transform3D(-0.22720098, 0.00069178443, 0.9738476, 0.0030447985, 0.99999535, 0, -0.9738431, 0.0029651697, -0.22720204, -97.090256, 12.368984, -118.9594)
+mesh = ExtResource("43_3qi2c")
+
+[node name="Fence10" type="MeshInstance3D" parent="Static/WoodGroup"]
+transform = Transform3D(-0.035342004, -0.00014253451, 0.9993753, -0.004032973, 0.9999919, 0, -0.9993672, -0.0040304535, -0.03534229, -99.50567, 12.359893, -137.11304)
+mesh = ExtResource("43_3qi2c")
+
+[node name="Fence11" type="MeshInstance3D" parent="Static/WoodGroup"]
+transform = Transform3D(-0.120629035, -0.0012914081, 0.9926968, -0.010705003, 0.9999427, 0, -0.99263996, -0.010626822, -0.12063594, -100.94067, 12.224298, -155.44011)
+mesh = ExtResource("43_3qi2c")
+
+[node name="Fence12" type="MeshInstance3D" parent="Static/WoodGroup"]
+transform = Transform3D(0.8252833, 0.009296403, 0.5646425, -0.011263786, 0.9999366, 0, -0.56460667, -0.006360012, 0.8253356, 132.5931, 11.526381, 119.80529)
+mesh = ExtResource("43_3qi2c")
+
+[node name="Fence13" type="MeshInstance3D" parent="Static/WoodGroup"]
+transform = Transform3D(0.909431, -0.03669838, 0.41423252, 0.040320307, 0.9991868, 0, -0.41389567, 0.016701983, 0.9101711, 148.55975, 11.793995, 110.799644)
+mesh = ExtResource("43_3qi2c")
+
+[node name="Fence14" type="MeshInstance3D" parent="Static/WoodGroup"]
+transform = Transform3D(0.94836473, -0.0070262495, 0.3171042, 0.007408602, 0.9999726, 0, -0.3170955, 0.0023492987, 0.9483907, 165.65851, 12.233405, 104.07134)
+mesh = ExtResource("43_3qi2c")
+
+[node name="Beam1" type="MeshInstance3D" parent="Static/WoodGroup"]
+transform = Transform3D(0.99910927, 0, 0.04219854, 0, 1, 0, -0.04219854, 0, 0.99910927, -120, 214, 4)
+cast_shadow = 0
+mesh = ExtResource("44_s4840")
+
+[node name="Beam2" type="MeshInstance3D" parent="Static/WoodGroup"]
+transform = Transform3D(0.9999772, 0, 0.006755677, 0, 1, 0, -0.006755677, 0, 0.9999772, 10, 214, 4)
+cast_shadow = 0
+mesh = ExtResource("44_s4840")
+
+[node name="Beam3" type="MeshInstance3D" parent="Static/WoodGroup"]
+transform = Transform3D(0.99998885, 0, 0.0047268765, 0, 1, 0, -0.0047268765, 0, 0.99998885, 135, 214, 4)
+cast_shadow = 0
+mesh = ExtResource("44_s4840")
+
+[node name="MushroomGroup" type="Node3D" parent="Static"]
+
+[node name="Mushroom1" type="MeshInstance3D" parent="Static/MushroomGroup"]
+transform = Transform3D(-3.221173, 0.34591225, 3.1886241, -0.028287575, 4.515896, -0.51847535, -3.207207, -0.38724875, -3.197936, -121.23279, 12.434602, -94.041725)
+mesh = ExtResource("45_sywrj")
+
+[node name="Mushroom2" type="MeshInstance3D" parent="Static/MushroomGroup"]
+transform = Transform3D(0.32987097, -0.20177233, -1.969088, -0.12979728, 1.9897429, -0.22563308, 1.9751384, 0.16445531, 0.31403285, -97.77551, 12.290014, -98.3684)
+mesh = ExtResource("45_sywrj")
+
+[node name="Mushroom3" type="MeshInstance3D" parent="Static/MushroomGroup"]
+transform = Transform3D(0.52198875, -0.5811556, 5.412852, 0.48825634, 5.4207606, 0.53491974, -5.4220214, 0.4321938, 0.5692758, 107.19258, 0.60876495, -97.560555)
+mesh = ExtResource("45_sywrj")
+
+[node name="Mushroom4" type="MeshInstance3D" parent="Static/MushroomGroup"]
+transform = Transform3D(-1.7488235, 0.1176383, -0.44146046, 0.059518114, 1.7903463, 0.24130495, 0.45297205, 0.21893314, -1.736086, 94.78726, 2.6293294, -100.30681)
+mesh = ExtResource("45_sywrj")
+
+[node name="Mushroom5" type="MeshInstance3D" parent="Static/MushroomGroup"]
+transform = Transform3D(-0.2958058, 0.22084647, -2.918418, -0.29715744, 2.9158614, 0.2507724, 2.9116375, 0.32002524, -0.27090123, 99.69967, 1.0834836, -106.416435)
+mesh = ExtResource("45_sywrj")
+
+[node name="Mushroom6" type="MeshInstance3D" parent="Static/MushroomGroup"]
+transform = Transform3D(-1.1824874, -0.038323283, -2.263809, 0.0160544, 2.553753, -0.05161757, 2.2640765, -0.03812405, -1.1819817, 110.65954, 0.75605816, -89.24892)
+mesh = ExtResource("45_sywrj")
+
+[node name="Mushroom7" type="MeshInstance3D" parent="Static/MushroomGroup"]
+transform = Transform3D(-5.789261, 0.0013225398, 1.6528225, 0.019193118, 6.020224, 0.062409595, -1.6527114, 0.06528082, -5.788924, 39.592045, 12.024871, 61.736958)
+mesh = ExtResource("46_0cf4c")
+
+[node name="Mushroom8" type="MeshInstance3D" parent="Static/MushroomGroup"]
+transform = Transform3D(-0.21365379, 0.05067408, 2.7705882, -0.011871107, 2.7787688, -0.051739153, -2.771026, -0.01581139, -0.21339841, 51.958584, 11.782417, 68.13074)
+mesh = ExtResource("46_0cf4c")
+
+[node name="Mushroom9" type="MeshInstance3D" parent="Static/MushroomGroup"]
+transform = Transform3D(1.3096023, 0.2669942, -2.8329413, -0.20551187, 3.1193063, 0.19897977, 2.838064, 0.102675, 1.321647, 58.441307, 12.182868, 63.586)
+mesh = ExtResource("46_0cf4c")
+
+[node name="Mushroom10" type="MeshInstance3D" parent="Static/MushroomGroup"]
+transform = Transform3D(-1.4665571, -0.25495285, -2.5295563, -0.30939603, 2.9164352, -0.1145681, 2.5234756, 0.20940584, -1.4841379, 58.673927, 12.052025, 70.05244)
+mesh = ExtResource("46_0cf4c")
+
+[node name="Mushroom11" type="MeshInstance3D" parent="Static/MushroomGroup"]
+transform = Transform3D(-1.4230129, 0.32284385, 6.6369834, 0.8444353, 6.741224, -0.14686197, -6.590956, 0.7939844, -1.4517663, -38.818592, 4.3377566, 131.22638)
+mesh = ExtResource("45_sywrj")
+
+[node name="Mushroom12" type="MeshInstance3D" parent="Static/MushroomGroup"]
+transform = Transform3D(-0.021743821, -0.09199399, 2.188119, 0.13288991, 2.184139, 0.093147226, -2.1860163, 0.13369085, -0.01610221, -18.862593, 3.995818, 126.281204)
+mesh = ExtResource("45_sywrj")
+
+[node name="Mushroom13" type="MeshInstance3D" parent="Static/MushroomGroup"]
+transform = Transform3D(4.3318734, 0.11251527, -3.0708132, -0.28566635, 5.29929, -0.20881096, 3.0595665, 0.33548114, 4.328301, 81.419334, 0.6855468, 158.30026)
+mesh = ExtResource("46_0cf4c")
+
+[node name="Mushroom14" type="MeshInstance3D" parent="Static/MushroomGroup"]
+transform = Transform3D(-1.6706433, -0.13113214, -0.21352671, -0.11154064, 1.6782286, -0.15794308, 0.22438356, -0.14209749, -1.6683222, 96.46467, 2.1480846, 145.09435)
+mesh = ExtResource("46_0cf4c")
+
+[node name="Mushroom15" type="MeshInstance3D" parent="Static/MushroomGroup"]
+transform = Transform3D(-1.4573597, -0.0076733376, -2.4434757, -0.09838458, 2.8429515, 0.049751587, 2.4415061, 0.1099812, -1.4565305, 89.68256, 1.3517528, 142.01979)
+mesh = ExtResource("46_0cf4c")
+
+[node name="Mushroom16" type="MeshInstance3D" parent="Static/MushroomGroup"]
+transform = Transform3D(-4.79094, -0.26695442, 3.734303, -0.47451502, 6.059157, -0.17562965, -3.7136393, -0.42982045, -4.795156, -158.03943, 12.5922, -20.149385)
+mesh = ExtResource("45_sywrj")
+
+[node name="Mushroom17" type="MeshInstance3D" parent="Static/MushroomGroup"]
+transform = Transform3D(-2.131797, -0.12617733, -2.3620296, -0.22704065, 3.1759834, 0.035252497, 2.3544757, 0.19201426, -2.1352367, -130.94946, 2.3571014, -18.56299)
+mesh = ExtResource("45_sywrj")
+
+[node name="Mushroom18" type="MeshInstance3D" parent="Static/MushroomGroup"]
+transform = Transform3D(0.626207, -0.5749118, 6.8164883, 0.6725588, 6.817, 0.51316935, -6.807547, 0.6206082, 0.67772835, -48.74486, 2.2953026, -26.21379)
+mesh = ExtResource("46_0cf4c")
+
+[node name="Mushroom19" type="MeshInstance3D" parent="Static/MushroomGroup"]
+transform = Transform3D(-1.8000556, 0.025903912, -0.4917641, 0.008944286, 1.8650289, 0.0655016, 0.49236465, 0.060823075, -1.79905, -50.459927, 2.7613819, -12.953972)
+mesh = ExtResource("46_0cf4c")
+
+[node name="Mushroom20" type="MeshInstance3D" parent="Static/MushroomGroup"]
+transform = Transform3D(-0.9761187, -0.047462016, 1.4262873, -0.07881149, 1.7271745, 0.0035377294, -1.4248987, -0.063016854, -0.97726536, -43.29254, 2.683601, -15.281098)
+mesh = ExtResource("46_0cf4c")
+
+[node name="Mushroom21" type="MeshInstance3D" parent="Static/MushroomGroup"]
+transform = Transform3D(-3.0223272, 0.03317437, 0.29487446, 0.060588565, 3.0232346, 0.28088078, -0.29048324, 0.28541976, -3.00943, -38.89344, 2.2875297, -28.561064)
+mesh = ExtResource("46_0cf4c")
+
+[node name="Mushroom22" type="MeshInstance3D" parent="Static/MushroomGroup"]
+transform = Transform3D(4.2094703, -0.041720893, -3.8640711, 0.037298907, 5.71407, -0.021062618, 3.8641167, -0.009706149, 4.209624, 19.093954, 5.3657026, -96.33668)
+mesh = ExtResource("46_0cf4c")
+
+[node name="Mushroom23" type="MeshInstance3D" parent="Static/MushroomGroup"]
+transform = Transform3D(-2.4117336, -0.13457407, -2.5144742, 0.053323254, 3.4782174, -0.23729786, 2.5175085, -0.20259187, -2.403801, 16.284779, 12.30401, -112.09404)
+mesh = ExtResource("46_0cf4c")
+
+[node name="Mushroom24" type="MeshInstance3D" parent="Static/MushroomGroup"]
+transform = Transform3D(-2.8079226, 0.059922576, 6.298343, 0.046163283, 6.8958673, -0.045026954, -6.2984595, 0.02382772, -2.8082013, 121.37627, 5.197166, 35.709023)
+mesh = ExtResource("45_sywrj")
+
+[node name="Mushroom25" type="MeshInstance3D" parent="Static/MushroomGroup"]
+transform = Transform3D(-2.5029993, 0.05632328, 2.1051207, 0.031880878, 3.27051, -0.049597174, -2.105633, -0.017434385, -2.5031419, 132.36009, 3.7979789, 53.788925)
+mesh = ExtResource("45_sywrj")
+
+[node name="Mushroom26" type="MeshInstance3D" parent="Static/MushroomGroup"]
+transform = Transform3D(0.6741702, -0.019755805, 2.9647768, -0.013179695, 3.040408, 0.023256753, -2.964813, -0.018008024, 0.67405856, 130.43106, 5.7422786, 44.237724)
+mesh = ExtResource("45_sywrj")
+
+[node name="Mushroom27" type="MeshInstance3D" parent="Static/MushroomGroup"]
+transform = Transform3D(5.3430686, -0.49803522, -0.5183546, 0.44781634, 5.347195, -0.52160865, 0.5623089, 0.47389445, 5.3408184, -95.1878, 12.273397, 83.42629)
+mesh = ExtResource("45_sywrj")
+
+[node name="Mushroom28" type="MeshInstance3D" parent="Static/MushroomGroup"]
+transform = Transform3D(0.66544574, 0.154285, 1.5010358, 0.04208595, 1.6379813, -0.18701878, -1.5083569, 0.113769025, 0.6569976, -100.156555, 12.278707, 90.50513)
+mesh = ExtResource("45_sywrj")
+
+[node name="Mushroom29" type="MeshInstance3D" parent="Static/MushroomGroup"]
+transform = Transform3D(2.2735417, -0.012216619, 1.8270658, 0.059946198, 2.915593, -0.0551001, -1.8261229, 0.080500446, 2.2729068, -79.38888, 3.2179732, 94.32569)
+mesh = ExtResource("45_sywrj")
+
+[node name="Mushroom30" type="MeshInstance3D" parent="Static/MushroomGroup"]
+transform = Transform3D(4.0092278, 0.23332939, -4.1123695, -0.3062088, 5.7398114, 0.027139053, 4.107586, 0.20014434, 4.0159197, -34.813374, 12.562525, -136.91263)
+mesh = ExtResource("45_sywrj")
+
+[node name="Mushroom31" type="MeshInstance3D" parent="Static/MushroomGroup"]
+transform = Transform3D(-1.4785674, 0.027261289, -2.0117745, -0.09410981, 2.4929273, 0.10294797, 2.0097573, 0.13679095, -1.4752309, -41.402237, 12.491501, -123.04537)
+mesh = ExtResource("45_sywrj")
+
+[node name="Mushroom32" type="MeshInstance3D" parent="Static/MushroomGroup"]
+transform = Transform3D(2.0352852, 0.021970002, 2.9600616, 0.052405227, 3.5914004, -0.06268878, -2.9596794, 0.07869886, 2.0344384, -33.44984, 12.49042, -125.41364)
+mesh = ExtResource("45_sywrj")
+
+[node name="Mushroom33" type="MeshInstance3D" parent="Static/MushroomGroup"]
+transform = Transform3D(1.8933586, 0.6244311, -6.6892157, -0.1894682, 6.9519787, 0.59533143, 6.7156253, 0.02008854, 1.9027089, 51.039562, 12.249122, 172.981)
+mesh = ExtResource("45_sywrj")
+
+[node name="Mushroom34" type="MeshInstance3D" parent="Static/MushroomGroup"]
+transform = Transform3D(1.0417814, -0.11541279, 1.7010125, 0.22915646, 1.9848243, -0.0056771263, -1.6894528, 0.19805254, 1.0481393, 62.782654, 12.280908, 174.8306)
+mesh = ExtResource("45_sywrj")
+
+[node name="Mushroom35" type="MeshInstance3D" parent="Static/MushroomGroup"]
+transform = Transform3D(6.366686, 0.027292755, -1.5629203, -0.21433137, 6.508107, -0.75944775, 1.548395, 0.78864056, 6.321287, 153.63933, 12.351328, 127.03389)
+mesh = ExtResource("46_0cf4c")
+
+[node name="Mushroom36" type="MeshInstance3D" parent="Static/MushroomGroup"]
+transform = Transform3D(-1.9796908, -0.29471108, 1.4253058, -0.26932052, 2.4388602, 0.1302091, -1.430321, -0.051315956, -1.9972672, 168.5683, 12.303748, 123.87068)
+mesh = ExtResource("46_0cf4c")
+
+[node name="Mushroom37" type="MeshInstance3D" parent="Static/MushroomGroup"]
+transform = Transform3D(-3.7872922, 0.5907978, 4.810742, -0.10502827, 6.093782, -0.8310498, -4.845745, -0.59382886, -3.741922, -163.5069, 12.291864, 71.45937)
+mesh = ExtResource("46_0cf4c")
+
+[node name="Mushroom38" type="MeshInstance3D" parent="Static/MushroomGroup"]
+transform = Transform3D(1.5919588, 0.005687479, 1.9153035, 0.020600269, 2.4903266, -0.024517503, -1.9152012, 0.031513993, 1.5917802, -164.0258, 12.035071, 53.41213)
+mesh = ExtResource("46_0cf4c")
+
+[node name="Mushroom39" type="MeshInstance3D" parent="Static/MushroomGroup"]
+transform = Transform3D(-2.8559732, -0.043279495, -1.7405088, -0.04680358, 3.3444877, -0.0063647833, 1.7404178, 0.018920112, -2.8562944, -172.23822, 12.30401, 78.88122)
+mesh = ExtResource("46_0cf4c")
+
+[node name="Mushroom40" type="MeshInstance3D" parent="Static/MushroomGroup"]
+transform = Transform3D(3.469765, 0.4365214, 5.3254104, 0.22480524, 6.332169, -0.66551656, -5.33854, 0.55036235, 3.4332068, 4.4157047, 5.1981444, 13.164236)
+mesh = ExtResource("45_sywrj")
+
+[node name="Mushroom41" type="MeshInstance3D" parent="Static/MushroomGroup"]
+transform = Transform3D(2.9316137, 0.21449488, -0.51723754, -0.2062672, 2.9767573, 0.06535393, 0.5205733, -0.028447041, 2.9387236, 9.803522, 5.1814356, 22.385433)
+mesh = ExtResource("45_sywrj")
 
 [node name="Props" type="Node3D" parent="."]
 
@@ -1121,8 +1839,7 @@ freeze_mode = 1
 
 [node name="Mesh" type="MeshInstance3D" parent="Props/Gravestone1"]
 transform = Transform3D(113.4033, 0, 0, 0, 122.197, 0, 0, 0, 122.0273, 0, 0, 0)
-material_override = ExtResource("6_w3o6u")
-mesh = ExtResource("7_2e2fo")
+mesh = ExtResource("6_2op70")
 
 [node name="Shape" type="CollisionShape3D" parent="Props/Gravestone1"]
 shape = SubResource("ConvexPolygonShape3D_30hdq")
@@ -1137,8 +1854,7 @@ freeze_mode = 1
 
 [node name="Mesh" type="MeshInstance3D" parent="Props/Pumpkin1"]
 transform = Transform3D(478.247, 0, 0, 0, 513.1724, 0, 0, 0, 567.1313, 0, 0, 0)
-material_override = ExtResource("8_gur6y")
-mesh = ExtResource("9_v3why")
+mesh = ExtResource("7_3xenl")
 
 [node name="Shape" type="CollisionShape3D" parent="Props/Pumpkin1"]
 shape = SubResource("ConvexPolygonShape3D_sc620")
@@ -1153,8 +1869,7 @@ freeze_mode = 1
 
 [node name="Mesh" type="MeshInstance3D" parent="Props/Pumpkin2"]
 transform = Transform3D(598.8357, -1.5258789e-05, -6.1035156e-05, -3.8146973e-06, 616.5189, -7.6293945e-06, 0, 0, 656.86615, 0, 0, 0)
-material_override = ExtResource("8_gur6y")
-mesh = ExtResource("9_v3why")
+mesh = ExtResource("7_3xenl")
 
 [node name="Shape" type="CollisionShape3D" parent="Props/Pumpkin2"]
 shape = SubResource("ConvexPolygonShape3D_oksur")
@@ -1169,8 +1884,7 @@ freeze_mode = 1
 
 [node name="Mesh" type="MeshInstance3D" parent="Props/Pumpkin3"]
 transform = Transform3D(612.6859, 0, 0, 0, 548.8344, 0, -3.8146973e-06, 0, 725.483, 0, 0, 0)
-material_override = ExtResource("8_gur6y")
-mesh = ExtResource("9_v3why")
+mesh = ExtResource("7_3xenl")
 
 [node name="Shape" type="CollisionShape3D" parent="Props/Pumpkin3"]
 shape = SubResource("ConvexPolygonShape3D_4h8xp")
@@ -1185,8 +1899,7 @@ freeze_mode = 1
 
 [node name="Mesh" type="MeshInstance3D" parent="Props/Pumpkin4"]
 transform = Transform3D(576.0004, -3.259629e-07, 0, 9.667128e-07, 617.25745, -1.9073486e-06, 5.9604645e-08, 9.536743e-07, 683.03534, 0, 0, 0)
-material_override = ExtResource("8_gur6y")
-mesh = ExtResource("9_v3why")
+mesh = ExtResource("7_3xenl")
 
 [node name="Shape" type="CollisionShape3D" parent="Props/Pumpkin4"]
 shape = SubResource("ConvexPolygonShape3D_5ga6x")
@@ -1201,8 +1914,7 @@ freeze_mode = 1
 
 [node name="Mesh" type="MeshInstance3D" parent="Props/Pumpkin5"]
 transform = Transform3D(463.5182, -1.9073486e-06, 0, -9.536743e-07, 477.04974, 4.7683716e-07, 3.0517578e-05, -9.536743e-07, 509.0226, 0, 0, 0)
-material_override = ExtResource("8_gur6y")
-mesh = ExtResource("9_v3why")
+mesh = ExtResource("7_3xenl")
 
 [node name="Shape" type="CollisionShape3D" parent="Props/Pumpkin5"]
 shape = SubResource("ConvexPolygonShape3D_msn66")
@@ -1217,8 +1929,7 @@ freeze_mode = 1
 
 [node name="Mesh" type="MeshInstance3D" parent="Props/Pumpkin6"]
 transform = Transform3D(1018.985, 1.9073486e-06, 6.1035156e-05, 0, 1016.494, -1.4305115e-06, -1.5258789e-05, 9.536743e-07, 1050.1, 0, 0, 0)
-material_override = ExtResource("8_gur6y")
-mesh = ExtResource("9_v3why")
+mesh = ExtResource("7_3xenl")
 
 [node name="Shape" type="CollisionShape3D" parent="Props/Pumpkin6"]
 shape = SubResource("ConvexPolygonShape3D_jydfl")
@@ -1233,8 +1944,7 @@ freeze_mode = 1
 
 [node name="Mesh" type="MeshInstance3D" parent="Props/Pumpkin7"]
 transform = Transform3D(745.8112, 0, 3.0517578e-05, 0, 649.2742, 0, 0, 0, 836.202, 0, 0, 0)
-material_override = ExtResource("8_gur6y")
-mesh = ExtResource("9_v3why")
+mesh = ExtResource("7_3xenl")
 
 [node name="Shape" type="CollisionShape3D" parent="Props/Pumpkin7"]
 shape = SubResource("ConvexPolygonShape3D_d5irf")
@@ -1249,8 +1959,7 @@ freeze_mode = 1
 
 [node name="Mesh" type="MeshInstance3D" parent="Props/Pumpkin8"]
 transform = Transform3D(649.66833, -1.5258789e-05, 0, 7.6293945e-06, 547.2373, -1.1444092e-05, 0, -1.9073486e-06, 686.9175, 0, 0, 0)
-material_override = ExtResource("8_gur6y")
-mesh = ExtResource("9_v3why")
+mesh = ExtResource("7_3xenl")
 
 [node name="Shape" type="CollisionShape3D" parent="Props/Pumpkin8"]
 shape = SubResource("ConvexPolygonShape3D_vry8j")
@@ -1265,8 +1974,7 @@ freeze_mode = 1
 
 [node name="Mesh" type="MeshInstance3D" parent="Props/Pumpkin9"]
 transform = Transform3D(794.5651, 7.6293945e-06, 0, -1.5258789e-05, 787.79517, -2.4795532e-05, 0, -1.335144e-05, 829.1149, 0, 0, 0)
-material_override = ExtResource("8_gur6y")
-mesh = ExtResource("9_v3why")
+mesh = ExtResource("7_3xenl")
 
 [node name="Shape" type="CollisionShape3D" parent="Props/Pumpkin9"]
 shape = SubResource("ConvexPolygonShape3D_vwqyp")
@@ -1281,8 +1989,7 @@ freeze_mode = 1
 
 [node name="Mesh" type="MeshInstance3D" parent="Props/Pumpkin10"]
 transform = Transform3D(579.75824, 2.6747584e-06, 0, -2.4661422e-06, 613.52264, -9.536743e-07, 2.3841858e-07, 0, 683.0353, 0, 0, 0)
-material_override = ExtResource("8_gur6y")
-mesh = ExtResource("9_v3why")
+mesh = ExtResource("7_3xenl")
 
 [node name="Shape" type="CollisionShape3D" parent="Props/Pumpkin10"]
 shape = SubResource("ConvexPolygonShape3D_s1acf")
@@ -1297,8 +2004,7 @@ freeze_mode = 1
 
 [node name="Mesh" type="MeshInstance3D" parent="Props/Pumpkin11"]
 transform = Transform3D(596.3003, 0, 0, 0, 615.27606, 2.670288e-05, 0, 7.6293945e-06, 662.85944, 0, 0, 0)
-material_override = ExtResource("8_gur6y")
-mesh = ExtResource("9_v3why")
+mesh = ExtResource("7_3xenl")
 
 [node name="Shape" type="CollisionShape3D" parent="Props/Pumpkin11"]
 shape = SubResource("ConvexPolygonShape3D_om2me")
@@ -1313,8 +2019,7 @@ freeze_mode = 1
 
 [node name="Mesh" type="MeshInstance3D" parent="Props/Pumpkin12"]
 transform = Transform3D(1086.994, 0, 0, 0, 947.564, 0, 6.1035156e-05, 0, 1220.51, 0, 0, 0)
-material_override = ExtResource("8_gur6y")
-mesh = ExtResource("9_v3why")
+mesh = ExtResource("7_3xenl")
 
 [node name="Shape" type="CollisionShape3D" parent="Props/Pumpkin12"]
 shape = SubResource("ConvexPolygonShape3D_4qdnu")
@@ -1329,8 +2034,7 @@ freeze_mode = 1
 
 [node name="Mesh" type="MeshInstance3D" parent="Props/Pumpkin13"]
 transform = Transform3D(936.2417, -1.5258789e-05, -1.5258789e-05, 0, 786.476, -3.8146973e-06, -1.5258789e-05, -3.8146973e-06, 913.55273, 0, 0, 0)
-material_override = ExtResource("8_gur6y")
-mesh = ExtResource("9_v3why")
+mesh = ExtResource("7_3xenl")
 
 [node name="Shape" type="CollisionShape3D" parent="Props/Pumpkin13"]
 shape = SubResource("ConvexPolygonShape3D_k1glb")
@@ -1345,8 +2049,7 @@ freeze_mode = 1
 
 [node name="Mesh" type="MeshInstance3D" parent="Props/Pumpkin14"]
 transform = Transform3D(649.5009, 0, 3.8146973e-06, 0, 540.5404, 0, 0, 0, 665.552, 0, 0, 0)
-material_override = ExtResource("8_gur6y")
-mesh = ExtResource("9_v3why")
+mesh = ExtResource("7_3xenl")
 
 [node name="Shape" type="CollisionShape3D" parent="Props/Pumpkin14"]
 shape = SubResource("ConvexPolygonShape3D_ebg7i")
@@ -1361,8 +2064,7 @@ freeze_mode = 1
 
 [node name="Mesh" type="MeshInstance3D" parent="Props/Pumpkin15"]
 transform = Transform3D(1018.985, 1.9073486e-06, 6.1035156e-05, 0, 1016.494, -1.4305115e-06, -1.5258789e-05, 9.536743e-07, 1050.1, 0, 0, 0)
-material_override = ExtResource("26_tcyu4")
-mesh = ExtResource("9_v3why")
+mesh = ExtResource("47_kbixy")
 
 [node name="Shape" type="CollisionShape3D" parent="Props/Pumpkin15"]
 shape = SubResource("ConvexPolygonShape3D_kbk4x")
@@ -1377,74 +2079,20 @@ freeze_mode = 1
 
 [node name="Mesh" type="MeshInstance3D" parent="Props/Pumpkin16"]
 transform = Transform3D(612.6859, 0, 0, 0, 548.8344, 0, -3.8146973e-06, 0, 725.483, 0, 0, 0)
-material_override = ExtResource("8_gur6y")
-mesh = ExtResource("9_v3why")
+mesh = ExtResource("7_3xenl")
 
 [node name="Shape" type="CollisionShape3D" parent="Props/Pumpkin16"]
 shape = SubResource("ConvexPolygonShape3D_1sbqr")
 
 [node name="Lights" type="Node3D" parent="."]
 
-[node name="Lamp1" type="OmniLight3D" parent="Lights"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.12254101, 16.272953, -10.012758)
-light_color = Color(1, 0.7241, 0, 1)
-light_energy = 2.0
-omni_range = 31.1
-
-[node name="Lamp2" type="OmniLight3D" parent="Lights"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19.749237, 18.89895, -9.235147)
-light_color = Color(1, 0.7241, 0, 1)
-light_energy = 2.0
-omni_range = 31.1
-
-[node name="Lamp3" type="OmniLight3D" parent="Lights"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.3431916, 37.43895, -75.28961)
-light_color = Color(1, 0.7241, 0, 1)
-light_energy = 2.0
-omni_range = 31.1
-
-[node name="Lamp4" type="OmniLight3D" parent="Lights"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 123.11352, 31.13895, -135.39255)
-light_color = Color(1, 0.7241, 0, 1)
-light_energy = 2.0
-omni_range = 31.1
-
-[node name="Lamp5" type="OmniLight3D" parent="Lights"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.726648, 32.558952, 145.13246)
-light_color = Color(1, 0.7241, 0, 1)
-light_energy = 2.0
-omni_range = 31.1
-
-[node name="Lamp6" type="OmniLight3D" parent="Lights"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 62.698055, 30.108952, 179.61432)
-light_color = Color(1, 0.7241, 0, 1)
-light_energy = 2.0
-omni_range = 31.1
-
-[node name="Lamp7" type="OmniLight3D" parent="Lights"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 76.42823, 19.882954, 86.54435)
-light_color = Color(1, 0.7241, 0, 1)
-light_energy = 2.0
-omni_range = 31.1
-
-[node name="Lamp8" type="OmniLight3D" parent="Lights"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -123.52363, 24.972952, -88.08402)
-light_color = Color(1, 0.7241, 0, 1)
-light_energy = 2.0
-omni_range = 31.1
-
 [node name="Sun" type="DirectionalLight3D" parent="Lights"]
-transform = Transform3D(0.99055946, -0.06869687, 0.11862888, -0.05281024, 0.607348, 0.7926787, -0.12650357, -0.79146016, 0.5979864, 107, 736, 355.07)
-light_color = Color(1, 0.9341, 0.8162, 1)
+transform = Transform3D(0.5608482, 0.5738115, -0.59681636, 0, 0.7208635, 0.6930771, 0.8279187, -0.38871104, 0.40429494, 0, 150, 0)
+light_color = Color(1, 0.9411765, 0.8, 1)
+light_energy = 0.25
 shadow_enabled = true
 directional_shadow_mode = 1
-directional_shadow_max_distance = 150.0
-
-[node name="Spot" type="SpotLight3D" parent="Lights"]
-transform = Transform3D(0.9228163, -0.3849502, 0.014952716, -0.0123382965, -0.06832731, -0.99758667, 0.38504288, 0.9204047, -0.067803174, 432, 421.7, 38.77)
-spot_range = 3000.0
-spot_attenuation = 0.0
-spot_angle = 32.5
+directional_shadow_max_distance = 260.0
 
 [node name="Spawns" type="Node3D" parent="."]
 
@@ -1471,3 +2119,734 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 90, 160)
 
 [node name="Spawn8" type="Marker3D" parent="Spawns"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 90, -160)
+
+[node name="Decor" type="Node3D" parent="."]
+
+[node name="Threads" type="Node3D" parent="Decor"]
+
+[node name="Thread1" type="MeshInstance3D" parent="Decor/Threads"]
+transform = Transform3D(1, 0, 0, 0, 76, 0, 0, 0, 1, -120, 137, -120)
+cast_shadow = 0
+mesh = ExtResource("48_yki33")
+
+[node name="StarThread1" type="MeshInstance3D" parent="Decor/Threads"]
+transform = Transform3D(1, 0, 0, 0, 64, 0, 0, 0, 1, -120, 149, -20)
+cast_shadow = 0
+mesh = ExtResource("48_yki33")
+
+[node name="Thread2" type="MeshInstance3D" parent="Decor/Threads"]
+transform = Transform3D(1, 0, 0, 0, 80, 0, 0, 0, 1, -120, 133, 95)
+cast_shadow = 0
+mesh = ExtResource("48_yki33")
+
+[node name="Thread3" type="MeshInstance3D" parent="Decor/Threads"]
+transform = Transform3D(1, 0, 0, 0, 68, 0, 0, 0, 1, 10, 145, -110)
+cast_shadow = 0
+mesh = ExtResource("48_yki33")
+
+[node name="Thread4" type="MeshInstance3D" parent="Decor/Threads"]
+transform = Transform3D(1, 0, 0, 0, 78, 0, 0, 0, 1, 10, 135, 20)
+cast_shadow = 0
+mesh = ExtResource("48_yki33")
+
+[node name="StarThread2" type="MeshInstance3D" parent="Decor/Threads"]
+transform = Transform3D(1, 0, 0, 0, 62, 0, 0, 0, 1, 10, 151, 90)
+cast_shadow = 0
+mesh = ExtResource("48_yki33")
+
+[node name="Thread5" type="MeshInstance3D" parent="Decor/Threads"]
+transform = Transform3D(1, 0, 0, 0, 76, 0, 0, 0, 1, 10, 137, 205)
+cast_shadow = 0
+mesh = ExtResource("48_yki33")
+
+[node name="Thread6" type="MeshInstance3D" parent="Decor/Threads"]
+transform = Transform3D(1, 0, 0, 0, 78, 0, 0, 0, 1, 135, 135, -60)
+cast_shadow = 0
+mesh = ExtResource("48_yki33")
+
+[node name="Thread7" type="MeshInstance3D" parent="Decor/Threads"]
+transform = Transform3D(1, 0, 0, 0, 70, 0, 0, 0, 1, 135, 143, 50)
+cast_shadow = 0
+mesh = ExtResource("48_yki33")
+
+[node name="StarThread3" type="MeshInstance3D" parent="Decor/Threads"]
+transform = Transform3D(1, 0, 0, 0, 64, 0, 0, 0, 1, 135, 149, 130)
+cast_shadow = 0
+mesh = ExtResource("48_yki33")
+
+[node name="Thread8" type="MeshInstance3D" parent="Decor/Threads"]
+transform = Transform3D(1, 0, 0, 0, 66, 0, 0, 0, 1, 135, 147, -170)
+cast_shadow = 0
+mesh = ExtResource("48_yki33")
+
+[node name="Buntings" type="Node3D" parent="Decor"]
+
+[node name="Bunting1" type="MeshInstance3D" parent="Decor/Buntings"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.159995, 23.646679, -6.830002)
+mesh = ExtResource("49_5o4kg")
+
+[node name="Bunting2" type="MeshInstance3D" parent="Decor/Buntings"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 72.299995, 26.893478, 76.7)
+mesh = ExtResource("50_ip2dk")
+
+[node name="Bunting3" type="MeshInstance3D" parent="Decor/Buntings"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -110.09792, 24.990364, -83.119644)
+mesh = ExtResource("51_62n8s")
+
+[node name="Bunting4" type="MeshInstance3D" parent="Decor/Buntings"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 149.1427, 24.990364, -16.996187)
+mesh = ExtResource("52_eue76")
+
+[node name="Grass" type="Node3D" parent="Decor"]
+
+[node name="Grass1" type="MultiMeshInstance3D" parent="Decor/Grass"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 113, 15, 203)
+cast_shadow = 0
+visibility_range_end = 230.0
+multimesh = ExtResource("53_1sjf7")
+
+[node name="Grass2" type="MultiMeshInstance3D" parent="Decor/Grass"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 196, 17, 134)
+cast_shadow = 0
+visibility_range_end = 230.0
+multimesh = ExtResource("54_f021t")
+
+[node name="Grass3" type="MultiMeshInstance3D" parent="Decor/Grass"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 65, 10, -125)
+cast_shadow = 0
+visibility_range_end = 230.0
+multimesh = ExtResource("55_fsoix")
+
+[node name="Grass4" type="MultiMeshInstance3D" parent="Decor/Grass"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 136, 8, 113)
+cast_shadow = 0
+visibility_range_end = 230.0
+multimesh = ExtResource("56_yr4qc")
+
+[node name="Grass5" type="MultiMeshInstance3D" parent="Decor/Grass"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -201, 27, -126)
+cast_shadow = 0
+visibility_range_end = 230.0
+multimesh = ExtResource("57_msc6e")
+
+[node name="Grass6" type="MultiMeshInstance3D" parent="Decor/Grass"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -205, 30, 36)
+cast_shadow = 0
+visibility_range_end = 230.0
+multimesh = ExtResource("58_v4ji8")
+
+[node name="Grass7" type="MultiMeshInstance3D" parent="Decor/Grass"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 143, 7, 52)
+cast_shadow = 0
+visibility_range_end = 230.0
+multimesh = ExtResource("59_tcc5g")
+
+[node name="Grass8" type="MultiMeshInstance3D" parent="Decor/Grass"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -122, 12, -122)
+cast_shadow = 0
+visibility_range_end = 230.0
+multimesh = ExtResource("60_li0i2")
+
+[node name="Grass9" type="MultiMeshInstance3D" parent="Decor/Grass"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 58, 5, -66)
+cast_shadow = 0
+visibility_range_end = 230.0
+multimesh = ExtResource("61_u703y")
+
+[node name="Grass10" type="MultiMeshInstance3D" parent="Decor/Grass"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 115, 5, -34)
+cast_shadow = 0
+visibility_range_end = 230.0
+multimesh = ExtResource("62_md8o1")
+
+[node name="Grass11" type="MultiMeshInstance3D" parent="Decor/Grass"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 116, 14, -135)
+cast_shadow = 0
+visibility_range_end = 230.0
+multimesh = ExtResource("63_2lxij")
+
+[node name="Grass12" type="MultiMeshInstance3D" parent="Decor/Grass"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 201, 36, -196)
+cast_shadow = 0
+visibility_range_end = 230.0
+multimesh = ExtResource("64_iv184")
+
+[node name="Grass13" type="MultiMeshInstance3D" parent="Decor/Grass"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 36, 28, -206)
+cast_shadow = 0
+visibility_range_end = 230.0
+multimesh = ExtResource("65_qubtq")
+
+[node name="Grass14" type="MultiMeshInstance3D" parent="Decor/Grass"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -32, 15, -197)
+cast_shadow = 0
+visibility_range_end = 230.0
+multimesh = ExtResource("66_40tdo")
+
+[node name="Grass15" type="MultiMeshInstance3D" parent="Decor/Grass"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 48, 9, 61)
+cast_shadow = 0
+visibility_range_end = 230.0
+multimesh = ExtResource("67_84lfa")
+
+[node name="Grass16" type="MultiMeshInstance3D" parent="Decor/Grass"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 201, 27, 51)
+cast_shadow = 0
+visibility_range_end = 230.0
+multimesh = ExtResource("68_4ewg2")
+
+[node name="Grass17" type="MultiMeshInstance3D" parent="Decor/Grass"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 200, 22, -109)
+cast_shadow = 0
+visibility_range_end = 230.0
+multimesh = ExtResource("69_b8naa")
+
+[node name="Grass18" type="MultiMeshInstance3D" parent="Decor/Grass"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 193, 17, -50)
+cast_shadow = 0
+visibility_range_end = 230.0
+multimesh = ExtResource("70_mbip1")
+
+[node name="Grass19" type="MultiMeshInstance3D" parent="Decor/Grass"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -48, 11, -129)
+cast_shadow = 0
+visibility_range_end = 230.0
+multimesh = ExtResource("71_umfwr")
+
+[node name="Grass20" type="MultiMeshInstance3D" parent="Decor/Grass"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -127, 11, 193)
+cast_shadow = 0
+visibility_range_end = 230.0
+multimesh = ExtResource("72_we1q2")
+
+[node name="Grass21" type="MultiMeshInstance3D" parent="Decor/Grass"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 52, 11, 204)
+cast_shadow = 0
+visibility_range_end = 230.0
+multimesh = ExtResource("73_hhooi")
+
+[node name="Grass22" type="MultiMeshInstance3D" parent="Decor/Grass"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -136, 9, -44)
+cast_shadow = 0
+visibility_range_end = 230.0
+multimesh = ExtResource("74_bh862")
+
+[node name="Grass23" type="MultiMeshInstance3D" parent="Decor/Grass"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 57, 5, 131)
+cast_shadow = 0
+visibility_range_end = 230.0
+multimesh = ExtResource("75_5vwcq")
+
+[node name="Grass24" type="MultiMeshInstance3D" parent="Decor/Grass"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -124, 11, 139)
+cast_shadow = 0
+visibility_range_end = 230.0
+multimesh = ExtResource("76_0gsix")
+
+[node name="Grass25" type="MultiMeshInstance3D" parent="Decor/Grass"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -33, 10, 129)
+cast_shadow = 0
+visibility_range_end = 230.0
+multimesh = ExtResource("77_3hs2c")
+
+[node name="Grass26" type="MultiMeshInstance3D" parent="Decor/Grass"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -39, 4, -29)
+cast_shadow = 0
+visibility_range_end = 230.0
+multimesh = ExtResource("78_upmjt")
+
+[node name="Grass27" type="MultiMeshInstance3D" parent="Decor/Grass"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -139, 18, -218)
+cast_shadow = 0
+visibility_range_end = 230.0
+multimesh = ExtResource("79_ql6nn")
+
+[node name="Grass28" type="MultiMeshInstance3D" parent="Decor/Grass"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -111, 7, 40)
+cast_shadow = 0
+visibility_range_end = 230.0
+multimesh = ExtResource("80_ybb54")
+
+[node name="Grass29" type="MultiMeshInstance3D" parent="Decor/Grass"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 133, 38, -201)
+cast_shadow = 0
+visibility_range_end = 230.0
+multimesh = ExtResource("81_pamfo")
+
+[node name="Grass30" type="MultiMeshInstance3D" parent="Decor/Grass"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 203, 36, 202)
+cast_shadow = 0
+visibility_range_end = 230.0
+multimesh = ExtResource("82_1g0co")
+
+[node name="Grass31" type="MultiMeshInstance3D" parent="Decor/Grass"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -35, 2, 41)
+cast_shadow = 0
+visibility_range_end = 230.0
+multimesh = ExtResource("83_4terg")
+
+[node name="Grass32" type="MultiMeshInstance3D" parent="Decor/Grass"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -190, 21, 189)
+cast_shadow = 0
+visibility_range_end = 230.0
+multimesh = ExtResource("84_j25y6")
+
+[node name="Grass33" type="MultiMeshInstance3D" parent="Decor/Grass"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -193, 29, -205)
+cast_shadow = 0
+visibility_range_end = 230.0
+multimesh = ExtResource("85_kaivk")
+
+[node name="Grass34" type="MultiMeshInstance3D" parent="Decor/Grass"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -28, 11, 203)
+cast_shadow = 0
+visibility_range_end = 230.0
+multimesh = ExtResource("86_cum3f")
+
+[node name="Grass35" type="MultiMeshInstance3D" parent="Decor/Grass"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -201, 22, -40)
+cast_shadow = 0
+visibility_range_end = 230.0
+multimesh = ExtResource("87_nvlaw")
+
+[node name="Grass36" type="MultiMeshInstance3D" parent="Decor/Grass"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -188, 17, 143)
+cast_shadow = 0
+visibility_range_end = 230.0
+multimesh = ExtResource("88_xc3so")
+
+[node name="Flowers" type="Node3D" parent="Decor"]
+
+[node name="Flowers1" type="MultiMeshInstance3D" parent="Decor/Flowers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 56, 4, 130)
+cast_shadow = 0
+visibility_range_end = 230.0
+multimesh = ExtResource("89_2eb5f")
+
+[node name="Flowers2" type="MultiMeshInstance3D" parent="Decor/Flowers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 137, 8, 103)
+cast_shadow = 0
+visibility_range_end = 230.0
+multimesh = ExtResource("90_f5w0b")
+
+[node name="Flowers3" type="MultiMeshInstance3D" parent="Decor/Flowers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 107, 12, -131)
+cast_shadow = 0
+visibility_range_end = 230.0
+multimesh = ExtResource("91_qod8n")
+
+[node name="Flowers4" type="MultiMeshInstance3D" parent="Decor/Flowers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -120, 12, -124)
+cast_shadow = 0
+visibility_range_end = 230.0
+multimesh = ExtResource("92_tf538")
+
+[node name="Flowers5" type="MultiMeshInstance3D" parent="Decor/Flowers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -186, 23, 199)
+cast_shadow = 0
+visibility_range_end = 230.0
+multimesh = ExtResource("93_0flyn")
+
+[node name="Flowers6" type="MultiMeshInstance3D" parent="Decor/Flowers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -206, 28, -122)
+cast_shadow = 0
+visibility_range_end = 230.0
+multimesh = ExtResource("94_hwnun")
+
+[node name="Flowers7" type="MultiMeshInstance3D" parent="Decor/Flowers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -43, 10, -118)
+cast_shadow = 0
+visibility_range_end = 230.0
+multimesh = ExtResource("95_h423s")
+
+[node name="Flowers8" type="MultiMeshInstance3D" parent="Decor/Flowers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 150, 9, 62)
+cast_shadow = 0
+visibility_range_end = 230.0
+multimesh = ExtResource("96_3ek4g")
+
+[node name="Flowers9" type="MultiMeshInstance3D" parent="Decor/Flowers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -180, 14, 155)
+cast_shadow = 0
+visibility_range_end = 230.0
+multimesh = ExtResource("97_7ede4")
+
+[node name="Flowers10" type="MultiMeshInstance3D" parent="Decor/Flowers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -143, 10, -44)
+cast_shadow = 0
+visibility_range_end = 230.0
+multimesh = ExtResource("98_dh7tm")
+
+[node name="Flowers11" type="MultiMeshInstance3D" parent="Decor/Flowers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 188, 14, 119)
+cast_shadow = 0
+visibility_range_end = 230.0
+multimesh = ExtResource("99_ckhyv")
+
+[node name="Flowers12" type="MultiMeshInstance3D" parent="Decor/Flowers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -126, 11, 139)
+cast_shadow = 0
+visibility_range_end = 230.0
+multimesh = ExtResource("100_sgn26")
+
+[node name="Flowers13" type="MultiMeshInstance3D" parent="Decor/Flowers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -143, 20, -220)
+cast_shadow = 0
+visibility_range_end = 230.0
+multimesh = ExtResource("101_ipooi")
+
+[node name="Flowers14" type="MultiMeshInstance3D" parent="Decor/Flowers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 109, 4, -30)
+cast_shadow = 0
+visibility_range_end = 230.0
+multimesh = ExtResource("102_2b1y3")
+
+[node name="Flowers15" type="MultiMeshInstance3D" parent="Decor/Flowers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 191, 38, 215)
+cast_shadow = 0
+visibility_range_end = 230.0
+multimesh = ExtResource("103_qwxy0")
+
+[node name="Flowers16" type="MultiMeshInstance3D" parent="Decor/Flowers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -29, 2, 45)
+cast_shadow = 0
+visibility_range_end = 230.0
+multimesh = ExtResource("104_4762f")
+
+[node name="Flowers17" type="MultiMeshInstance3D" parent="Decor/Flowers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -44, 4, -44)
+cast_shadow = 0
+visibility_range_end = 230.0
+multimesh = ExtResource("105_gyx5g")
+
+[node name="Flowers18" type="MultiMeshInstance3D" parent="Decor/Flowers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -139, 14, 194)
+cast_shadow = 0
+visibility_range_end = 230.0
+multimesh = ExtResource("106_1tja7")
+
+[node name="Flowers19" type="MultiMeshInstance3D" parent="Decor/Flowers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -203, 34, 53)
+cast_shadow = 0
+visibility_range_end = 230.0
+multimesh = ExtResource("107_qvdeo")
+
+[node name="Flowers20" type="MultiMeshInstance3D" parent="Decor/Flowers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 58, 10, 211)
+cast_shadow = 0
+visibility_range_end = 230.0
+multimesh = ExtResource("108_0igxi")
+
+[node name="Flowers21" type="MultiMeshInstance3D" parent="Decor/Flowers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 194, 16, -42)
+cast_shadow = 0
+visibility_range_end = 230.0
+multimesh = ExtResource("109_j4h4y")
+
+[node name="Flowers22" type="MultiMeshInstance3D" parent="Decor/Flowers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 198, 29, -191)
+cast_shadow = 0
+visibility_range_end = 230.0
+multimesh = ExtResource("110_av2nq")
+
+[node name="Flowers23" type="MultiMeshInstance3D" parent="Decor/Flowers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 142, 36, -200)
+cast_shadow = 0
+visibility_range_end = 230.0
+multimesh = ExtResource("111_vv325")
+
+[node name="Flowers24" type="MultiMeshInstance3D" parent="Decor/Flowers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -203, 24, -35)
+cast_shadow = 0
+visibility_range_end = 230.0
+multimesh = ExtResource("112_ixpuu")
+
+[node name="Flowers25" type="MultiMeshInstance3D" parent="Decor/Flowers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 206, 29, 58)
+cast_shadow = 0
+visibility_range_end = 230.0
+multimesh = ExtResource("113_xulyg")
+
+[node name="Flowers26" type="MultiMeshInstance3D" parent="Decor/Flowers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -36, 9, 114)
+cast_shadow = 0
+visibility_range_end = 230.0
+multimesh = ExtResource("114_jsyds")
+
+[node name="Flowers27" type="MultiMeshInstance3D" parent="Decor/Flowers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -32, 10, 205)
+cast_shadow = 0
+visibility_range_end = 230.0
+multimesh = ExtResource("115_cfydv")
+
+[node name="Flowers28" type="MultiMeshInstance3D" parent="Decor/Flowers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 47, 30, -208)
+cast_shadow = 0
+visibility_range_end = 230.0
+multimesh = ExtResource("116_uapyc")
+
+[node name="Flowers29" type="MultiMeshInstance3D" parent="Decor/Flowers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 59, 5, -63)
+cast_shadow = 0
+visibility_range_end = 230.0
+multimesh = ExtResource("117_p6djk")
+
+[node name="Flowers30" type="MultiMeshInstance3D" parent="Decor/Flowers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -186, 25, -200)
+cast_shadow = 0
+visibility_range_end = 230.0
+multimesh = ExtResource("118_kd1gl")
+
+[node name="Flowers31" type="MultiMeshInstance3D" parent="Decor/Flowers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 59, 10, -122)
+cast_shadow = 0
+visibility_range_end = 230.0
+multimesh = ExtResource("119_3mj5x")
+
+[node name="Flowers32" type="MultiMeshInstance3D" parent="Decor/Flowers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -134, 6, 22)
+cast_shadow = 0
+visibility_range_end = 230.0
+multimesh = ExtResource("120_65ot6")
+
+[node name="Flowers33" type="MultiMeshInstance3D" parent="Decor/Flowers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 115, 17, 211)
+cast_shadow = 0
+visibility_range_end = 230.0
+multimesh = ExtResource("121_gw3nu")
+
+[node name="Flowers34" type="MultiMeshInstance3D" parent="Decor/Flowers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 42, 7, 54)
+cast_shadow = 0
+visibility_range_end = 230.0
+multimesh = ExtResource("122_llpq0")
+
+[node name="Flowers35" type="MultiMeshInstance3D" parent="Decor/Flowers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20, 13, -186)
+cast_shadow = 0
+visibility_range_end = 230.0
+multimesh = ExtResource("123_2kgb0")
+
+[node name="Flowers36" type="MultiMeshInstance3D" parent="Decor/Flowers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 204, 22, -126)
+cast_shadow = 0
+visibility_range_end = 230.0
+multimesh = ExtResource("124_pfb28")
+
+[node name="Pebbles" type="Node3D" parent="Decor"]
+
+[node name="Pebbles1" type="MultiMeshInstance3D" parent="Decor/Pebbles"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -125, 8, 44)
+cast_shadow = 0
+visibility_range_end = 230.0
+multimesh = ExtResource("125_jg67h")
+
+[node name="Pebbles2" type="MultiMeshInstance3D" parent="Decor/Pebbles"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -181, 22, 125)
+cast_shadow = 0
+visibility_range_end = 230.0
+multimesh = ExtResource("126_hdjqt")
+
+[node name="Pebbles3" type="MultiMeshInstance3D" parent="Decor/Pebbles"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 145, 3, -37)
+cast_shadow = 0
+visibility_range_end = 230.0
+multimesh = ExtResource("127_mnr56")
+
+[node name="Pebbles4" type="MultiMeshInstance3D" parent="Decor/Pebbles"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -173, 9, 201)
+cast_shadow = 0
+visibility_range_end = 230.0
+multimesh = ExtResource("128_omhl7")
+
+[node name="Pebbles5" type="MultiMeshInstance3D" parent="Decor/Pebbles"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -35, 4, -51)
+cast_shadow = 0
+visibility_range_end = 230.0
+multimesh = ExtResource("129_57rfq")
+
+[node name="Pebbles6" type="MultiMeshInstance3D" parent="Decor/Pebbles"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -48, 12, 212)
+cast_shadow = 0
+visibility_range_end = 230.0
+multimesh = ExtResource("130_ucmxi")
+
+[node name="Pebbles7" type="MultiMeshInstance3D" parent="Decor/Pebbles"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26, 10, -133)
+cast_shadow = 0
+visibility_range_end = 230.0
+multimesh = ExtResource("131_3c03b")
+
+[node name="Pebbles8" type="MultiMeshInstance3D" parent="Decor/Pebbles"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 41, 5, -25)
+cast_shadow = 0
+visibility_range_end = 230.0
+multimesh = ExtResource("132_pf2nd")
+
+[node name="Pebbles9" type="MultiMeshInstance3D" parent="Decor/Pebbles"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 141, 15, -130)
+cast_shadow = 0
+visibility_range_end = 230.0
+multimesh = ExtResource("133_fjwh2")
+
+[node name="Pebbles10" type="MultiMeshInstance3D" parent="Decor/Pebbles"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 109, 3, 40)
+cast_shadow = 0
+visibility_range_end = 230.0
+multimesh = ExtResource("134_h5h5j")
+
+[node name="Pebbles11" type="MultiMeshInstance3D" parent="Decor/Pebbles"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -105, 6, -42)
+cast_shadow = 0
+visibility_range_end = 230.0
+multimesh = ExtResource("135_u3aoi")
+
+[node name="Pebbles12" type="MultiMeshInstance3D" parent="Decor/Pebbles"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 122, 9, 143)
+cast_shadow = 0
+visibility_range_end = 230.0
+multimesh = ExtResource("136_qyxrn")
+
+[node name="Pebbles13" type="MultiMeshInstance3D" parent="Decor/Pebbles"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -124, 14, -187)
+cast_shadow = 0
+visibility_range_end = 230.0
+multimesh = ExtResource("137_pb3gb")
+
+[node name="Pebbles14" type="MultiMeshInstance3D" parent="Decor/Pebbles"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 45, 7, 45)
+cast_shadow = 0
+visibility_range_end = 230.0
+multimesh = ExtResource("138_x5k6m")
+
+[node name="Pebbles15" type="MultiMeshInstance3D" parent="Decor/Pebbles"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 195, 28, -135)
+cast_shadow = 0
+visibility_range_end = 230.0
+multimesh = ExtResource("139_sxdd5")
+
+[node name="Pebbles16" type="MultiMeshInstance3D" parent="Decor/Pebbles"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 127, 13, 208)
+cast_shadow = 0
+visibility_range_end = 230.0
+multimesh = ExtResource("140_c8mm0")
+
+[node name="Pebbles17" type="MultiMeshInstance3D" parent="Decor/Pebbles"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 196, 13, 122)
+cast_shadow = 0
+visibility_range_end = 230.0
+multimesh = ExtResource("141_sjq5v")
+
+[node name="Pebbles18" type="MultiMeshInstance3D" parent="Decor/Pebbles"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -189, 19, -115)
+cast_shadow = 0
+visibility_range_end = 230.0
+multimesh = ExtResource("142_yeoxj")
+
+[node name="Pebbles19" type="MultiMeshInstance3D" parent="Decor/Pebbles"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 11, -131)
+cast_shadow = 0
+visibility_range_end = 230.0
+multimesh = ExtResource("143_pfr4k")
+
+[node name="Pebbles20" type="MultiMeshInstance3D" parent="Decor/Pebbles"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 34, 15, -183)
+cast_shadow = 0
+visibility_range_end = 230.0
+multimesh = ExtResource("144_m27pj")
+
+[node name="Pebbles21" type="MultiMeshInstance3D" parent="Decor/Pebbles"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -135, 9, 111)
+cast_shadow = 0
+visibility_range_end = 230.0
+multimesh = ExtResource("145_4ld77")
+
+[node name="Pebbles22" type="MultiMeshInstance3D" parent="Decor/Pebbles"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -53, 5, 40)
+cast_shadow = 0
+visibility_range_end = 230.0
+multimesh = ExtResource("146_u0idk")
+
+[node name="Pebbles23" type="MultiMeshInstance3D" parent="Decor/Pebbles"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -136, 12, -125)
+cast_shadow = 0
+visibility_range_end = 230.0
+multimesh = ExtResource("147_b6t3q")
+
+[node name="Pebbles24" type="MultiMeshInstance3D" parent="Decor/Pebbles"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -171, 14, 37)
+cast_shadow = 0
+visibility_range_end = 230.0
+multimesh = ExtResource("148_1cq8d")
+
+[node name="Pebbles25" type="MultiMeshInstance3D" parent="Decor/Pebbles"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28, 9, 114)
+cast_shadow = 0
+visibility_range_end = 230.0
+multimesh = ExtResource("149_b23gb")
+
+[node name="Pebbles26" type="MultiMeshInstance3D" parent="Decor/Pebbles"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -178, 13, -25)
+cast_shadow = 0
+visibility_range_end = 230.0
+multimesh = ExtResource("150_qbsse")
+
+[node name="Pebbles27" type="MultiMeshInstance3D" parent="Decor/Pebbles"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 143, 37, -207)
+cast_shadow = 0
+visibility_range_end = 230.0
+multimesh = ExtResource("151_m8sa2")
+
+[node name="Pebbles28" type="MultiMeshInstance3D" parent="Decor/Pebbles"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -50, 9, 141)
+cast_shadow = 0
+visibility_range_end = 230.0
+multimesh = ExtResource("152_ntm50")
+
+[node name="Pebbles29" type="MultiMeshInstance3D" parent="Decor/Pebbles"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -63, 18, -197)
+cast_shadow = 0
+visibility_range_end = 230.0
+multimesh = ExtResource("153_02ouj")
+
+[node name="Pebbles30" type="MultiMeshInstance3D" parent="Decor/Pebbles"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -127, 11, 211)
+cast_shadow = 0
+visibility_range_end = 230.0
+multimesh = ExtResource("154_mw8sl")
+
+[node name="Pebbles31" type="MultiMeshInstance3D" parent="Decor/Pebbles"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 29, 10, 217)
+cast_shadow = 0
+visibility_range_end = 230.0
+multimesh = ExtResource("155_2r3c4")
+
+[node name="Pebbles32" type="MultiMeshInstance3D" parent="Decor/Pebbles"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 187, 24, -192)
+cast_shadow = 0
+visibility_range_end = 230.0
+multimesh = ExtResource("156_pewyp")
+
+[node name="Pebbles33" type="MultiMeshInstance3D" parent="Decor/Pebbles"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 208, 28, -29)
+cast_shadow = 0
+visibility_range_end = 230.0
+multimesh = ExtResource("157_j463k")
+
+[node name="Pebbles34" type="MultiMeshInstance3D" parent="Decor/Pebbles"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -208, 38, -177)
+cast_shadow = 0
+visibility_range_end = 230.0
+multimesh = ExtResource("158_lklwn")
+
+[node name="Pebbles35" type="MultiMeshInstance3D" parent="Decor/Pebbles"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 223, 41, 42)
+cast_shadow = 0
+visibility_range_end = 230.0
+multimesh = ExtResource("159_3ftg4")
+
+[node name="Pebbles36" type="MultiMeshInstance3D" parent="Decor/Pebbles"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 222, 55, 228)
+cast_shadow = 0
+visibility_range_end = 230.0
+multimesh = ExtResource("160_ef6p3")

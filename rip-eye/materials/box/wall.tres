@@ -1,0 +1,23 @@
+[gd_resource type="ShaderMaterial" load_steps=2 format=3]
+
+[ext_resource type="Shader" path="res://shaders/box_wall.gdshader" id="1_eaveg"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_eaveg")
+shader_parameter/card = Color(0.83, 0.64, 0.4, 1)
+shader_parameter/card_dark = Color(0.76, 0.56, 0.33, 1)
+shader_parameter/sky_low = Color(0.84, 0.94, 0.88, 1)
+shader_parameter/sky_mid = Color(0.63, 0.86, 0.87, 1)
+shader_parameter/sky_high = Color(0.45, 0.77, 0.84, 1)
+shader_parameter/cloud = Color(1, 0.99, 0.94, 1)
+shader_parameter/cloud_shade = Color(0.86, 0.94, 0.93, 1)
+shader_parameter/hill_near = Color(0.44, 0.7, 0.38, 1)
+shader_parameter/hill_middle = Color(0.47, 0.76, 0.58, 1)
+shader_parameter/hill_far = Color(0.58, 0.82, 0.78, 1)
+shader_parameter/tree = Color(0.34, 0.6, 0.36, 1)
+shader_parameter/sun = Color(1, 0.82, 0.32, 1)
+shader_parameter/sun_face = Color(0.62, 0.36, 0.2, 1)
+shader_parameter/sun_at = Vector2(-70, 172)
+shader_parameter/torn_edge = 238.0
+shader_parameter/inside = Vector4(-227.5, -237.5, 244.5, 245.5)
