@@ -2,9 +2,12 @@ extends CanvasLayer
 
 const BLOCKED_ALPHA := 0.35
 const LAST_SECONDS := 10.0
+const WARNING_SECOND := 15
+const LAST_TICK_PITCHES := [1.498, 1.335, 1.26, 1.122, 1.0]
 const HURRY_COLOR := Color(1.0, 0.45, 0.3)
 
 var _respawn: Control
+var _last_second := -1
 var _respawn_time: Label
 var _killer: Label
 
@@ -52,12 +55,29 @@ func _process(_delta: float) -> void:
 
 func _update_clock() -> void:
 	_clock.visible = GameManager.state in [GameManager.State.PLAYING, GameManager.State.FINISHED]
+	if _clock.visible:
+		_count_seconds()
 	_clock.modulate = HURRY_COLOR if GameManager.time_left <= LAST_SECONDS else Color.WHITE
 	if GameManager.is_overtime():
 		_clock.text = "Tie! Take the lead to win"
 		return
 	var seconds := ceili(GameManager.time_left)
 	_clock.text = "%d:%02d" % [floori(seconds / 60.0), seconds % 60]
+
+
+func _count_seconds() -> void:
+	var second := 0 if GameManager.state == GameManager.State.FINISHED else ceili(GameManager.time_left)
+	if second == _last_second:
+		return
+	_last_second = second
+	if second == WARNING_SECOND:
+		Sfx.play(&"time_warning", 0.0, -5.0)
+	elif second == 0:
+		Sfx.play(&"time_up", 0.0, -4.0)
+	elif second <= LAST_TICK_PITCHES.size():
+		Sfx.play(&"time_tick_last", 0.0, -4.0, LAST_TICK_PITCHES[second - 1])
+	elif second < WARNING_SECOND:
+		Sfx.play(&"time_tick", 0.0, -8.0)
 
 
 func _build_respawn() -> void:

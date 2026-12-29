@@ -48,11 +48,11 @@ func _ready() -> void:
 	get_tree().node_added.connect(_hook_node)
 
 
-func play(sound: StringName, pitch_variation := 0.0, volume_db := 0.0) -> void:
+func play(sound: StringName, pitch_variation := 0.0, volume_db := 0.0, pitch := 1.0) -> void:
 	var player := _players[_next]
 	_next = (_next + 1) % POOL_SIZE
 	player.stream = _pick(sound)
-	player.pitch_scale = 1.0 + randf_range(-pitch_variation, pitch_variation)
+	player.pitch_scale = pitch + randf_range(-pitch_variation, pitch_variation)
 	player.volume_db = volume_db
 	player.play()
 
