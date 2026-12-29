@@ -25,9 +25,13 @@ var _elapsed := 0.0
 var _leave_after := -1.0
 var _load_delay := 0.0
 var _began_at := 0.0
+var _cancel_after := -1.0
+var _leave_loadout := -1.0
+var _late_choice := false
 
 
 func _ready() -> void:
+	GameManager.loadout_time = 1.0
 	for arg in OS.get_cmdline_user_args():
 		if arg == "--host":
 			_role = "host"
@@ -42,6 +46,14 @@ func _ready() -> void:
 			_bot_name = arg.get_slice("=", 1)
 		elif arg.begins_with("--load-delay="):
 			_load_delay = float(arg.get_slice("=", 1))
+		elif arg.begins_with("--loadout="):
+			GameManager.loadout_time = float(arg.get_slice("=", 1))
+		elif arg.begins_with("--cancel-after="):
+			_cancel_after = float(arg.get_slice("=", 1))
+		elif arg.begins_with("--leave-loadout="):
+			_leave_loadout = float(arg.get_slice("=", 1))
+		elif arg == "--late-choice":
+			_late_choice = true
 		elif arg.begins_with("--leave-after="):
 			_leave_after = float(arg.get_slice("=", 1))
 		elif arg == "--hook":
@@ -60,6 +72,7 @@ func _ready() -> void:
 			GameManager.match_time = float(arg.get_slice("=", 1))
 		elif arg.begins_with("--players="):
 			_expected = int(arg.get_slice("=", 1))
+	GameManager.loadout_changed.connect(_on_loadout_changed)
 	GameManager.match_began.connect(_on_match_began)
 	GameManager.match_finished.connect(_on_match_finished)
 	GameManager.match_caught_up.connect(func(_spiders: Dictionary, _props: PackedFloat32Array) -> void: _log_launchers.call_deferred("caught up"))
@@ -105,6 +118,8 @@ func _process(delta: float) -> void:
 		return
 	if _rounds == 0 and _role == "host" and NetworkManager.players.size() >= _expected + _bots and not SceneTransition.is_running():
 		GameManager.start_match()
+	if GameManager.state == GameManager.State.LOADOUT:
+		_drive_loadout(delta)
 	if GameManager.state == GameManager.State.LOADING and _load_delay > 0.0:
 		OS.delay_msec(int(_load_delay * 1000.0))
 		_load_delay = 0.0
@@ -115,6 +130,31 @@ func _process(delta: float) -> void:
 				_leave()
 				return
 		_drive()
+
+
+func _drive_loadout(delta: float) -> void:
+	if _cancel_after >= 0.0:
+		_cancel_after -= delta
+		if _cancel_after < 0.0:
+			GameManager.cancel_loadout()
+			return
+	if _leave_loadout >= 0.0:
+		_leave_loadout -= delta
+		if _leave_loadout < 0.0:
+			_leave()
+			return
+	if _late_choice and GameManager.loadout_left < 0.15 and not GameManager.loadout_locked:
+		_late_choice = false
+		NetworkManager.choose_ability((Settings.ability + 1) % PlayerInfo.Ability.size() as PlayerInfo.Ability)
+		NetworkManager.choose_weapon((Settings.weapon + 1) % Weapon.LIST.size())
+		_log("late choice %s, %s with %.3f s left" % [PlayerInfo.ABILITY_NAMES[Settings.ability], Weapon.of(Settings.weapon).name, GameManager.loadout_left])
+
+
+func _on_loadout_changed() -> void:
+	if GameManager.state == GameManager.State.LOADOUT:
+		_log("loadout %s, %.1f s left, %d players" % ["locked" if GameManager.loadout_locked else "open", GameManager.loadout_left, NetworkManager.players.size()])
+	else:
+		_log("loadout cancelled, %d players" % NetworkManager.players.size())
 
 
 func _drive() -> void:
@@ -193,7 +233,7 @@ func _log_launchers(title: String) -> void:
 	for spider: Spider in get_tree().root.find_children("*", "Spider", true, false):
 		var tips := spider.get_node("Pivot/Body/Launcher/Pod/Tips").get_children()
 		var shown := tips.filter(func(tip: Node3D) -> bool: return tip.visible).size()
-		seen.append("%s %s %d/%d" % [NetworkManager.players[spider.player_id].name, spider.weapon.name, shown, tips.size()])
+		seen.append("%s %s %s %d/%d" % [NetworkManager.players[spider.player_id].name, PlayerInfo.ABILITY_NAMES[spider.ability], spider.weapon.name, shown, tips.size()])
 	seen.sort()
 	_log("launchers, %s: %s" % [title, " | ".join(seen)])
 
