@@ -1,10 +1,18 @@
 extends Control
 
-const LIST_WIDTH := 460.0
-const SIDE_WIDTH := 250.0
-const CONTROLS_TEXT := "WASD move   Mouse look   Space jump\nLeft and right click fire rockets   R reload   E use ability"
+const MARGIN := 18.0
+const PANEL_COLOR := Color(0.09, 0.085, 0.11, 0.62)
+const PANEL_RADIUS := 8
+const PANEL_PADDING := 12.0
+const OWN_COLOR := Color("ffcf6e")
+const TEXT_EDGE := Color(0.05, 0.05, 0.08, 0.9)
+const TAG_WIDTH := 160.0
+const TAG_FONT := 20
+const FADE_TIME := 0.35
+const CONTROLS_TEXT := "WASD move   Mouse look   Space jump\nLeft and right click fire rockets\nR reload   E use ability"
 
-var _list: VBoxContainer
+var _tags: Dictionary[int, Control] = {}
+var _tag_root: Control
 var _maps: Array[Button] = []
 var _status: Label
 var _bot_button: Button
@@ -13,123 +21,184 @@ var _color_panel: ColorPanel
 var _main: Control
 var _loadout: LoadoutPanel
 var _backdrop: MapBackdrop
+var _lineup: SpiderLineup
+var _fade: TextureRect
+var _fade_tween: Tween
+var _choosing := false
 
 @onready var _background: ColorRect = $Background
 
 
 func _ready() -> void:
+	process_priority = 1
 	_backdrop = MapBackdrop.new()
 	add_child(_backdrop)
+	_lineup = SpiderLineup.new()
+	add_child(_lineup)
 	_build()
-	_color_panel = ColorPanel.new()
-	add_child(_color_panel)
 	_loadout = LoadoutPanel.new()
 	add_child(_loadout)
+	_fade = TextureRect.new()
+	_fade.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_fade.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_fade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_fade.hide()
+	add_child(_fade)
+	_color_panel = ColorPanel.new()
+	add_child(_color_panel)
+	_backdrop.changed.connect(_on_map_shown)
 	GameManager.loadout_changed.connect(_show_state)
 	NetworkManager.players_changed.connect(_refresh)
 	_refresh()
+	_backdrop.update()
 	_show_state()
 
 
 func _show_state() -> void:
 	var choosing := GameManager.state in [GameManager.State.LOADOUT, GameManager.State.LOADING]
+	if choosing != _choosing:
+		_cross_fade()
+	_choosing = choosing
 	_main.visible = not choosing
+	_lineup.visible = not choosing
 	if choosing:
 		_color_panel.hide()
-		_backdrop.open(NetworkManager.map)
+		_backdrop.look()
 		_loadout.open()
 	else:
 		_loadout.hide()
-		_backdrop.close()
+		_lineup.camera.make_current()
 		_refresh()
 
 
 func _process(_delta: float) -> void:
-	_background.visible = not _backdrop.is_open()
+	if not _main.visible:
+		return
+	for id in _tags:
+		var tag := _tags[id]
+		tag.position = (_lineup.name_position(id) - Vector2(tag.size.x * 0.5, tag.size.y)).round()
+
+
+func _on_map_shown() -> void:
+	_lineup.transform = Level.stage_transform(_backdrop.shown_map())
+	if _background.visible and SceneTransition.is_running():
+		_background.hide()
+		return
+	_cross_fade()
+	_background.hide()
+
+
+func _cross_fade() -> void:
+	if DisplayServer.get_name() == "headless" or not is_inside_tree():
+		return
+	var image := get_viewport().get_texture().get_image()
+	if image == null or image.is_empty():
+		return
+	_fade.texture = ImageTexture.create_from_image(image)
+	_fade.modulate.a = 1.0
+	_fade.show()
+	if _fade_tween:
+		_fade_tween.kill()
+	_fade_tween = create_tween()
+	_fade_tween.tween_property(_fade, "modulate:a", 0.0, FADE_TIME)
+	_fade_tween.tween_callback(_fade.hide)
 
 
 func _build() -> void:
-	var center := CenterContainer.new()
-	center.set_anchors_preset(Control.PRESET_FULL_RECT)
-	add_child(center)
-	_main = center
+	_main = Control.new()
+	_main.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_main.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_main)
+	_tag_root = Control.new()
+	_tag_root.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_tag_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_main.add_child(_tag_root)
+	_build_session(_add_panel(Control.PRESET_TOP_LEFT))
+	_build_choices(_add_panel(Control.PRESET_TOP_RIGHT))
+	_build_start(_add_panel(Control.PRESET_CENTER_BOTTOM))
+	var controls := Label.new()
+	controls.text = CONTROLS_TEXT
+	controls.theme_type_variation = &"CapsLabel"
+	_add_panel(Control.PRESET_BOTTOM_LEFT).add_child(controls)
+
+
+func _add_panel(corner: Control.LayoutPreset) -> VBoxContainer:
+	var style := StyleBoxFlat.new()
+	style.bg_color = PANEL_COLOR
+	style.set_corner_radius_all(PANEL_RADIUS)
+	style.set_content_margin_all(PANEL_PADDING)
 	var panel := PanelContainer.new()
-	center.add_child(panel)
+	panel.add_theme_stylebox_override("panel", style)
+	panel.set_anchors_and_offsets_preset(corner, Control.PRESET_MODE_MINSIZE, int(MARGIN))
+	panel.grow_horizontal = Control.GROW_DIRECTION_BOTH if corner == Control.PRESET_CENTER_BOTTOM else Control.GROW_DIRECTION_BEGIN if corner == Control.PRESET_TOP_RIGHT else Control.GROW_DIRECTION_END
+	panel.grow_vertical = Control.GROW_DIRECTION_BEGIN if corner in [Control.PRESET_CENTER_BOTTOM, Control.PRESET_BOTTOM_LEFT] else Control.GROW_DIRECTION_END
+	_main.add_child(panel)
 	var box := VBoxContainer.new()
-	box.add_theme_constant_override("separation", 10)
+	box.add_theme_constant_override("separation", 8)
 	panel.add_child(box)
+	return box
+
+
+func _build_session(box: VBoxContainer) -> void:
 	var title := HeadlineLabel.new()
 	title.text = "Lobby"
-	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	box.add_child(title)
-	if NetworkManager.is_host():
-		_build_addresses(box)
-	var columns := HBoxContainer.new()
-	columns.add_theme_constant_override("separation", 36)
-	box.add_child(columns)
-	var left := VBoxContainer.new()
-	left.custom_minimum_size = Vector2(LIST_WIDTH, 0)
-	left.add_theme_constant_override("separation", 12)
-	columns.add_child(left)
-	_list = VBoxContainer.new()
-	left.add_child(_list)
-	_bot_button = Button.new()
-	_bot_button.text = "Add bot"
-	_bot_button.custom_minimum_size = Vector2(150, 34)
+	if not NetworkManager.is_host():
+		return
+	var tailscale := NetworkManager.tailscale_address()
+	var home := ", ".join(NetworkManager.local_addresses())
+	if tailscale == "":
+		_add_caption(box, "Your address: %s" % home)
+		return
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 10)
+	box.add_child(row)
+	var label := Label.new()
+	label.text = "Tailscale: %s" % tailscale
+	row.add_child(label)
+	var copy := Button.new()
+	copy.text = "Copy"
+	copy.pressed.connect(func() -> void:
+		DisplayServer.clipboard_set(tailscale)
+		copy.text = "Copied")
+	row.add_child(copy)
+	_add_caption(box, "Home: %s" % home)
+
+
+func _build_choices(box: VBoxContainer) -> void:
+	_add_caption(box, "MAP")
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 8)
+	box.add_child(row)
+	for i in Level.MAPS.size():
+		var button := _add_button(row, Level.MAPS[i].name, Vector2(110, 36))
+		button.pressed.connect(NetworkManager.choose_map.bind(i))
+		_maps.append(button)
+	_add_button(box, "Customize spider", Vector2(0, 36)).pressed.connect(_open_colors)
+	_bot_button = _add_button(box, "Add bot", Vector2(0, 36))
 	_bot_button.pressed.connect(NetworkManager.add_bot)
-	var actions := HBoxContainer.new()
-	actions.alignment = BoxContainer.ALIGNMENT_CENTER
-	actions.add_theme_constant_override("separation", 12)
-	left.add_child(actions)
-	actions.add_child(_bot_button)
-	_build_side(columns)
+
+
+func _build_start(box: VBoxContainer) -> void:
 	_status = Label.new()
 	_status.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	box.add_child(_status)
-	var controls := Label.new()
-	controls.text = CONTROLS_TEXT
-	controls.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	controls.theme_type_variation = &"CapsLabel"
-	box.add_child(controls)
-	var buttons := HBoxContainer.new()
-	buttons.alignment = BoxContainer.ALIGNMENT_CENTER
-	buttons.add_theme_constant_override("separation", 12)
-	box.add_child(buttons)
-	_start_button = Button.new()
-	_start_button.text = "Start"
+	var row := HBoxContainer.new()
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.add_theme_constant_override("separation", 12)
+	box.add_child(row)
+	_start_button = _add_button(row, "Start", Vector2(150, 40))
 	_start_button.theme_type_variation = &"ButtonPrimary"
-	_start_button.custom_minimum_size = Vector2(150, 40)
 	_start_button.pressed.connect(GameManager.start_match)
-	buttons.add_child(_start_button)
-	var leave := Button.new()
-	leave.text = "Leave"
-	leave.custom_minimum_size = Vector2(150, 40)
-	leave.pressed.connect(GameManager.leave_session)
-	buttons.add_child(leave)
+	_add_button(row, "Leave", Vector2(150, 40)).pressed.connect(GameManager.leave_session)
 
 
-func _build_side(columns: HBoxContainer) -> void:
-	var right := VBoxContainer.new()
-	right.custom_minimum_size = Vector2(SIDE_WIDTH, 0)
-	right.add_theme_constant_override("separation", 10)
-	columns.add_child(right)
-	_add_caption(right, "MAP")
-	for i in Level.MAPS.size():
-		var button := Button.new()
-		button.text = Level.MAPS[i].name
-		button.custom_minimum_size = Vector2(0, 42)
-		button.pressed.connect(NetworkManager.choose_map.bind(i))
-		right.add_child(button)
-		_maps.append(button)
-	var gap := Control.new()
-	gap.custom_minimum_size = Vector2(0, 8)
-	right.add_child(gap)
-	_add_caption(right, "YOUR SPIDER")
-	var customize := Button.new()
-	customize.text = "Customize spider"
-	customize.custom_minimum_size = Vector2(0, 42)
-	customize.pressed.connect(_open_colors)
-	right.add_child(customize)
+func _add_button(parent: Container, text: String, minimum: Vector2) -> Button:
+	var button := Button.new()
+	button.text = text
+	button.custom_minimum_size = minimum
+	parent.add_child(button)
+	return button
 
 
 func _add_caption(parent: Container, text: String) -> void:
@@ -144,32 +213,9 @@ func _open_colors() -> void:
 
 
 func _refresh() -> void:
-	_backdrop.prepare(NetworkManager.map)
-	for child in _list.get_children():
-		child.queue_free()
-	for info: PlayerInfo in NetworkManager.players.values():
-		var row := HBoxContainer.new()
-		row.add_theme_constant_override("separation", 10)
-		var chips := ColorChips.new()
-		chips.colors = info.colors
-		row.add_child(chips)
-		var label := Label.new()
-		label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		label.text = info.name
-		if info.id == 1:
-			label.text += "  (host)"
-		if info.id == NetworkManager.my_id():
-			label.text += "  (you)"
-		if info.is_bot():
-			label.text += "  (bot)"
-		label.add_theme_color_override("font_color", info.color())
-		row.add_child(label)
-		if info.is_bot() and NetworkManager.is_host():
-			var remove := Button.new()
-			remove.text = "Remove"
-			remove.pressed.connect(NetworkManager.remove_bot.bind(info.id))
-			row.add_child(remove)
-		_list.add_child(row)
+	_backdrop.open(NetworkManager.map)
+	_lineup.show_players(NetworkManager.players.values())
+	_build_tags()
 	for i in _maps.size():
 		_maps[i].theme_type_variation = &"ButtonPrimary" if NetworkManager.map == i else &""
 		_maps[i].disabled = not NetworkManager.is_host() and NetworkManager.map != i
@@ -186,24 +232,44 @@ func _refresh() -> void:
 		_status.text = "Waiting for the host to start..."
 
 
-func _build_addresses(box: VBoxContainer) -> void:
-	var row := HBoxContainer.new()
-	row.alignment = BoxContainer.ALIGNMENT_CENTER
-	row.add_theme_constant_override("separation", 12)
-	box.add_child(row)
-	var tailscale := NetworkManager.tailscale_address()
-	var home := ", ".join(NetworkManager.local_addresses())
+func _build_tags() -> void:
+	for tag: Control in _tags.values():
+		tag.queue_free()
+	_tags.clear()
+	for info: PlayerInfo in NetworkManager.players.values():
+		var tag := VBoxContainer.new()
+		tag.alignment = BoxContainer.ALIGNMENT_END
+		tag.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		tag.add_theme_constant_override("separation", 0)
+		_tag_root.add_child(tag)
+		_tags[info.id] = tag
+		var own := info.id == NetworkManager.my_id()
+		var label := _add_tag_text(tag, info.name, TAG_FONT, OWN_COLOR if own else Color.WHITE)
+		label.custom_minimum_size.x = TAG_WIDTH
+		label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		if info.is_bot() and NetworkManager.is_host():
+			var remove := _add_button(tag, "Remove", Vector2.ZERO)
+			remove.add_theme_font_size_override("font_size", 13)
+			remove.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+			remove.pressed.connect(NetworkManager.remove_bot.bind(info.id))
+			continue
+		var roles := PackedStringArray()
+		if info.id == 1:
+			roles.append("host")
+		if own:
+			roles.append("you")
+		if info.is_bot():
+			roles.append("bot")
+		_add_tag_text(tag, ", ".join(roles), 14, OWN_COLOR if own else Color.WHITE)
+
+
+func _add_tag_text(parent: Container, text: String, size: int, color: Color) -> Label:
 	var label := Label.new()
-	label.text = "Your address: %s" % home if tailscale == "" else "Tailscale: %s" % tailscale
-	row.add_child(label)
-	if tailscale == "":
-		return
-	var copy := Button.new()
-	copy.text = "Copy"
-	copy.pressed.connect(func() -> void:
-		DisplayServer.clipboard_set(tailscale)
-		copy.text = "Copied")
-	row.add_child(copy)
-	var home_label := Label.new()
-	home_label.text = "Home: %s" % home
-	row.add_child(home_label)
+	label.text = text
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	label.add_theme_font_size_override("font_size", size)
+	label.add_theme_color_override("font_color", color)
+	label.add_theme_color_override("font_outline_color", TEXT_EDGE)
+	label.add_theme_constant_override("outline_size", 7)
+	parent.add_child(label)
+	return label

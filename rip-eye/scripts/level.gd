@@ -3,9 +3,10 @@ extends Node3D
 
 const WORLD_LAYER := 1
 const MAPS := [
-	{"name": "Box", "scene": "res://scenes/level.tscn", "view": {"from": Vector3(-29.0, 16.0, 79.0), "to": Vector3(8.7, 14.0, -33.0)}},
-	{"name": "Workshop", "scene": "res://scenes/workshop.tscn", "view": {"from": Vector3(-40.0, 12.0, -36.0), "to": Vector3(80.0, 20.0, 32.0)}},
+	{"name": "Box", "scene": "res://scenes/level.tscn", "view": {"from": Vector3(-29.0, 16.0, 79.0), "to": Vector3(8.7, 14.0, -33.0)}, "stage": Vector3(-20.0, 4.4, 58.0), "stage_turn": 0.0},
+	{"name": "Workshop", "scene": "res://scenes/workshop.tscn", "view": {"from": Vector3(-40.0, 12.0, -36.0), "to": Vector3(80.0, 20.0, 32.0)}, "stage": Vector3(38.0, 64.4, -58.0), "stage_turn": 90.0},
 ]
+const STAGE_CLEARANCE := 32.0
 const FRICTION := 0.6
 const SURFACES_META := &"surfaces"
 const DEFAULT_SURFACE := &"sand"
@@ -49,3 +50,13 @@ static func surface_of(hit: Dictionary) -> StringName:
 func spawn_point(slot: int) -> Vector3:
 	var marker: Marker3D = _spawns.get_child(slot % _spawns.get_child_count())
 	return marker.global_position
+
+
+static func stage_transform(index: int) -> Transform3D:
+	return Transform3D(Basis(Vector3.UP, deg_to_rad(MAPS[index].stage_turn)), MAPS[index].stage)
+
+
+static func clear_stage(map: Node3D, index: int) -> void:
+	for prop: Node3D in map.get_node("Props").get_children():
+		if prop.global_position.distance_to(MAPS[index].stage) < STAGE_CLEARANCE:
+			prop.hide()
