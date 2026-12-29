@@ -40,7 +40,7 @@ Godot 4.5 3D multiplayer game (GDScript, GL Compatibility, Jolt), spiders with r
 - Maps: `Level.MAPS` lists name and scene; the host picks one in the lobby (`NetworkManager.map`), and `arena.gd` loads it. Every map needs `Static`, `Props` (bodies with a `Mesh` child) and `Spawns`; nodes under `Decor` have no collision. `scenes/workshop.tscn` uses `models/workshop/` and `materials/workshop/`, 1 m stands for 1 cm.
 - The workshop is flat coloured: `shaders/flat.gdshader` with one colour per material, no textures.
 - Colours: each player picks fur, stripes and launcher in the lobby (`ColorPanel` with `SpiderPreview`); `SpiderColors` holds swatches and schemes and applies them. `PlayerInfo.colors` holds three indices, saved in `Settings`, sent with `_register`; bots get a free scheme.
-- Eyes: `shaders/googly_eye.gdshader`; `scripts/spider_eyes.gd` blinks all eyes of a spider together at random, on each peer by itself.
+- Eyes: `shaders/googly_eye.gdshader`; `scripts/spider_eyes.gd` blinks all eyes of a spider together at random and turns them to the closest living enemy in front within 70 m, otherwise lets them glance around, on each peer by itself.
 - The terrain surface is `textures/terrain_height.res` (shader) and `models/terrain_shape.res` (collision); both must change together.
 
 ## Networking

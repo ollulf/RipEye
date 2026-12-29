@@ -93,6 +93,7 @@ const STRING_START := Vector3(1.35, 0.35, -1.0)
 const STUCK_TIME := 6.0
 const STRUGGLES_TO_FREE := 6
 const WEB_IMMUNE_MSEC := 1500
+const GROUP := &"spiders"
 const STUCK_FALL_DAMPING := 6.0
 const WORLD_MASK := 1
 const AIM_MASK := 7
@@ -216,6 +217,8 @@ var _grip_shape := SphereShape3D.new()
 func setup(info: PlayerInfo, spawn_position: Vector3) -> void:
 	_grip_shape.radius = PROBE_LENGTH
 	player_id = info.id
+	add_to_group(GROUP)
+	_eyes.watcher = self
 	slot = info.slot
 	ability = info.ability
 	_colors = info.colors
