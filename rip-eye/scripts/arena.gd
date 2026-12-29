@@ -4,6 +4,7 @@ const SPIDER_SCENE := preload("res://scenes/spider.tscn")
 const ROCKET_SCENE := preload("res://scenes/rocket.tscn")
 const SNAPSHOT_EVERY := 2
 const FULL_SNAPSHOT_EVERY := 60
+const FRAMES_BEFORE_READY := 3
 const FIRE_INTERVAL_MSEC := 100
 const WEB_SCENE := preload("res://scenes/web_ball.tscn")
 const SPLAT_SCENE := preload("res://scenes/web_splat.tscn")
@@ -52,6 +53,10 @@ func _ready() -> void:
 	GameManager.spider_hit.connect(_on_spider_hit)
 	GameManager.spider_respawned.connect(_on_spider_respawned)
 	GameManager.spider_moved.connect(_on_spider_moved)
+	GameManager.late_arrival.connect(_on_late_arrival)
+	GameManager.match_caught_up.connect(_on_match_caught_up)
+	for i in FRAMES_BEFORE_READY:
+		await get_tree().process_frame
 	GameManager.report_arena_loaded()
 
 
@@ -130,7 +135,7 @@ func _explode(rocket: Rocket, impact: Dictionary) -> void:
 	var shooter := rocket.owner_id
 	var victims: Array[Spider] = []
 	for spider: Spider in _spiders.values():
-		if spider.player_id == shooter or spider.is_safe():
+		if spider.player_id == shooter or spider.is_safe() or GameManager.is_loading(spider.player_id):
 			continue
 		if spider.player_id == impact.victim or spider.global_position.distance_to(center) <= Explosion.KILL_RADIUS:
 			victims.append(spider)
@@ -141,7 +146,7 @@ func _explode(rocket: Rocket, impact: Dictionary) -> void:
 
 func _land_web(ball: Rocket, impact: Dictionary) -> void:
 	var victim: Spider = _spiders.get(impact.victim)
-	var victim_id := victim.player_id if victim and victim.can_be_stuck() else 0
+	var victim_id := victim.player_id if victim and victim.can_be_stuck() and not GameManager.is_loading(victim.player_id) else 0
 	GameManager.land_web(ball.rocket_id, impact.position, impact.normal, victim_id)
 
 
@@ -164,15 +169,18 @@ func _send_snapshot() -> void:
 		var at := spider.global_position
 		var turn := spider.orientation.get_rotation_quaternion()
 		spiders.append_array([spider.slot, spider.life, at.x, at.y, at.z, turn.x, turn.y, turn.z, turn.w, spider.air_state(), spider.aim.x, spider.aim.y, spider.aim.z])
+	GameManager.send_snapshot(spiders, _prop_data(_tick % FULL_SNAPSHOT_EVERY == 0))
+
+
+func _prop_data(full: bool) -> PackedFloat32Array:
 	var props := PackedFloat32Array()
-	var full := _tick % FULL_SNAPSHOT_EVERY == 0
 	for i in _props.size():
 		if _props[i].sleeping and not full:
 			continue
 		var at := _props[i].position
 		var turn := _props[i].quaternion
 		props.append_array([i, at.x, at.y, at.z, turn.x, turn.y, turn.z, turn.w])
-	GameManager.send_snapshot(spiders, props)
+	return props
 
 
 func _follow_props(delta: float) -> void:
@@ -189,6 +197,20 @@ func _follow_props(delta: float) -> void:
 func _on_match_began() -> void:
 	for spider: Spider in _spiders.values():
 		spider.begin()
+
+
+func _on_late_arrival(id: int) -> void:
+	var spiders := {}
+	for spider: Spider in _spiders.values():
+		spiders[spider.player_id] = spider.pack_state()
+	GameManager.catch_up(id, spiders, _prop_data(true))
+
+
+func _on_match_caught_up(spiders: Dictionary, props: PackedFloat32Array) -> void:
+	for id: int in spiders:
+		if _spiders.has(id):
+			_spiders[id].apply_state(spiders[id])
+	_on_snapshot(PackedFloat32Array(), props)
 
 
 func _on_spider_moved(id: int, life: int, at: Vector3, turn: Quaternion, air: int, aim: Vector3) -> void:
@@ -241,9 +263,11 @@ func _on_web_requested(id: int, aim: Vector3) -> void:
 	_next_rocket += 1
 
 
-func _on_hook_changed(id: int, on: bool, at: Vector3, kind: int, index: int) -> void:
+func _on_hook_changed(id: int, life: int, on: bool, at: Vector3, kind: int, index: int) -> void:
 	var spider: Spider = _spiders.get(id)
 	if spider == null or spider.is_simulated or spider.ability != PlayerInfo.Ability.HOOK:
+		return
+	if spider.life != life or spider.dead or spider.stuck:
 		return
 	if not on:
 		spider.grapple.let_go()

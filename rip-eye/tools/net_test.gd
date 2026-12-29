@@ -61,7 +61,7 @@ func _ready() -> void:
 	GameManager.rocket_fired.connect(func(_id: int, _by: int, _start: Vector3, _dir: Vector3, tube: int) -> void: _rockets += int(tube >= 0))
 	GameManager.rocket_fired.connect(func(_id: int, by: int, _start: Vector3, _dir: Vector3, _tube: int) -> void: _bot_shots += int(by < 0))
 	GameManager.spider_hit.connect(func(by: int, _victim: int, _life: int) -> void: _bot_hits += int(by < 0))
-	GameManager.hook_changed.connect(func(_id: int, on: bool, _at: Vector3, _kind: int, _index: int) -> void: _hooks += int(on))
+	GameManager.hook_changed.connect(func(_id: int, _life: int, on: bool, _at: Vector3, _kind: int, _index: int) -> void: _hooks += int(on))
 	GameManager.rocket_fired.connect(_on_rocket_fired)
 	GameManager.spider_dashed.connect(func(_id: int, _side: float) -> void: _dashes += 1)
 	_start.call_deferred()

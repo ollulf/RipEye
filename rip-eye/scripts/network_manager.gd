@@ -11,7 +11,9 @@ const NAME_MAX := 16
 const DEFAULT_NAME := "Player"
 const CONNECT_TIMEOUT := 8.0
 const REJECT_GRACE := 1.0
-const PROTOCOL_VERSION := 10
+const PROTOCOL_VERSION := 12
+const ENET_ATTEMPTS := 32
+const ENET_TIMEOUT_MSEC := 75000
 const BOT_NAMES := ["Webster", "Fluffy", "Itsy", "Bitsy", "Tickles", "Fang", "Silky", "Boris"]
 
 var port := PORT
@@ -27,6 +29,7 @@ func _ready() -> void:
 	multiplayer.connected_to_server.connect(_on_connected_to_server)
 	multiplayer.connection_failed.connect(_on_connection_failed)
 	multiplayer.server_disconnected.connect(_on_server_disconnected)
+	multiplayer.peer_connected.connect(_on_peer_connected)
 	multiplayer.peer_disconnected.connect(_on_peer_disconnected)
 
 
@@ -78,6 +81,18 @@ func cancel_join() -> void:
 
 func leave() -> void:
 	_reset()
+
+
+func drop_player(id: int) -> void:
+	if not is_host() or not players.has(id):
+		return
+	(multiplayer as SceneMultiplayer).disconnect_peer(id)
+	_on_peer_disconnected(id)
+
+
+func lose_host() -> void:
+	_reset()
+	session_ended.emit("Lost the connection to the host")
 
 
 func choose_ability(ability: PlayerInfo.Ability) -> void:
@@ -219,6 +234,12 @@ func _on_server_disconnected() -> void:
 		return
 	_reset()
 	session_ended.emit("The host left the game")
+
+
+func _on_peer_connected(id: int) -> void:
+	var peer := multiplayer.multiplayer_peer as ENetMultiplayerPeer
+	if peer and (id == 1 or multiplayer.is_server()):
+		peer.get_peer(id).set_timeout(ENET_ATTEMPTS, ENET_TIMEOUT_MSEC, ENET_TIMEOUT_MSEC)
 
 
 func _on_peer_disconnected(id: int) -> void:

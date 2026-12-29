@@ -208,12 +208,13 @@ func begin() -> void:
 	active = true
 
 
-func die(new_life: int, killer: Spider) -> void:
+func die(new_life: int, killer: Spider, silent := false) -> void:
 	life = new_life
 	_killer = killer
 	_watch_delay = WATCH_DELAY
 	_watch_center = _pivot.global_position
-	Sfx.play_at(&"voice_hit", global_position, 2.0, 20.0)
+	if not silent:
+		Sfx.play_at(&"voice_hit", global_position, 2.0, 20.0)
 	release()
 	grapple.clear()
 	dead = true
@@ -241,9 +242,46 @@ func respawn() -> void:
 	web_left = 0.0
 	_safe_until = Time.get_ticks_msec() + SAFE_MSEC
 	_stop_watching()
+	grapple.clear()
 	_reset_to_spawn()
 	_show_alive(true)
 	active = true
+
+
+func pack_state() -> Dictionary:
+	return {
+		"life": life, "dead": dead, "respawn_left": respawn_left, "ability": ability, "stuck": stuck,
+		"position": global_position, "turn": orientation.get_rotation_quaternion(), "air": air_state(), "aim": aim,
+		"loaded": _loaded, "reload_left": reload_left,
+	}
+
+
+func apply_state(state: Dictionary) -> void:
+	if state.dead:
+		if not dead:
+			die(state.life, null, true)
+		life = state.life
+		respawn_left = state.respawn_left
+		return
+	if dead or life != state.life:
+		respawn()
+	life = state.life
+	ability = state.ability
+	_thrusters.visible = ability == PlayerInfo.Ability.THRUSTERS
+	active = true
+	if is_local:
+		return
+	_loaded.assign(state.loaded)
+	ammo = _loaded.count(true)
+	reload_left = state.reload_left
+	_filled = 0 if reload_left > 0.0 else MAGAZINE_SIZE
+	for i in MAGAZINE_SIZE:
+		_tips.get_child(i).visible = _loaded[i]
+	apply_remote(state.position, state.turn, state.air, state.aim)
+	orientation = _target_orientation
+	_snap()
+	if state.stuck and not stuck:
+		stick()
 
 
 func is_safe() -> bool:
@@ -381,7 +419,7 @@ func fire_hook(at: Vector3) -> void:
 	_pull_best = INF
 	_pull_stalled = 0.0
 	grapple.fire(end, kind, target)
-	GameManager.send_hook(player_id, true, end, kind, index)
+	GameManager.send_hook(player_id, life, true, end, kind, index)
 
 
 func dash(side: float) -> void:
@@ -715,7 +753,7 @@ func _drop_hook(speed: float) -> void:
 	if airborne:
 		_air_time = DETACH_TIME
 	grapple.let_go()
-	GameManager.send_hook(player_id, false)
+	GameManager.send_hook(player_id, life, false)
 
 
 func _stop_dash() -> void:
