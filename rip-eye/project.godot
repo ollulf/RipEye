@@ -23,6 +23,7 @@ SceneTransition="*res://scripts/scene_transition.gd"
 NetworkManager="*res://scripts/network_manager.gd"
 GameManager="*res://scripts/game_manager.gd"
 PauseMenu="*res://scripts/pause_menu.gd"
+Music="*res://scripts/music.gd"
 
 [display]
 
