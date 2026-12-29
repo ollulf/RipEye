@@ -1,5 +1,6 @@
 extends Node
 
+signal loadout_changed
 signal match_began
 signal late_arrival(id: int)
 signal match_caught_up(spiders: Dictionary, props: PackedFloat32Array)
@@ -19,22 +20,30 @@ signal spider_hit(attacker_id: int, victim_id: int, life: int)
 signal spider_respawned(id: int)
 signal match_finished(winner_id: int)
 
-enum State { LOBBY, LOADING, PLAYING, FINISHED }
+enum State { LOBBY, LOADOUT, LOADING, PLAYING, FINISHED }
 
 const MENU_SCENE := "res://scenes/start_menu.tscn"
 const LOBBY_SCENE := "res://scenes/lobby.tscn"
 const ARENA_SCENE := "res://scenes/arena.tscn"
 const MIN_PLAYERS := 2
+const LOADOUT_TIME := 10.0
+const LOCK_TIMEOUT := 1.0
 const MATCH_TIME := 180.0
 const LOAD_TIMEOUT := 10.0
 const RESULT_TIME := 4.0
 
 var state := State.LOBBY
+var loadout_time := LOADOUT_TIME
+var loadout_left := 0.0
+var loadout_locked := false
 var match_time := MATCH_TIME
 var time_left := 0.0
 var winner_id := 0
 var message := ""
 
+var _lock_number := 0
+var _loadout_end := 0
+var _unlocked: Dictionary[int, bool] = {}
 var _loading: Dictionary[int, bool] = {}
 var _load_time_over := false
 var _arena_number := 0
@@ -50,6 +59,14 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
+	if state == State.LOADOUT:
+		loadout_left = maxf((_loadout_end - Time.get_ticks_msec()) / 1000.0, 0.0)
+		if loadout_left == 0.0 and not loadout_locked:
+			if NetworkManager.is_host():
+				_lock_loadouts()
+			elif _lock_number > 0:
+				_close_loadout()
+				_loadout_ready.rpc_id(1, _lock_number)
 	if state != State.PLAYING:
 		return
 	time_left = maxf(time_left - delta, 0.0)
@@ -80,6 +97,57 @@ func can_start() -> bool:
 func start_match() -> void:
 	if not can_start():
 		return
+	_match_number += 1
+	_show_loadout.rpc(loadout_time)
+
+
+func cancel_loadout() -> void:
+	if not NetworkManager.is_host() or state != State.LOADOUT:
+		return
+	_match_number += 1
+	_unlocked.clear()
+	_hide_loadout.rpc()
+
+
+func can_join() -> bool:
+	return state == State.LOBBY or state == State.LOADOUT and not loadout_locked
+
+
+func is_choice_locked() -> bool:
+	return state == State.LOADING or state == State.LOADOUT and loadout_locked
+
+
+func welcome(id: int) -> void:
+	if state == State.LOADOUT:
+		_show_loadout.rpc_id(id, loadout_left)
+
+
+func _lock_loadouts() -> void:
+	_unlocked.clear()
+	for id in NetworkManager.players:
+		if id > 1:
+			_unlocked[id] = true
+	var number := _match_number
+	_close_loadout()
+	_lock_loadout.rpc(number)
+	_load_when_locked()
+	await get_tree().create_timer(LOCK_TIMEOUT).timeout
+	if number == _match_number and state == State.LOADOUT:
+		_load_match()
+
+
+func _close_loadout() -> void:
+	loadout_locked = true
+	loadout_changed.emit()
+
+
+func _load_when_locked() -> void:
+	if not NetworkManager.players.keys().any(func(id: int) -> bool: return _unlocked.has(id)):
+		_load_match()
+
+
+func _load_match() -> void:
+	_unlocked.clear()
 	for info: PlayerInfo in NetworkManager.players.values():
 		info.score = 0
 	NetworkManager.sync_players()
@@ -230,6 +298,7 @@ func _finish_match(id: int) -> void:
 func _end_session(reason: String) -> void:
 	_match_number += 1
 	_loading.clear()
+	_unlocked.clear()
 	state = State.LOBBY
 	message = reason
 	SceneTransition.change_scene(MENU_SCENE)
@@ -252,6 +321,10 @@ func _on_players_changed() -> void:
 	if state in [State.LOADING, State.PLAYING] and NetworkManager.players.size() < MIN_PLAYERS:
 		_match_number += 1
 		_return_to_lobby.rpc()
+	elif state == State.LOADOUT and NetworkManager.players.size() < MIN_PLAYERS:
+		cancel_loadout()
+	elif state == State.LOADOUT and not _unlocked.is_empty():
+		_load_when_locked()
 	elif state == State.LOADING:
 		_begin_when_loaded()
 
@@ -271,6 +344,40 @@ func _begin_when_loaded() -> void:
 	if not _load_time_over and NetworkManager.players.keys().any(is_loading):
 		return
 	_begin_match.rpc(match_time)
+
+
+@rpc("authority", "call_local", "reliable")
+func _show_loadout(seconds: float) -> void:
+	if not NetworkManager.in_session():
+		return
+	state = State.LOADOUT
+	loadout_left = seconds
+	_loadout_end = Time.get_ticks_msec() + roundi(seconds * 1000.0)
+	loadout_locked = false
+	_lock_number = 0
+	loadout_changed.emit()
+
+
+@rpc("authority", "call_local", "reliable")
+func _hide_loadout() -> void:
+	if not NetworkManager.in_session():
+		return
+	state = State.LOBBY
+	loadout_locked = false
+	loadout_changed.emit()
+
+
+@rpc("authority", "call_remote", "reliable")
+func _lock_loadout(number: int) -> void:
+	_lock_number = number
+
+
+@rpc("any_peer", "call_remote", "reliable")
+func _loadout_ready(number: int) -> void:
+	if not NetworkManager.is_host() or state != State.LOADOUT or number != _match_number:
+		return
+	if _unlocked.erase(multiplayer.get_remote_sender_id()):
+		_load_when_locked()
 
 
 @rpc("any_peer", "call_remote", "reliable")

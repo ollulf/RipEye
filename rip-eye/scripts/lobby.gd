@@ -1,6 +1,7 @@
 extends Control
 
-const LIST_WIDTH := 330.0
+const LIST_WIDTH := 460.0
+const SIDE_WIDTH := 250.0
 const CONTROLS_TEXT := "WASD move   Mouse look   Space jump\nLeft and right click fire rockets   R reload   E use ability"
 
 var _list: VBoxContainer
@@ -9,20 +10,38 @@ var _status: Label
 var _bot_button: Button
 var _start_button: Button
 var _color_panel: ColorPanel
+var _main: Control
+var _loadout: LoadoutPanel
 
 
 func _ready() -> void:
 	_build()
 	_color_panel = ColorPanel.new()
 	add_child(_color_panel)
+	_loadout = LoadoutPanel.new()
+	add_child(_loadout)
+	GameManager.loadout_changed.connect(_show_state)
 	NetworkManager.players_changed.connect(_refresh)
 	_refresh()
+	_show_state()
+
+
+func _show_state() -> void:
+	var choosing := GameManager.state in [GameManager.State.LOADOUT, GameManager.State.LOADING]
+	_main.visible = not choosing
+	if choosing:
+		_color_panel.hide()
+		_loadout.open()
+	else:
+		_loadout.hide()
+		_refresh()
 
 
 func _build() -> void:
 	var center := CenterContainer.new()
 	center.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(center)
+	_main = center
 	var panel := PanelContainer.new()
 	center.add_child(panel)
 	var box := VBoxContainer.new()
@@ -35,7 +54,7 @@ func _build() -> void:
 	if NetworkManager.is_host():
 		_build_addresses(box)
 	var columns := HBoxContainer.new()
-	columns.add_theme_constant_override("separation", 28)
+	columns.add_theme_constant_override("separation", 36)
 	box.add_child(columns)
 	var left := VBoxContainer.new()
 	left.custom_minimum_size = Vector2(LIST_WIDTH, 0)
@@ -52,13 +71,7 @@ func _build() -> void:
 	actions.add_theme_constant_override("separation", 12)
 	left.add_child(actions)
 	actions.add_child(_bot_button)
-	var customize := Button.new()
-	customize.text = "Customize spider"
-	customize.custom_minimum_size = Vector2(168, 34)
-	customize.pressed.connect(_open_colors)
-	actions.add_child(customize)
-	_build_abilities(columns)
-	_build_weapons(columns)
+	_build_side(columns)
 	_status = Label.new()
 	_status.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	box.add_child(_status)
@@ -84,45 +97,35 @@ func _build() -> void:
 	buttons.add_child(leave)
 
 
-func _build_abilities(columns: HBoxContainer) -> void:
+func _build_side(columns: HBoxContainer) -> void:
 	var right := VBoxContainer.new()
+	right.custom_minimum_size = Vector2(SIDE_WIDTH, 0)
 	right.add_theme_constant_override("separation", 10)
 	columns.add_child(right)
-	var caption := Label.new()
-	caption.text = "CHOOSE YOUR ABILITY"
-	caption.theme_type_variation = &"CapsLabel"
-	right.add_child(caption)
-	var picker := ChoicePicker.abilities(false)
-	picker.vertical = true
-	right.add_child(picker)
-	var map_caption := Label.new()
-	map_caption.text = "MAP"
-	map_caption.theme_type_variation = &"CapsLabel"
-	right.add_child(map_caption)
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 10)
-	right.add_child(row)
+	_add_caption(right, "MAP")
 	for i in Level.MAPS.size():
 		var button := Button.new()
 		button.text = Level.MAPS[i].name
-		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		button.custom_minimum_size = Vector2(0, 38)
+		button.custom_minimum_size = Vector2(0, 42)
 		button.pressed.connect(NetworkManager.choose_map.bind(i))
-		row.add_child(button)
+		right.add_child(button)
 		_maps.append(button)
+	var gap := Control.new()
+	gap.custom_minimum_size = Vector2(0, 8)
+	right.add_child(gap)
+	_add_caption(right, "YOUR SPIDER")
+	var customize := Button.new()
+	customize.text = "Customize spider"
+	customize.custom_minimum_size = Vector2(0, 42)
+	customize.pressed.connect(_open_colors)
+	right.add_child(customize)
 
 
-func _build_weapons(columns: HBoxContainer) -> void:
-	var right := VBoxContainer.new()
-	right.add_theme_constant_override("separation", 10)
-	columns.add_child(right)
-	var caption := Label.new()
-	caption.text = "CHOOSE YOUR LAUNCHER"
-	caption.theme_type_variation = &"CapsLabel"
-	right.add_child(caption)
-	var picker := ChoicePicker.weapons(false)
-	picker.vertical = true
-	right.add_child(picker)
+func _add_caption(parent: Container, text: String) -> void:
+	var label := Label.new()
+	label.text = text
+	label.theme_type_variation = &"CapsLabel"
+	parent.add_child(label)
 
 
 func _open_colors() -> void:
@@ -147,7 +150,6 @@ func _refresh() -> void:
 			label.text += "  (you)"
 		if info.is_bot():
 			label.text += "  (bot)"
-		label.text += "  -  %s, %s" % [PlayerInfo.ABILITY_NAMES[info.ability], Weapon.of(info.weapon).name]
 		label.add_theme_color_override("font_color", info.color())
 		row.add_child(label)
 		if info.is_bot() and NetworkManager.is_host():

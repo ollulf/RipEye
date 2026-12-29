@@ -99,6 +99,8 @@ func lose_host() -> void:
 
 
 func choose_ability(ability: PlayerInfo.Ability) -> void:
+	if GameManager.is_choice_locked():
+		return
 	Settings.ability = ability
 	Settings.save_settings()
 	if is_host():
@@ -108,6 +110,8 @@ func choose_ability(ability: PlayerInfo.Ability) -> void:
 
 
 func choose_weapon(weapon: int) -> void:
+	if GameManager.is_choice_locked():
+		return
 	Settings.weapon = weapon
 	Settings.save_settings()
 	if is_host():
@@ -254,7 +258,7 @@ func _set_weapon(id: int, weapon: int) -> void:
 
 
 func _can_choose(id: int) -> bool:
-	return players.has(id) and (GameManager.state == GameManager.State.LOBBY or GameManager.is_waiting(id))
+	return players.has(id) and (GameManager.state in [GameManager.State.LOBBY, GameManager.State.LOADOUT] or GameManager.is_waiting(id))
 
 
 func _set_colors(id: int, colors: PackedInt32Array) -> void:
@@ -328,7 +332,7 @@ func _register(player_name: String, number: int, colors := PackedInt32Array()) -
 		reason = "The host has version %s, you have %s. Everyone needs the same version." % [version, _version_text(number)]
 	elif players.size() >= MAX_PLAYERS and _last_bot() == 0:
 		reason = "The game is full"
-	elif GameManager.state != GameManager.State.LOBBY:
+	elif not GameManager.can_join():
 		reason = "The match is already running"
 	if reason != "":
 		_reject.rpc_id(id, reason)
@@ -341,6 +345,7 @@ func _register(player_name: String, number: int, colors := PackedInt32Array()) -
 		players[id].colors = colors
 	_recolor_bots(id)
 	sync_players()
+	GameManager.welcome(id)
 
 
 @rpc("any_peer", "call_remote", "reliable")
