@@ -40,6 +40,15 @@ func _build() -> void:
 	_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_status.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	box.add_child(_status)
+	_build_version()
+
+
+func _build_version() -> void:
+	var label := Label.new()
+	label.text = "Version " + NetworkManager.version
+	label.modulate.a = 0.6
+	add_child(label)
+	label.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT, Control.PRESET_MODE_MINSIZE, 16)
 
 
 func _add_field(box: Container, caption: String, value: String) -> LineEdit:

@@ -11,7 +11,7 @@ const NAME_MAX := 16
 const DEFAULT_NAME := "Player"
 const CONNECT_TIMEOUT := 8.0
 const REJECT_GRACE := 1.0
-const PROTOCOL_VERSION := 12
+const OLDEST_VERSION := 100
 const ENET_ATTEMPTS := 32
 const ENET_TIMEOUT_MSEC := 75000
 const BOT_NAMES := ["Webster", "Fluffy", "Itsy", "Bitsy", "Tickles", "Fang", "Silky", "Boris"]
@@ -19,6 +19,7 @@ const BOT_NAMES := ["Webster", "Fluffy", "Itsy", "Bitsy", "Tickles", "Fang", "Si
 var port := PORT
 var players: Dictionary[int, PlayerInfo] = {}
 var map := 0
+var version: String = ProjectSettings.get_setting("application/config/version")
 
 var _attempt := 0
 var _connecting := false
@@ -180,6 +181,19 @@ static func clean_name(text: String) -> String:
 	return cleaned if cleaned != "" else DEFAULT_NAME
 
 
+static func _version_number(text: String) -> int:
+	var number := 0
+	for i in 3:
+		number = number * 100 + int(text.get_slice(".", i))
+	return number
+
+
+static func _version_text(number: int) -> String:
+	if number < OLDEST_VERSION:
+		return "an older one"
+	return "%d.%d.%d" % [number / 10000, number / 100 % 100, number % 100]
+
+
 func _create_host_peer() -> MultiplayerPeer:
 	var peer := ENetMultiplayerPeer.new()
 	return peer if peer.create_server(port, MAX_PLAYERS) == OK else null
@@ -253,7 +267,7 @@ func _last_bot() -> int:
 
 
 func _on_connected_to_server() -> void:
-	_register.rpc_id(1, Settings.player_name, PROTOCOL_VERSION, Settings.colors)
+	_register.rpc_id(1, Settings.player_name, _version_number(version), Settings.colors)
 
 
 func _on_connection_failed() -> void:
@@ -282,15 +296,15 @@ func _on_peer_disconnected(id: int) -> void:
 
 
 @rpc("any_peer", "call_remote", "reliable")
-func _register(player_name: String, version: int, colors := PackedInt32Array()) -> void:
+func _register(player_name: String, number: int, colors := PackedInt32Array()) -> void:
 	if not is_host():
 		return
 	var id := multiplayer.get_remote_sender_id()
 	if players.has(id):
 		return
 	var reason := ""
-	if version != PROTOCOL_VERSION:
-		reason = "You and the host have different game versions"
+	if number != _version_number(version):
+		reason = "The host has version %s, you have %s. Everyone needs the same version." % [version, _version_text(number)]
 	elif players.size() >= MAX_PLAYERS and _last_bot() == 0:
 		reason = "The game is full"
 	elif GameManager.state != GameManager.State.LOBBY:

@@ -45,7 +45,7 @@ Godot 4.5 3D multiplayer game (GDScript, GL Compatibility, Jolt), spiders with r
 - `scripts/connection_watch.gd` (autoload): host and clients ping each other twice a second and give up after 6 s of silence, 60 s while loading. Who loads longer than 10 s gets the running match through `GameManager.catch_up`.
 - Playing over the internet works through Tailscale: the host's lobby shows that address (`NetworkManager.tailscale_address`), others enter it as host address. UDP port 24565.
 - Windows build: `<godot> --headless --path rip-eye --export-release Windows <file>.exe` (`export_presets.cfg`, one file, without `tools/`).
-- Raise `PROTOCOL_VERSION` when an RPC changes.
+- The game version is `config/version` in `project.godot` (three numbers, each below 100). The start menu shows it, and the host only accepts players with exactly the same one. Raise it for every build that goes to other people, name the zip `RipEye-<version>.zip` and tag the commit `v<version>`.
 
 ## Network test
 Start one host and two bots in separate processes (the host sets 2 hits to win); each prints `RESULT ok` and exits with 0:
@@ -57,4 +57,5 @@ Start one host and two bots in separate processes (the host sets 2 hits to win);
 - `--map=<n>` on the host picks the map (0 box, 1 workshop).
 - `--address=<address>` on a joining player connects somewhere other than this computer, for example a Tailscale address.
 - `--colors=<fur>,<stripes>,<launcher>` sets a player's colours by index.
+- `--version=<version>` pretends to be another version, to test that the host refuses it.
 - `--port=<port>` (on all of them) keeps the test away from a game that is already open on the default port.

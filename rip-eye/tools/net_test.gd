@@ -32,6 +32,8 @@ func _ready() -> void:
 			GameManager.score_to_win = 2
 		elif arg.begins_with("--address="):
 			_address = arg.get_slice("=", 1)
+		elif arg.begins_with("--version="):
+			NetworkManager.version = arg.get_slice("=", 1)
 		elif arg.begins_with("--port="):
 			NetworkManager.port = int(arg.get_slice("=", 1))
 		elif arg.begins_with("--name="):

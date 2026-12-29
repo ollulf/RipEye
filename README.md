@@ -19,4 +19,4 @@ Multiplayer game made with Godot 4.5.1: spiders with rocket launchers fight in a
 - Menu: Esc
 - First to 5 hits wins
 
-One player presses "Host game", the others enter the host's address and press "Join game" (UDP port 24565). Over the internet, both sides use Tailscale: the host sends the Tailscale address shown in the lobby (Copy button), the others enter it as host address. Everyone needs the same version of the game. To play with bots, press "Add bot" in the lobby (up to 8 players in total). To try the network alone, set Debug > Customize Run Instances to 2 in the editor and join `127.0.0.1`.
+One player presses "Host game", the others enter the host's address and press "Join game" (UDP port 24565). Over the internet, both sides use Tailscale: the host sends the Tailscale address shown in the lobby (Copy button), the others enter it as host address. Everyone needs the same version of the game (shown at the bottom right of the start menu). To play with bots, press "Add bot" in the lobby (up to 8 players in total). To try the network alone, set Debug > Customize Run Instances to 2 in the editor and join `127.0.0.1`.
