@@ -17,6 +17,7 @@ signal reload_requested(id: int)
 signal reload_started(id: int)
 signal spider_freed(id: int)
 signal spider_hit(attacker_id: int, victim_id: int, life: int)
+signal hit_scored(attacker_id: int, victim_id: int, points: int, streak: int, ended_streak: int)
 signal spider_respawned(id: int)
 signal match_finished(winner_id: int)
 
@@ -31,6 +32,8 @@ const LOCK_TIMEOUT := 1.0
 const MATCH_TIME := 180.0
 const LOAD_TIMEOUT := 10.0
 const RESULT_TIME := 4.0
+const HIT_POINTS := 1
+const CROWN_POINTS := 2
 
 var state := State.LOBBY
 var loadout_time := LOADOUT_TIME
@@ -84,6 +87,15 @@ func leaders() -> Array[int]:
 		if info.score == best:
 			ids.append(info.id)
 	return ids
+
+
+func crown_id() -> int:
+	var ids := leaders()
+	return ids[0] if ids.size() == 1 and NetworkManager.players[ids[0]].score > 0 else 0
+
+
+func points_for(victim_id: int) -> int:
+	return CROWN_POINTS if victim_id == crown_id() else HIT_POINTS
 
 
 func is_overtime() -> bool:
@@ -150,6 +162,7 @@ func _load_match() -> void:
 	_unlocked.clear()
 	for info: PlayerInfo in NetworkManager.players.values():
 		info.score = 0
+		info.streak = 0
 	NetworkManager.sync_players()
 	_loading.clear()
 	for id in NetworkManager.players:
@@ -275,16 +288,22 @@ func explode_rocket(rocket_id: int, position: Vector3, weapon: int) -> void:
 	_explode_rocket.rpc(rocket_id, position, weapon)
 
 
-func score_hit(attacker_id: int, victim_id: int, life: int) -> void:
+func score_hit(attacker_id: int, victim_id: int, life: int, points: int) -> void:
 	if not NetworkManager.is_host() or state != State.PLAYING:
 		return
 	if not NetworkManager.players.has(attacker_id):
 		return
 	var attacker := NetworkManager.players[attacker_id]
-	attacker.score += 1
+	attacker.score += points
+	if not _waiting.has(attacker_id):
+		attacker.streak += 1
+	var ended_streak := 0
+	if NetworkManager.players.has(victim_id):
+		ended_streak = NetworkManager.players[victim_id].streak
+		NetworkManager.players[victim_id].streak = 0
 	_waiting[victim_id] = true
 	NetworkManager.sync_players()
-	_show_hit.rpc(attacker_id, victim_id, life)
+	_show_hit.rpc(attacker_id, victim_id, life, points, attacker.streak, ended_streak)
 
 
 func _finish_match(id: int) -> void:
@@ -505,8 +524,9 @@ func _begin_match(seconds: float) -> void:
 
 
 @rpc("authority", "call_local", "reliable")
-func _show_hit(attacker_id: int, victim_id: int, life: int) -> void:
+func _show_hit(attacker_id: int, victim_id: int, life: int, points: int, streak: int, ended_streak: int) -> void:
 	spider_hit.emit(attacker_id, victim_id, life)
+	hit_scored.emit(attacker_id, victim_id, points, streak, ended_streak)
 
 
 @rpc("authority", "call_local", "reliable")

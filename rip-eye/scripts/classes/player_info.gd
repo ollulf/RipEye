@@ -13,6 +13,7 @@ var id := 0
 var name := ""
 var slot := 0
 var score := 0
+var streak := 0
 var ability := Ability.WEB
 var weapon := 0
 var colors := SpiderColors.default_colors()

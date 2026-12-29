@@ -1,6 +1,7 @@
 extends Node
 
 const EXTRA_TIME := 65.0
+const CROWN_STEPS := [[0, 1, 1, 0], [2, 0, 2, 2], [0, 2, 2, 0], [1, 0, 2, 0], [2, 1, 1, -1], [1, 2, 1, -1], [2, 0, 1, 2]]
 
 var _role := "join"
 var _bot_name := "Bot"
@@ -28,6 +29,8 @@ var _began_at := 0.0
 var _cancel_after := -1.0
 var _leave_loadout := -1.0
 var _late_choice := false
+var _crown_test := false
+var _double_points := 0
 
 
 func _ready() -> void:
@@ -52,6 +55,8 @@ func _ready() -> void:
 			_cancel_after = float(arg.get_slice("=", 1))
 		elif arg.begins_with("--leave-loadout="):
 			_leave_loadout = float(arg.get_slice("=", 1))
+		elif arg == "--crown":
+			_crown_test = true
 		elif arg == "--late-choice":
 			_late_choice = true
 		elif arg.begins_with("--leave-after="):
@@ -78,6 +83,7 @@ func _ready() -> void:
 	GameManager.match_caught_up.connect(func(_spiders: Dictionary, _props: PackedFloat32Array) -> void: _log_launchers.call_deferred("caught up"))
 	GameManager.spider_respawned.connect(func(id: int) -> void: _log_launchers.call_deferred("%s respawned" % NetworkManager.players[id].name))
 	GameManager.spider_hit.connect(func(attacker: int, victim: int, _life: int) -> void: _log("%s hit %s" % [NetworkManager.players[attacker].name, NetworkManager.players[victim].name]))
+	GameManager.hit_scored.connect(_on_hit_scored)
 	NetworkManager.joined.connect(func() -> void: _log("joined"))
 	NetworkManager.join_failed.connect(_on_failed)
 	NetworkManager.session_ended.connect(_on_failed)
@@ -129,7 +135,8 @@ func _process(delta: float) -> void:
 			if _leave_after < 0.0:
 				_leave()
 				return
-		_drive()
+		if not _crown_test:
+			_drive()
 
 
 func _drive_loadout(delta: float) -> void:
@@ -226,6 +233,54 @@ func _on_match_began() -> void:
 	looks.sort()
 	_log("colors seen: %s" % " | ".join(looks))
 	_log_launchers("match began")
+	if _crown_test and _role == "host":
+		_play_crown_steps()
+
+
+func _spider_of(id: int) -> Spider:
+	for spider: Spider in get_tree().root.find_children("*", "Spider", true, false):
+		if spider.player_id == id:
+			return spider
+	return null
+
+
+func _crown_seen() -> String:
+	var seen := []
+	for spider: Spider in get_tree().root.find_children("*", "Spider", true, false):
+		var crown := spider.get_node_or_null("Pivot/Body/Crown")
+		if crown and crown.visible != (spider.player_id == GameManager.crown_id() and not spider.dead):
+			seen.append("WRONG")
+		if crown and crown.visible:
+			seen.append(NetworkManager.players[spider.player_id].name)
+	return ", ".join(seen) if seen else "nobody"
+
+
+func _on_hit_scored(attacker: int, victim: int, points: int, streak: int, ended_streak: int) -> void:
+	_double_points += int(points == GameManager.CROWN_POINTS)
+	await get_tree().process_frame
+	var scores := NetworkManager.players.values().map(func(info: PlayerInfo) -> String: return "%s=%d" % [info.name, info.score])
+	if NetworkManager.players.has(attacker) and NetworkManager.players.has(victim):
+		_log("scored: %s on %s +%d, streak %d, ended %d, crown on %s, %s" % [NetworkManager.players[attacker].name, NetworkManager.players[victim].name, points, streak, ended_streak, _crown_seen(), " ".join(scores)])
+
+
+func _play_crown_steps() -> void:
+	var ids := NetworkManager.players.keys()
+	for i in CROWN_STEPS.size():
+		var step: Array = CROWN_STEPS[i]
+		var victim := _spider_of(ids[step[1]])
+		if i == CROWN_STEPS.size() - 1:
+			GameManager.time_left = 0.0
+			await get_tree().create_timer(1.0).timeout
+			if not GameManager.is_overtime():
+				_on_failed("no overtime on a tie")
+		while victim.dead or victim.is_safe():
+			await get_tree().process_frame
+		var before := NetworkManager.players[ids[step[0]]].score
+		GameManager.score_hit(ids[step[0]], ids[step[1]], victim.life + 1, GameManager.points_for(ids[step[1]]))
+		var crown: int = 0 if step[3] < 0 else ids[step[3]]
+		if NetworkManager.players[ids[step[0]]].score - before != step[2] or GameManager.crown_id() != crown:
+			_on_failed("crown step %d" % i)
+		await get_tree().create_timer(0.5).timeout
 
 
 func _log_launchers(title: String) -> void:
@@ -243,6 +298,7 @@ func _on_match_finished(winner_id: int) -> void:
 	_log("rockets fired while hooked %d" % _hooked_shots)
 	_rounds += 1
 	var scores := NetworkManager.players.values().map(func(info: PlayerInfo) -> String: return "%s=%d" % [info.name, info.score])
+	_log("hits on the crown %d, crown on %s" % [_double_points, _crown_seen()])
 	_log("dashes seen %d" % _dashes)
 	_log("hooks seen %d, own pull top speed %.0f" % [_hooks, _hook_top_speed])
 	_log("bots shot %d, hit %d" % [_bot_shots, _bot_hits])

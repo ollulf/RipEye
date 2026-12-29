@@ -10,6 +10,9 @@ var _respawn: Control
 var _last_second := -1
 var _respawn_time: Label
 var _killer: Label
+var _feed := HitFeed.new()
+var _crown: HBoxContainer
+var _crowned := false
 
 @onready var _clock: Label = %Clock
 @onready var _scores: HBoxContainer = %Scores
@@ -22,10 +25,14 @@ var _killer: Label
 
 func _ready() -> void:
 	_build_respawn()
+	_build_crown()
+	add_child(_feed)
+	_crowned = GameManager.crown_id() == NetworkManager.my_id()
 	NetworkManager.players_changed.connect(_refresh)
 	GameManager.match_began.connect(_on_match_began)
 	GameManager.match_finished.connect(_on_match_finished)
 	GameManager.spider_hit.connect(_on_spider_hit)
+	GameManager.hit_scored.connect(_on_hit_scored)
 	_banner.text = "Waiting for players..."
 	_banner.visible = GameManager.state == GameManager.State.LOADING
 	_refresh()
@@ -38,6 +45,7 @@ func _process(_delta: float) -> void:
 	_ammo.visible = alive
 	_web.visible = alive
 	_crosshair.visible = alive
+	_crown.visible = alive and _crowned
 	_respawn.visible = me != null and me.dead and GameManager.state == GameManager.State.PLAYING
 	_killer.visible = _respawn.visible
 	_stuck.visible = me != null and me.stuck
@@ -114,6 +122,20 @@ func _build_respawn() -> void:
 	add_child(_killer)
 
 
+func _build_crown() -> void:
+	_crown = HBoxContainer.new()
+	_crown.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
+	_crown.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	_crown.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	_crown.offset_right = -36.0
+	_crown.offset_bottom = -104.0
+	_crown.add_theme_constant_override("separation", 10)
+	_crown.add_child(CrownIcon.new(30.0))
+	_crown.add_child(HitFeed.make_label("You have the crown", 24, CrownIcon.COLOR))
+	_crown.hide()
+	add_child(_crown)
+
+
 func _ability_text(me: Spider) -> String:
 	match me.ability:
 		PlayerInfo.Ability.HOOK:
@@ -138,13 +160,28 @@ func _hook_text(me: Spider) -> String:
 func _refresh() -> void:
 	for child in _scores.get_children():
 		child.queue_free()
+	var crown := GameManager.crown_id()
+	_follow_crown(crown == NetworkManager.my_id())
 	for info: PlayerInfo in NetworkManager.players.values():
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 10)
+		if info.id == crown:
+			row.add_child(CrownIcon.new(24.0))
 		var label := Label.new()
 		label.text = "%s  %d" % [info.name, info.score]
 		label.add_theme_color_override("font_color", info.color())
 		label.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.8))
 		label.add_theme_constant_override("outline_size", 8)
-		_scores.add_child(label)
+		row.add_child(label)
+		_scores.add_child(row)
+
+
+func _follow_crown(mine: bool) -> void:
+	if mine == _crowned:
+		return
+	_crowned = mine
+	if GameManager.state == GameManager.State.PLAYING:
+		_feed.show_crown(mine)
 
 
 func _on_match_began() -> void:
@@ -158,6 +195,13 @@ func _on_spider_hit(attacker_id: int, victim_id: int, _life: int) -> void:
 	var attacker: PlayerInfo = NetworkManager.players.get(attacker_id)
 	_killer.text = "%s got you" % (attacker.name if attacker else "Somebody")
 	_killer.add_theme_color_override("font_color", attacker.color() if attacker else Color.WHITE)
+
+
+func _on_hit_scored(attacker_id: int, victim_id: int, points: int, streak: int, ended_streak: int) -> void:
+	if attacker_id != NetworkManager.my_id():
+		return
+	_crosshair.show_hit()
+	_feed.show_hit(NetworkManager.players.get(victim_id), points, streak, ended_streak)
 
 
 func _on_match_finished(winner_id: int) -> void:
