@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://ddqxnl6iip423"
 path.s3tc="res://.godot/imported/marble.png-247b8cca7621866597c9bc3f8f04455d.s3tc.ctex"
+path.etc2="res://.godot/imported/marble.png-247b8cca7621866597c9bc3f8f04455d.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://textures/marble.png"
-dest_files=["res://.godot/imported/marble.png-247b8cca7621866597c9bc3f8f04455d.s3tc.ctex"]
+dest_files=["res://.godot/imported/marble.png-247b8cca7621866597c9bc3f8f04455d.s3tc.ctex", "res://.godot/imported/marble.png-247b8cca7621866597c9bc3f8f04455d.etc2.ctex"]
 
 [params]
 

@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://cc8024npk455i"
 path.s3tc="res://.godot/imported/ground_pebble.png-15a1301d29b791fcb0a2ab5e048fa678.s3tc.ctex"
+path.etc2="res://.godot/imported/ground_pebble.png-15a1301d29b791fcb0a2ab5e048fa678.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://textures/ground_pebble.png"
-dest_files=["res://.godot/imported/ground_pebble.png-15a1301d29b791fcb0a2ab5e048fa678.s3tc.ctex"]
+dest_files=["res://.godot/imported/ground_pebble.png-15a1301d29b791fcb0a2ab5e048fa678.s3tc.ctex", "res://.godot/imported/ground_pebble.png-15a1301d29b791fcb0a2ab5e048fa678.etc2.ctex"]
 
 [params]
 

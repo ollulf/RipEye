@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://bh7cjvtjrsmlv"
 path.s3tc="res://.godot/imported/tiles.png-fd1e809407e1b022bee2996923837492.s3tc.ctex"
+path.etc2="res://.godot/imported/tiles.png-fd1e809407e1b022bee2996923837492.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://textures/tiles.png"
-dest_files=["res://.godot/imported/tiles.png-fd1e809407e1b022bee2996923837492.s3tc.ctex"]
+dest_files=["res://.godot/imported/tiles.png-fd1e809407e1b022bee2996923837492.s3tc.ctex", "res://.godot/imported/tiles.png-fd1e809407e1b022bee2996923837492.etc2.ctex"]
 
 [params]
 

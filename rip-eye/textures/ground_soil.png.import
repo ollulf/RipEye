@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://c4yd5l52cfyjm"
 path.s3tc="res://.godot/imported/ground_soil.png-f57cfbf237b52c427dde2d95507f5292.s3tc.ctex"
+path.etc2="res://.godot/imported/ground_soil.png-f57cfbf237b52c427dde2d95507f5292.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://textures/ground_soil.png"
-dest_files=["res://.godot/imported/ground_soil.png-f57cfbf237b52c427dde2d95507f5292.s3tc.ctex"]
+dest_files=["res://.godot/imported/ground_soil.png-f57cfbf237b52c427dde2d95507f5292.s3tc.ctex", "res://.godot/imported/ground_soil.png-f57cfbf237b52c427dde2d95507f5292.etc2.ctex"]
 
 [params]
 

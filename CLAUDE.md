@@ -62,6 +62,7 @@ Godot 4.5 3D multiplayer game (GDScript, GL Compatibility, Jolt), spiders with r
 - `scripts/connection_watch.gd` (autoload): host and clients ping each other twice a second and give up after 6 s of silence, 60 s while loading. Who loads longer than 10 s gets the running match through `GameManager.catch_up`.
 - Playing over the internet works through Tailscale: the host's lobby shows that address (`NetworkManager.tailscale_address`), others enter it as host address. UDP port 24565.
 - Windows build: `<godot> --headless --path rip-eye --export-release Windows <file>.exe` (`export_presets.cfg`, one file, without `tools/`).
+- Mac build: the same with the preset `macOS` and a `.zip` as target (universal, signed ad hoc, not notarised). Set `TEMP` and `TMP` to an empty folder first: Godot packs everything from `Temp/RipEye` into the zip and then deletes that folder. Repacking on Windows loses the executable bit; `generators/zip_addfile.pl` in the team folder adds a file without that.
 - The game version is `config/version` in `project.godot` (three numbers, each below 100). The start menu shows it, and the host only accepts players with exactly the same one. Raise it for every build that goes to other people, name the zip `RipEye-<version>.zip` and tag the commit `v<version>`.
 
 ## Network test

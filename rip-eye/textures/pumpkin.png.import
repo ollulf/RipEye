@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://cnhudv4ktuq4v"
 path.s3tc="res://.godot/imported/pumpkin.png-e578a882105d721737e9d6901f5265fa.s3tc.ctex"
+path.etc2="res://.godot/imported/pumpkin.png-e578a882105d721737e9d6901f5265fa.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://textures/pumpkin.png"
-dest_files=["res://.godot/imported/pumpkin.png-e578a882105d721737e9d6901f5265fa.s3tc.ctex"]
+dest_files=["res://.godot/imported/pumpkin.png-e578a882105d721737e9d6901f5265fa.s3tc.ctex", "res://.godot/imported/pumpkin.png-e578a882105d721737e9d6901f5265fa.etc2.ctex"]
 
 [params]
 
