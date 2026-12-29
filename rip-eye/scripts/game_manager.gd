@@ -25,12 +25,13 @@ const MENU_SCENE := "res://scenes/start_menu.tscn"
 const LOBBY_SCENE := "res://scenes/lobby.tscn"
 const ARENA_SCENE := "res://scenes/arena.tscn"
 const MIN_PLAYERS := 2
-const SCORE_TO_WIN := 5
+const MATCH_TIME := 180.0
 const LOAD_TIMEOUT := 10.0
 const RESULT_TIME := 4.0
 
 var state := State.LOBBY
-var score_to_win := SCORE_TO_WIN
+var match_time := MATCH_TIME
+var time_left := 0.0
 var winner_id := 0
 var message := ""
 
@@ -46,6 +47,30 @@ func _ready() -> void:
 	NetworkManager.joined.connect(_on_joined)
 	NetworkManager.session_ended.connect(_on_session_ended)
 	NetworkManager.players_changed.connect(_on_players_changed)
+
+
+func _process(delta: float) -> void:
+	if state != State.PLAYING:
+		return
+	time_left = maxf(time_left - delta, 0.0)
+	if NetworkManager.is_host() and time_left == 0.0 and leaders().size() == 1:
+		_finish_match(leaders()[0])
+
+
+func leaders() -> Array[int]:
+	var best := 0
+	var ids: Array[int] = []
+	for info: PlayerInfo in NetworkManager.players.values():
+		if info.score > best:
+			best = info.score
+			ids.clear()
+		if info.score == best:
+			ids.append(info.id)
+	return ids
+
+
+func is_overtime() -> bool:
+	return state == State.PLAYING and time_left == 0.0 and leaders().size() > 1
 
 
 func can_start() -> bool:
@@ -100,7 +125,7 @@ func report_arena_loaded() -> void:
 
 
 func catch_up(id: int, spiders: Dictionary, props: PackedFloat32Array) -> void:
-	_catch_up.rpc_id(id, spiders, props)
+	_catch_up.rpc_id(id, time_left, spiders, props)
 
 
 func send_spider(life: int, position: Vector3, turn: Quaternion, air: int, aim: Vector3) -> void:
@@ -192,8 +217,6 @@ func score_hit(attacker_id: int, victim_id: int, life: int) -> void:
 	_waiting[victim_id] = true
 	NetworkManager.sync_players()
 	_show_hit.rpc(attacker_id, victim_id, life)
-	if attacker.score >= score_to_win:
-		_finish_match(attacker_id)
 
 
 func _finish_match(id: int) -> void:
@@ -247,7 +270,7 @@ func _begin_when_loaded() -> void:
 		return
 	if not _load_time_over and NetworkManager.players.keys().any(is_loading):
 		return
-	_begin_match.rpc()
+	_begin_match.rpc(match_time)
 
 
 @rpc("any_peer", "call_remote", "reliable")
@@ -257,8 +280,9 @@ func _arena_loaded(number: int) -> void:
 
 
 @rpc("authority", "call_remote", "reliable")
-func _catch_up(spiders: Dictionary, props: PackedFloat32Array) -> void:
+func _catch_up(seconds: float, spiders: Dictionary, props: PackedFloat32Array) -> void:
 	if state == State.PLAYING:
+		time_left = seconds
 		match_caught_up.emit(spiders, props)
 
 
@@ -365,10 +389,11 @@ func _load_arena(number: int) -> void:
 
 
 @rpc("authority", "call_local", "reliable")
-func _begin_match() -> void:
+func _begin_match(seconds: float) -> void:
 	if not NetworkManager.in_session():
 		return
 	state = State.PLAYING
+	time_left = seconds
 	match_began.emit()
 
 

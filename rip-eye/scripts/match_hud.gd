@@ -1,11 +1,14 @@
 extends CanvasLayer
 
 const BLOCKED_ALPHA := 0.35
+const LAST_SECONDS := 10.0
+const HURRY_COLOR := Color(1.0, 0.45, 0.3)
 
 var _respawn: Control
 var _respawn_time: Label
 var _killer: Label
 
+@onready var _clock: Label = %Clock
 @onready var _scores: HBoxContainer = %Scores
 @onready var _banner: Label = %Banner
 @onready var _ammo: Label = %Ammo
@@ -26,6 +29,7 @@ func _ready() -> void:
 
 
 func _process(_delta: float) -> void:
+	_update_clock()
 	var me := Spider.local
 	var alive := me != null and not me.dead
 	_ammo.visible = alive
@@ -44,6 +48,16 @@ func _process(_delta: float) -> void:
 		_ammo.text = "Rockets %d / %d" % [me.ammo, Spider.MAGAZINE_SIZE]
 	_web.text = _ability_text(me)
 	_stuck.text = "Stuck in a web!\nPress Space %d times" % me.struggles_left
+
+
+func _update_clock() -> void:
+	_clock.visible = GameManager.state in [GameManager.State.PLAYING, GameManager.State.FINISHED]
+	_clock.modulate = HURRY_COLOR if GameManager.time_left <= LAST_SECONDS else Color.WHITE
+	if GameManager.is_overtime():
+		_clock.text = "Tie! Take the lead to win"
+		return
+	var seconds := ceili(GameManager.time_left)
+	_clock.text = "%d:%02d" % [floori(seconds / 60.0), seconds % 60]
 
 
 func _build_respawn() -> void:
@@ -72,7 +86,7 @@ func _build_respawn() -> void:
 	box.add_child(hint)
 	_killer = Label.new()
 	_killer.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
-	_killer.offset_top = 62.0
+	_killer.offset_top = 88.0
 	_killer.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_killer.add_theme_font_size_override("font_size", 46)
 	_killer.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.8))
@@ -107,6 +121,8 @@ func _refresh() -> void:
 		var label := Label.new()
 		label.text = "%s  %d" % [info.name, info.score]
 		label.add_theme_color_override("font_color", info.color())
+		label.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.8))
+		label.add_theme_constant_override("outline_size", 8)
 		_scores.add_child(label)
 
 

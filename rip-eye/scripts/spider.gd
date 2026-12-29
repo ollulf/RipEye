@@ -902,7 +902,7 @@ func _watch(delta: float) -> void:
 
 
 func _stop_watching() -> void:
-	if is_instance_valid(_killer):
+	if _watching and is_instance_valid(_killer):
 		_killer._name_label.visible = not _killer.dead
 	_killer = null
 	_watching = false

@@ -38,6 +38,7 @@ Godot 4.5 3D multiplayer game (GDScript, GL Compatibility, Jolt), spiders with r
 
 ## Networking
 - The host is server and player at once. Each player moves their own spider and sends position, rotation, air state and aim 30 times a second; the host owns rockets, hits, scores and props, and sends them to everyone.
+- A match lasts `GameManager.MATCH_TIME` (3 minutes), then the one with most hits wins; on a tie it goes on until somebody leads. Every peer counts `time_left` down itself, the host decides the end and sends the time at the start and to late loaders.
 - `life` counts a spider's respawns, so positions sent before a respawn are ignored.
 - `scripts/network_manager.gd` (autoload): host, join, leave, player list. `_create_host_peer`, `_create_client_peer` and `_on_peer_connected` (timeout) are the only places that know ENet; Steam replaces those (plus the address field in the start menu).
 - `scripts/game_manager.gd` (autoload): match flow (lobby, loading, playing, finished) and every match RPC. Keep RPCs on autoloads, because scenes load at different times on each peer.
@@ -48,12 +49,13 @@ Godot 4.5 3D multiplayer game (GDScript, GL Compatibility, Jolt), spiders with r
 - The game version is `config/version` in `project.godot` (three numbers, each below 100). The start menu shows it, and the host only accepts players with exactly the same one. Raise it for every build that goes to other people, name the zip `RipEye-<version>.zip` and tag the commit `v<version>`.
 
 ## Network test
-Start one host and two bots in separate processes (the host sets 2 hits to win); each prints `RESULT ok` and exits with 0:
+Start one host and two bots in separate processes (the host sets a match of 25 s); each prints `RESULT ok` and exits with 0:
 - `<godot> --headless --path rip-eye res://tools/net_test.tscn -- --host --name=Anna --players=3`
 - `<godot> --headless --path rip-eye res://tools/net_test.tscn -- --name=Ben` (and once more with another name)
+- `--load-delay=<seconds>` makes a player load slowly, to test joining late.
 - `--leave-after=<seconds>` makes a bot leave during the match.
 - `--hook` gives a test player the grappling hook and `--thrusters` the thrusters, otherwise it has the web.
-- `--bots=<n>` on the host adds bots, `--score=<n>` changes the hits to win; with bots `--players=1` is enough and no second process is needed.
+- `--bots=<n>` on the host adds bots, `--time=<seconds>` changes the match length; a very short one tests the tie; with bots `--players=1` is enough and no second process is needed.
 - `--map=<n>` on the host picks the map (0 box, 1 workshop).
 - `--address=<address>` on a joining player connects somewhere other than this computer, for example a Tailscale address.
 - `--colors=<fur>,<stripes>,<launcher>` sets a player's colours by index.

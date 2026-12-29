@@ -1,6 +1,6 @@
 extends Node
 
-const TIME_LIMIT := 90.0
+const EXTRA_TIME := 65.0
 
 var _role := "join"
 var _bot_name := "Bot"
@@ -23,13 +23,15 @@ var _swapped := false
 var _hooked_shots := 0
 var _elapsed := 0.0
 var _leave_after := -1.0
+var _load_delay := 0.0
+var _began_at := 0.0
 
 
 func _ready() -> void:
 	for arg in OS.get_cmdline_user_args():
 		if arg == "--host":
 			_role = "host"
-			GameManager.score_to_win = 2
+			GameManager.match_time = 25.0
 		elif arg.begins_with("--address="):
 			_address = arg.get_slice("=", 1)
 		elif arg.begins_with("--version="):
@@ -38,6 +40,8 @@ func _ready() -> void:
 			NetworkManager.port = int(arg.get_slice("=", 1))
 		elif arg.begins_with("--name="):
 			_bot_name = arg.get_slice("=", 1)
+		elif arg.begins_with("--load-delay="):
+			_load_delay = float(arg.get_slice("=", 1))
 		elif arg.begins_with("--leave-after="):
 			_leave_after = float(arg.get_slice("=", 1))
 		elif arg == "--hook":
@@ -50,8 +54,8 @@ func _ready() -> void:
 			Settings.ability = PlayerInfo.Ability.THRUSTERS
 		elif arg.begins_with("--bots="):
 			_bots = int(arg.get_slice("=", 1))
-		elif arg.begins_with("--score="):
-			GameManager.score_to_win = int(arg.get_slice("=", 1))
+		elif arg.begins_with("--time="):
+			GameManager.match_time = float(arg.get_slice("=", 1))
 		elif arg.begins_with("--players="):
 			_expected = int(arg.get_slice("=", 1))
 	GameManager.match_began.connect(_on_match_began)
@@ -84,7 +88,7 @@ func _start() -> void:
 
 func _process(delta: float) -> void:
 	_elapsed += delta
-	if _elapsed > TIME_LIMIT:
+	if _elapsed > GameManager.match_time + EXTRA_TIME:
 		_log("RESULT timeout")
 		get_tree().quit(1)
 		return
@@ -97,6 +101,9 @@ func _process(delta: float) -> void:
 		return
 	if _rounds == 0 and _role == "host" and NetworkManager.players.size() >= _expected + _bots and not SceneTransition.is_running():
 		GameManager.start_match()
+	if GameManager.state == GameManager.State.LOADING and _load_delay > 0.0:
+		OS.delay_msec(int(_load_delay * 1000.0))
+		_load_delay = 0.0
 	if GameManager.state == GameManager.State.PLAYING:
 		if _leave_after >= 0.0:
 			_leave_after -= delta
@@ -134,7 +141,7 @@ func _drive() -> void:
 	var offset := target.position - me.position
 	if _elapsed > _next_log:
 		_next_log = _elapsed + 5.0
-		_log("at %s, nearest %.0f m, speed %.0f, shots %d" % [me.position.round(), offset.length(), me.velocity.length(), _shots])
+		_log("at %s, nearest %.0f m, speed %.0f, shots %d, clock %.1f" % [me.position.round(), offset.length(), me.velocity.length(), _shots, GameManager.time_left])
 	me.face((offset + Vector3(randf_range(-1, 1), randf_range(-1, 1), randf_range(-1, 1)) * offset.length() * 0.03).normalized())
 	Input.action_press("move_up", 1.0 if offset.length() > 25.0 else 0.2)
 	if randf() < 0.02:
@@ -163,6 +170,7 @@ func _on_rocket_fired(_id: int, by: int, _from: Vector3, _dir: Vector3, tube: in
 
 
 func _on_match_began() -> void:
+	_began_at = _elapsed
 	_log("match began")
 	var looks := []
 	for spider: Spider in get_tree().root.find_children("*", "Spider", true, false):
@@ -175,6 +183,7 @@ func _on_match_began() -> void:
 
 
 func _on_match_finished(winner_id: int) -> void:
+	_log("match took %.1f s, clock at %.1f" % [_elapsed - _began_at, GameManager.time_left])
 	_log("rockets fired while hooked %d" % _hooked_shots)
 	_rounds += 1
 	var scores := NetworkManager.players.values().map(func(info: PlayerInfo) -> String: return "%s=%d" % [info.name, info.score])
