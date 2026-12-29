@@ -34,7 +34,6 @@ const HOOK_SPREAD := 9.0
 const DASH_RANGE := 70.0
 const DASH_PAUSE_MIN := 3.0
 const DASH_PAUSE_MAX := 7.0
-const RELOAD_BELOW := 4
 const JUMP_PAUSE_MIN := 2.0
 const JUMP_PAUSE_MAX := 6.0
 const STRUGGLE_PAUSE_MIN := 0.2
@@ -153,7 +152,7 @@ func _stroll(delta: float) -> void:
 	_walk(offset.normalized(), STROLL_SPEED, delta)
 
 
-func _on_rocket_exploded(_id: int, at: Vector3) -> void:
+func _on_rocket_exploded(_id: int, at: Vector3, _weapon: int) -> void:
 	if _mood != Mood.HUNT and at.distance_to(_spider.global_position) < DISTURB_DISTANCE:
 		_hunt()
 
@@ -203,9 +202,9 @@ func _look(at: Vector3, delta: float) -> void:
 	_spider.aim = (at - _spider.launcher_position()).normalized()
 
 
-func _aim_point() -> Vector3:
+func _aim_point(speed := _spider.weapon.speed) -> Vector3:
 	var at := _target.global_position
-	var flight := _spider.global_position.distance_to(at) / Rocket.SPEED
+	var flight := _spider.global_position.distance_to(at) / speed
 	return at + _target.motion * flight * LEAD_SHARE + _aim_error
 
 
@@ -271,7 +270,7 @@ func _struggle(delta: float) -> void:
 func _attack(delta: float) -> void:
 	_fire_left -= delta
 	if not _sees_target:
-		if _spider.ammo < RELOAD_BELOW:
+		if _spider.ammo < _spider.weapon.bot_reload_below:
 			GameManager.reload_requested.emit(_spider.player_id)
 		return
 	if _seen_for < REACTION_TIME or _fire_left > 0.0 or _target.is_safe():
@@ -281,7 +280,7 @@ func _attack(delta: float) -> void:
 		return
 	_fire_left = randf_range(FIRE_PAUSE_MIN, FIRE_PAUSE_MAX)
 	if distance < WEB_RANGE and _spider.ability == PlayerInfo.Ability.WEB and _spider.web_left <= 0.0 and not _target.stuck and randf() < WEB_CHANCE:
-		GameManager.web_requested.emit(_spider.player_id, _aim_point())
+		GameManager.web_requested.emit(_spider.player_id, _aim_point(WebBall.WEB_SPEED))
 	elif _spider.can_fire():
 		GameManager.fire_requested.emit(_spider.player_id, randf() < 0.5, _aim_point())
 	_miss_again()

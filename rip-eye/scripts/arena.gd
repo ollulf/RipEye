@@ -1,14 +1,12 @@
 extends Node3D
 
 const SPIDER_SCENE := preload("res://scenes/spider.tscn")
-const ROCKET_SCENE := preload("res://scenes/rocket.tscn")
 const SNAPSHOT_EVERY := 2
 const FULL_SNAPSHOT_EVERY := 60
 const FRAMES_BEFORE_READY := 3
 const FIRE_INTERVAL_MSEC := 100
 const WEB_SCENE := preload("res://scenes/web_ball.tscn")
 const SPLAT_SCENE := preload("res://scenes/web_splat.tscn")
-const EXPLOSION_SCENE := preload("res://scenes/explosion.tscn")
 const PROP_PUSH_SPEED := 1.2
 const PROP_SOUND_RADIUS := 9.0
 const PROP_FOLLOW_SPEED := 15.0
@@ -29,6 +27,7 @@ var _tick := 0
 
 
 func _ready() -> void:
+	Weapon.load_scenes()
 	for prop: RigidBody3D in _level.props.get_children():
 		_props.append(prop)
 		_prop_targets.append(prop.transform)
@@ -137,9 +136,9 @@ func _explode(rocket: Rocket, impact: Dictionary) -> void:
 	for spider: Spider in _spiders.values():
 		if spider.player_id == shooter or spider.is_safe() or GameManager.is_loading(spider.player_id):
 			continue
-		if spider.player_id == impact.victim or spider.global_position.distance_to(center) <= Explosion.KILL_RADIUS:
+		if spider.player_id == impact.victim or spider.global_position.distance_to(center) <= rocket.weapon.kill_radius:
 			victims.append(spider)
-	GameManager.explode_rocket(rocket.rocket_id, center)
+	GameManager.explode_rocket(rocket.rocket_id, center, rocket.weapon.kind)
 	for victim in victims:
 		GameManager.score_hit(shooter, victim.player_id, victim.life + 1)
 
@@ -244,7 +243,7 @@ func _on_fire_requested(id: int, left: bool, aim: Vector3) -> void:
 	var direction := (aim - start).normalized()
 	if direction.is_zero_approx():
 		return
-	GameManager.fire_rocket(_next_rocket, id, start, direction, tube)
+	GameManager.fire_rocket(_next_rocket, id, start, direction, tube, spider.weapon.kind)
 	_next_rocket += 1
 
 
@@ -286,9 +285,9 @@ func _on_spider_dashed(id: int, side: float) -> void:
 		spider.start_dash(side)
 
 
-func _on_rocket_fired(id: int, shooter_id: int, start: Vector3, direction: Vector3, tube: int) -> void:
+func _on_rocket_fired(id: int, shooter_id: int, start: Vector3, direction: Vector3, tube: int, weapon: int) -> void:
 	var web := tube == Spider.NO_TUBE
-	var rocket: Rocket = (WEB_SCENE if web else ROCKET_SCENE).instantiate()
+	var rocket: Rocket = WEB_SCENE.instantiate() if web else Weapon.of(weapon).make_rocket()
 	_rocket_root.add_child(rocket)
 	rocket.launch(id, shooter_id, start, direction)
 	_rockets[id] = rocket
@@ -315,7 +314,7 @@ func _on_web_landed(id: int, at: Vector3, normal: Vector3, victim_id: int) -> vo
 
 func _on_reload_requested(id: int) -> void:
 	var spider: Spider = _spiders.get(id)
-	if spider and not spider.dead and spider.reload_left <= 0.0 and spider.ammo < Spider.MAGAZINE_SIZE:
+	if spider and not spider.dead and spider.reload_left <= 0.0 and spider.ammo < spider.weapon.tubes:
 		GameManager.start_reload(id)
 
 
@@ -329,23 +328,24 @@ func _on_spider_freed(id: int) -> void:
 		_spiders[id].release()
 
 
-func _on_rocket_exploded(id: int, at: Vector3) -> void:
+func _on_rocket_exploded(id: int, at: Vector3, index: int) -> void:
+	var weapon := Weapon.of(index)
 	if _rockets.has(id):
 		_rockets[id].finish()
 		_rockets.erase(id)
-	var explosion: Explosion = EXPLOSION_SCENE.instantiate()
+	var explosion: Explosion = weapon.make_explosion()
 	explosion.position = at
 	_rocket_root.add_child(explosion)
 	for spider: Spider in _spiders.values():
 		if spider.is_simulated:
-			spider.knock(Explosion.push_at(at, spider.global_position, Explosion.SPIDER_PUSH))
+			spider.knock(Explosion.push_at(at, spider.global_position, weapon.push, weapon.push_radius))
 	for prop in _props:
 		if prop.global_position.distance_to(at) < PROP_SOUND_RADIUS:
 			Sfx.play_at(&"pumpkin", prop.global_position, -4.0)
 	if not NetworkManager.is_host():
 		return
 	for prop in _props:
-		var push := Explosion.push_at(at, prop.global_position, Explosion.PROP_PUSH)
+		var push := Explosion.push_at(at, prop.global_position, weapon.prop_push, weapon.push_radius)
 		if push.length() > 0.5:
 			prop.linear_velocity += push
 			prop.angular_velocity += push.cross(Vector3.UP) * 0.2

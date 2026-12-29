@@ -55,6 +55,7 @@ func host(player_name: String) -> void:
 	multiplayer.multiplayer_peer = peer
 	players[1] = PlayerInfo.create(1, clean_name(player_name), 0)
 	players[1].ability = Settings.ability as PlayerInfo.Ability
+	players[1].weapon = Settings.weapon
 	players[1].colors = Settings.colors
 	map = Settings.map
 	joined.emit()
@@ -106,6 +107,15 @@ func choose_ability(ability: PlayerInfo.Ability) -> void:
 		_request_ability.rpc_id(1, ability)
 
 
+func choose_weapon(weapon: int) -> void:
+	Settings.weapon = weapon
+	Settings.save_settings()
+	if is_host():
+		_set_weapon(1, weapon)
+	elif in_session():
+		_request_weapon.rpc_id(1, weapon)
+
+
 func choose_colors(colors: PackedInt32Array) -> void:
 	if not SpiderColors.is_valid(colors):
 		return
@@ -138,6 +148,7 @@ func add_bot() -> void:
 		id -= 1
 	players[id] = PlayerInfo.create(id, _free_bot_name(), _free_slot())
 	players[id].ability = PlayerInfo.Ability.values().pick_random()
+	players[id].weapon = randi() % Weapon.LIST.size()
 	players[id].colors = _free_colors(id)
 	sync_players()
 
@@ -229,11 +240,21 @@ func _free_slot() -> int:
 
 
 func _set_ability(id: int, ability: int) -> void:
-	var allowed := GameManager.state == GameManager.State.LOBBY or GameManager.is_waiting(id)
-	if not allowed or not players.has(id) or not PlayerInfo.Ability.values().has(ability):
+	if not _can_choose(id) or not PlayerInfo.Ability.values().has(ability):
 		return
 	players[id].ability = ability as PlayerInfo.Ability
 	sync_players()
+
+
+func _set_weapon(id: int, weapon: int) -> void:
+	if not _can_choose(id) or not Weapon.is_valid(weapon):
+		return
+	players[id].weapon = weapon
+	sync_players()
+
+
+func _can_choose(id: int) -> bool:
+	return players.has(id) and (GameManager.state == GameManager.State.LOBBY or GameManager.is_waiting(id))
 
 
 func _set_colors(id: int, colors: PackedInt32Array) -> void:
@@ -329,6 +350,12 @@ func _request_ability(ability: int) -> void:
 
 
 @rpc("any_peer", "call_remote", "reliable")
+func _request_weapon(weapon: int) -> void:
+	if is_host():
+		_set_weapon(multiplayer.get_remote_sender_id(), weapon)
+
+
+@rpc("any_peer", "call_remote", "reliable")
 func _request_colors(colors: PackedInt32Array) -> void:
 	if is_host():
 		_set_colors(multiplayer.get_remote_sender_id(), colors)
@@ -358,5 +385,6 @@ func _receive_players(data: Array, new_map: int) -> void:
 	if _connecting:
 		_connecting = false
 		_request_ability.rpc_id(1, Settings.ability)
+		_request_weapon.rpc_id(1, Settings.weapon)
 		joined.emit()
 	players_changed.emit()

@@ -45,7 +45,7 @@ func _process(_delta: float) -> void:
 	if me.reload_left > 0.0:
 		_ammo.text = "Reloading %.1f" % me.reload_left
 	else:
-		_ammo.text = "Rockets %d / %d" % [me.ammo, Spider.MAGAZINE_SIZE]
+		_ammo.text = "Rockets %d / %d" % [me.ammo, me.weapon.tubes]
 	_web.text = _ability_text(me)
 	_stuck.text = "Stuck in a web!\nPress Space %d times" % me.struggles_left
 
@@ -71,15 +71,14 @@ func _build_respawn() -> void:
 	var panel := PanelContainer.new()
 	_respawn.add_child(panel)
 	var box := VBoxContainer.new()
-	box.add_theme_constant_override("separation", 14)
+	box.add_theme_constant_override("separation", 8)
 	panel.add_child(box)
 	_respawn_time = Label.new()
 	_respawn_time.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_respawn_time.add_theme_font_size_override("font_size", 34)
 	box.add_child(_respawn_time)
-	var picker := AbilityPicker.new()
-	picker.setup(true)
-	box.add_child(picker)
+	box.add_child(ChoicePicker.abilities(true))
+	box.add_child(ChoicePicker.weapons(true))
 	var hint := Label.new()
 	hint.text = "Hold a mouse button to look around"
 	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER

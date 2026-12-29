@@ -1,7 +1,6 @@
 class_name Rocket
 extends Node3D
 
-const SPEED := 80.0
 const LIFE_TIME := 5.0
 const HIT_RADIUS := 0.5
 const BLOCK_MASK := 5
@@ -14,7 +13,9 @@ const GROW_TIME := 0.25
 var rocket_id := 0
 var owner_id := 0
 
-var speed := SPEED
+var weapon: Weapon
+var speed := 0.0
+var tube_scale := TUBE_SCALE
 var hit_radius := HIT_RADIUS
 
 var _velocity := Vector3.ZERO
@@ -26,7 +27,7 @@ var _stopped := false
 
 
 func _ready() -> void:
-	scale = Vector3.ONE * TUBE_SCALE
+	scale = Vector3.ONE * tube_scale
 	create_tween().tween_property(self, "scale", Vector3.ONE * FLIGHT_SCALE, GROW_TIME)
 	var loop := AudioStreamPlayer3D.new()
 	loop.stream = Sfx.looped(&"rocket_loop")

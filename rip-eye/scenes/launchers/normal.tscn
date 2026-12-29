@@ -1,0 +1,75 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="ArrayMesh" path="res://models/launcher_pod.res" id="7_oaama"]
+[ext_resource type="ArrayMesh" path="res://models/launcher_tip.res" id="8_aopah"]
+[ext_resource type="Material" path="res://materials/rocket_puff.tres" id="9_it4vu"]
+
+[sub_resource type="QuadMesh" id="QuadMesh_8qx0x"]
+material = ExtResource("9_it4vu")
+
+[sub_resource type="Curve" id="Curve_oaama"]
+_data = [Vector2(0, 0.29411766), 0.0, 0.0, 0, 0, Vector2(1, 1), 0.0, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="Gradient" id="Gradient_aopah"]
+offsets = PackedFloat32Array(0, 0.12, 1)
+colors = PackedColorArray(1, 0.6, 0.2, 0.9, 0.95, 0.92, 0.88, 0.7, 0.8, 0.8, 0.8, 0)
+
+[node name="Pod" type="MeshInstance3D"]
+mesh = ExtResource("7_oaama")
+
+[node name="Tips" type="Node3D" parent="."]
+
+[node name="Tip1" type="MeshInstance3D" parent="Tips"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.57, 0.71, -1.09)
+mesh = ExtResource("8_aopah")
+
+[node name="Tip2" type="MeshInstance3D" parent="Tips"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.57, 0.37, -1.09)
+mesh = ExtResource("8_aopah")
+
+[node name="Tip3" type="MeshInstance3D" parent="Tips"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.215, 0.71, -1.09)
+mesh = ExtResource("8_aopah")
+
+[node name="Tip4" type="MeshInstance3D" parent="Tips"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.215, 0.37, -1.09)
+mesh = ExtResource("8_aopah")
+
+[node name="Tip5" type="MeshInstance3D" parent="Tips"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.215, 0.71, -1.09)
+mesh = ExtResource("8_aopah")
+
+[node name="Tip6" type="MeshInstance3D" parent="Tips"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.215, 0.37, -1.09)
+mesh = ExtResource("8_aopah")
+
+[node name="Tip7" type="MeshInstance3D" parent="Tips"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.57, 0.71, -1.09)
+mesh = ExtResource("8_aopah")
+
+[node name="Tip8" type="MeshInstance3D" parent="Tips"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.57, 0.37, -1.09)
+mesh = ExtResource("8_aopah")
+
+[node name="Blast" type="CPUParticles3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.54, 0.95)
+cast_shadow = 0
+emitting = false
+amount = 16
+lifetime = 0.7
+one_shot = true
+explosiveness = 0.9
+mesh = SubResource("QuadMesh_8qx0x")
+direction = Vector3(0, 0, 1)
+spread = 16.0
+gravity = Vector3(0, 0.8, 0)
+initial_velocity_min = 3.0
+initial_velocity_max = 10.0
+damping_min = 8.0
+damping_max = 14.0
+angle_max = 360.0
+scale_amount_min = 1.19
+scale_amount_max = 1.7
+scale_amount_curve = SubResource("Curve_oaama")
+color_ramp = SubResource("Gradient_aopah")

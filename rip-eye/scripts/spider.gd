@@ -39,12 +39,10 @@ const AIM_CLEARANCE := 1.5
 const AIM_SPEED := 20.0
 const LAUNCHER_DOWN_LIMIT := deg_to_rad(-35.0)
 const LAUNCHER_UP_LIMIT := deg_to_rad(75.0)
-const MAGAZINE_SIZE := 8
 const NO_TUBE := -1
 const MUZZLE_OFFSET := Vector3(0.0, 0.0, -0.3)
 const KICK_DISTANCE := 0.3
 const KICK_RECOVERY := 9.0
-const RELOAD_TIME := 2.0
 const WEB_COOLDOWN := 3.0
 const WEB_START := Vector3(0.0, 2.1, 1.5)
 const RAISE_ANGLE := deg_to_rad(-44.0)
@@ -110,13 +108,14 @@ var spawn := Vector3.ZERO
 var is_local := false
 var is_simulated := false
 var ability := PlayerInfo.Ability.WEB
+var weapon: Weapon
 var steering := Vector2.ZERO
 var active := false
 var orientation := Basis.IDENTITY
 var airborne := true
 var jumped := false
 var aim := Vector3.FORWARD
-var ammo := MAGAZINE_SIZE
+var ammo := 0
 var reload_left := 0.0
 var web_left := 0.0
 var stuck := false
@@ -138,7 +137,11 @@ var _lean := 0.0
 var _raise_tween: Tween
 var _loaded: Array[bool] = []
 var _kick := 0.0
-var _filled := MAGAZINE_SIZE
+var _filled := 0
+var _colors := SpiderColors.default_colors()
+var _pod: MeshInstance3D
+var _tips: Node3D
+var _blast: CPUParticles3D
 var _last_step := 0
 var _snap_tick := -SNAP_TICKS
 var _safe_until := 0
@@ -172,13 +175,10 @@ var _grip_shape := SphereShape3D.new()
 @onready var _body: Node3D = $Pivot/Body
 @onready var _legs: SpiderLegs = $Pivot/Body/Legs
 @onready var _launcher: Node3D = $Pivot/Body/Launcher
-@onready var _pod: Node3D = $Pivot/Body/Launcher/Pod
-@onready var _tips: Node3D = $Pivot/Body/Launcher/Pod/Tips
 @onready var _thrusters: Node3D = $Pivot/Body/Thrusters
 @onready var _left_thruster: Thruster = $Pivot/Body/Thrusters/Left
 @onready var _right_thruster: Thruster = $Pivot/Body/Thrusters/Right
 @onready var _web: Node3D = $Pivot/Web
-@onready var _blast: CPUParticles3D = $Pivot/Body/Launcher/Pod/Blast
 @onready var _camera: Camera3D = $Pivot/Camera
 @onready var _name_label: Label3D = $Pivot/NameLabel
 @onready var _thread: MeshInstance3D = $Thread
@@ -189,7 +189,9 @@ func setup(info: PlayerInfo, spawn_position: Vector3) -> void:
 	player_id = info.id
 	slot = info.slot
 	ability = info.ability
-	SpiderColors.apply(_body, info.colors)
+	_colors = info.colors
+	_equip(info.weapon)
+	SpiderColors.apply(_body, _colors)
 	_thrusters.visible = ability == PlayerInfo.Ability.THRUSTERS
 	is_local = info.id == NetworkManager.my_id()
 	is_simulated = is_local or (info.is_bot() and NetworkManager.is_host())
@@ -237,6 +239,7 @@ func respawn() -> void:
 	var info: PlayerInfo = NetworkManager.players.get(player_id)
 	if info:
 		ability = info.ability
+		_equip(info.weapon)
 	_thrusters.visible = ability == PlayerInfo.Ability.THRUSTERS
 	_fill_magazine()
 	reload_left = 0.0
@@ -251,7 +254,7 @@ func respawn() -> void:
 
 func pack_state() -> Dictionary:
 	return {
-		"life": life, "dead": dead, "respawn_left": respawn_left, "ability": ability, "stuck": stuck,
+		"life": life, "dead": dead, "respawn_left": respawn_left, "ability": ability, "weapon": weapon.kind, "stuck": stuck,
 		"position": global_position, "turn": orientation.get_rotation_quaternion(), "air": air_state(), "aim": aim,
 		"loaded": _loaded, "reload_left": reload_left,
 	}
@@ -268,6 +271,7 @@ func apply_state(state: Dictionary) -> void:
 		respawn()
 	life = state.life
 	ability = state.ability
+	_equip(state.weapon)
 	_thrusters.visible = ability == PlayerInfo.Ability.THRUSTERS
 	active = true
 	if is_local:
@@ -275,8 +279,8 @@ func apply_state(state: Dictionary) -> void:
 	_loaded.assign(state.loaded)
 	ammo = _loaded.count(true)
 	reload_left = state.reload_left
-	_filled = 0 if reload_left > 0.0 else MAGAZINE_SIZE
-	for i in MAGAZINE_SIZE:
+	_filled = 0 if reload_left > 0.0 else weapon.tubes
+	for i in weapon.tubes:
 		_tips.get_child(i).visible = _loaded[i]
 	apply_remote(state.position, state.turn, state.air, state.aim)
 	orientation = _target_orientation
@@ -290,9 +294,9 @@ func is_safe() -> bool:
 
 
 func next_tube(left: bool) -> int:
-	var half := floori(MAGAZINE_SIZE / 2.0)
-	for i in MAGAZINE_SIZE:
-		var tube := i if left else (i + half) % MAGAZINE_SIZE
+	var half := floori(weapon.tubes / 2.0)
+	for i in weapon.tubes:
+		var tube := i if left else (i + half) % weapon.tubes
 		if _loaded[tube]:
 			return tube
 	return NO_TUBE
@@ -360,20 +364,22 @@ func can_fire() -> bool:
 
 
 func use_rocket(tube: int) -> void:
+	if tube >= weapon.tubes:
+		return
 	_loaded[tube] = false
 	_tips.get_child(tube).hide()
 	_kick = KICK_DISTANCE
 	_blast.restart()
-	Sfx.play_at(&"rocket_fire", _launcher.global_position, -2.0, 20.0)
+	Sfx.play_at(weapon.fire_sound, _launcher.global_position, weapon.fire_db, weapon.fire_size)
 	ammo = _loaded.count(true)
 	if ammo == 0:
 		start_reload()
 
 
 func start_reload() -> void:
-	if reload_left > 0.0 or ammo == MAGAZINE_SIZE:
+	if reload_left > 0.0 or ammo == weapon.tubes:
 		return
-	reload_left = RELOAD_TIME
+	reload_left = weapon.reload_time
 	_filled = 0
 
 
@@ -641,7 +647,7 @@ func _count_down(delta: float) -> void:
 			velocity = velocity.limit_length(DASH_LEAVE_SPEED)
 	if reload_left > 0.0:
 		reload_left = maxf(reload_left - delta, 0.0)
-		var filled := roundi((1.0 - reload_left / RELOAD_TIME) * MAGAZINE_SIZE)
+		var filled := roundi((1.0 - reload_left / weapon.reload_time) * weapon.tubes)
 		while _filled < filled:
 			_tips.get_child(_filled).show()
 			Sfx.play_at(&"reload_tube", _launcher.global_position, 1.0, 9.0, 0.85 + 0.05 * _filled)
@@ -655,11 +661,23 @@ func _count_down(delta: float) -> void:
 			_break_free()
 
 
+func _equip(index: int) -> void:
+	if weapon == Weapon.of(index):
+		return
+	weapon = Weapon.of(index)
+	_pod = weapon.mount(_launcher)
+	_tips = _pod.get_node("Tips")
+	_blast = _pod.get_node("Blast")
+	SpiderColors.paint_launcher(_body, _colors)
+	reload_left = 0.0
+	_fill_magazine()
+
+
 func _fill_magazine() -> void:
-	ammo = MAGAZINE_SIZE
-	_loaded.resize(MAGAZINE_SIZE)
+	ammo = weapon.tubes
+	_loaded.resize(weapon.tubes)
 	_loaded.fill(true)
-	_filled = MAGAZINE_SIZE
+	_filled = weapon.tubes
 	for tip: Node3D in _tips.get_children():
 		tip.show()
 
