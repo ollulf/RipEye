@@ -377,7 +377,7 @@ func _add_spider(info: PlayerInfo) -> void:
 	_spiders[info.id] = spider
 	if info.is_bot() and NetworkManager.is_host():
 		var brain := BotBrain.new()
-		brain.setup(spider, _spiders)
+		brain.setup(spider, _spiders, info.level)
 		spider.add_child(brain)
 
 

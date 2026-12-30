@@ -18,6 +18,10 @@ const LIFT_BEATS := 2.6
 const LIFTS := [[4.7, [0]], [8.7, [4]], [12.7, [0, 4]]]
 const RAISED_FOOT := Vector3(1.4, 0.6, -1.95)
 const WAVE := 0.16
+const LOOSE_BEAT := 0.3
+const LOOSE_DRIFT := 0.14
+const LOOSE_DRIFT_SPEED := 0.45
+const LOOSE_SIZE := 0.25
 
 var energy := 1.0
 var hop := 0.0
@@ -30,6 +34,10 @@ var _crown: Node3D
 var _weapon := -1
 var _colors := PackedInt32Array()
 var _beat := 0.0
+var _shift := 0.0
+var _drift := 0.0
+var _drift_time := 0.0
+var _size := 1.0
 
 
 func _init() -> void:
@@ -65,26 +73,36 @@ func wear_crown() -> void:
 	_body.add_child(_crown)
 
 
+func loosen() -> void:
+	_shift = randi_range(0, int(PHRASE / BAR * 2.0) - 1) * BAR * 0.5 + randf_range(-LOOSE_BEAT, LOOSE_BEAT)
+	_drift = LOOSE_DRIFT
+	_drift_time = randf() * TAU
+	_size = randf_range(1.0 - LOOSE_SIZE, 1.0 + LOOSE_SIZE)
+
+
 func dance(delta: float) -> void:
 	_follow_beat(delta)
-	var phrase := fposmod(_beat, PHRASE)
-	var side := sin(_beat * TAU / BAR)
-	var late := sin((_beat - LAUNCHER_LAG) * TAU / BAR)
+	_drift_time += delta * LOOSE_DRIFT_SPEED
+	var beat := _beat + _shift + sin(_drift_time) * _drift
+	var strength := energy * _size
+	var phrase := fposmod(beat, PHRASE)
+	var side := sin(beat * TAU / BAR)
+	var late := sin((beat - LAUNCHER_LAG) * TAU / BAR)
 	var lifted := {0: 0.0, 4: 0.0}
 	for lift: Array in LIFTS:
 		var along := clampf((phrase - lift[0]) / LIFT_BEATS, 0.0, 1.0)
 		for leg: int in lift[1]:
 			lifted[leg] += smoothstep(0.0, 0.25, along) * (1.0 - smoothstep(0.75, 1.0, along)) * minf(energy, 1.0)
 	var raised := maxf(lifted[0], lifted[4])
-	var jump := absf(sin(_beat * PI)) * hop
-	_body.position = Vector3(side * SWAY * energy, jump - cos(_beat * TAU) * BOB * energy, 0.0)
-	_body.rotation = Vector3(sin(_beat * TAU) * NOD * energy + raised * LEAN_BACK, 0.0, -side * TILT * energy)
-	_launcher.rotation = Vector3(sin((_beat - LAUNCHER_LAG) * TAU) * LAUNCHER_NOD, 0.0, -late * LAUNCHER_TILT) * energy
+	var jump := absf(sin(beat * PI)) * hop
+	_body.position = Vector3(side * SWAY * strength, jump - cos(beat * TAU) * BOB * strength, 0.0)
+	_body.rotation = Vector3(sin(beat * TAU) * NOD * strength + raised * LEAN_BACK, 0.0, -side * TILT * strength)
+	_launcher.rotation = Vector3(sin((beat - LAUNCHER_LAG) * TAU) * LAUNCHER_NOD, 0.0, -late * LAUNCHER_TILT) * strength
 	var places: Array[Vector3] = []
 	for leg in SpiderLegs.LEG_COUNT:
 		var foot := SpiderLegs.leg_point(SpiderLegs.FEET, leg) + Vector3.UP * jump
 		if lifted.get(leg, 0.0) > 0.0:
-			var high := RAISED_FOOT + Vector3(0.6, 1.0, 0.0) * sin(_beat * TAU) * WAVE + Vector3.UP * jump
+			var high := RAISED_FOOT + Vector3(0.6, 1.0, 0.0) * sin(beat * TAU) * WAVE + Vector3.UP * jump
 			foot = foot.lerp(high if leg < 4 else high * Vector3(-1.0, 1.0, 1.0), lifted[leg])
 		places.append(global_transform * foot)
 	_legs.stand(places)

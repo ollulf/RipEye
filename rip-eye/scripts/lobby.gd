@@ -14,6 +14,8 @@ const CONTROLS_TEXT := "WASD move   Mouse look   Space jump\nLeft and right clic
 var _tags: Dictionary[int, Control] = {}
 var _tag_root: Control
 var _maps: Array[Button] = []
+var _levels: Array[Button] = []
+var _turned := 0
 var _status: Label
 var _bot_button: Button
 var _start_button: Button
@@ -77,6 +79,18 @@ func _process(_delta: float) -> void:
 	for id in _tags:
 		var tag := _tags[id]
 		tag.position = (_lineup.name_position(id) - Vector2(tag.size.x * 0.5, tag.size.y)).round()
+
+
+func _gui_input(event: InputEvent) -> void:
+	if not _main.visible:
+		return
+	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
+		_turned = _lineup.player_at(event.position) if event.pressed else 0
+	elif event is InputEventMouseMotion:
+		if _turned != 0:
+			_lineup.turn(_turned, event.relative.x)
+		var over := _turned != 0 or _lineup.player_at(event.position) != 0
+		mouse_default_cursor_shape = Control.CURSOR_DRAG if over else Control.CURSOR_ARROW
 
 
 func _on_map_shown() -> void:
@@ -175,6 +189,16 @@ func _build_choices(box: VBoxContainer) -> void:
 		button.pressed.connect(NetworkManager.choose_map.bind(i))
 		_maps.append(button)
 	_add_button(box, "Customize spider", Vector2(0, 36)).pressed.connect(_open_colors)
+	if NetworkManager.is_host():
+		_add_caption(box, "BOTS")
+		var levels := HBoxContainer.new()
+		levels.add_theme_constant_override("separation", 8)
+		box.add_child(levels)
+		for i in PlayerInfo.LEVEL_NAMES.size():
+			var button := _add_button(levels, PlayerInfo.LEVEL_NAMES[i], Vector2(0, 36))
+			button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			button.pressed.connect(NetworkManager.choose_bot_level.bind(i))
+			_levels.append(button)
 	_bot_button = _add_button(box, "Add bot", Vector2(0, 36))
 	_bot_button.pressed.connect(NetworkManager.add_bot)
 
@@ -219,6 +243,8 @@ func _refresh() -> void:
 	for i in _maps.size():
 		_maps[i].theme_type_variation = &"ButtonPrimary" if NetworkManager.map == i else &""
 		_maps[i].disabled = not NetworkManager.is_host() and NetworkManager.map != i
+	for i in _levels.size():
+		_levels[i].theme_type_variation = &"ButtonPrimary" if Settings.bot_level == i else &""
 	var count := NetworkManager.players.size()
 	_bot_button.visible = NetworkManager.is_host()
 	_bot_button.disabled = not NetworkManager.can_add_bot()
@@ -248,9 +274,14 @@ func _build_tags() -> void:
 		label.custom_minimum_size.x = TAG_WIDTH
 		label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 		if info.is_bot() and NetworkManager.is_host():
-			var remove := _add_button(tag, "Remove", Vector2.ZERO)
-			remove.add_theme_font_size_override("font_size", 13)
-			remove.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+			var row := HBoxContainer.new()
+			row.alignment = BoxContainer.ALIGNMENT_CENTER
+			row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			row.add_theme_constant_override("separation", 4)
+			tag.add_child(row)
+			_add_small_button(row, PlayerInfo.LEVEL_NAMES[info.level]).pressed.connect(NetworkManager.change_bot_level.bind(info.id))
+			var remove := _add_small_button(row, "X")
+			remove.tooltip_text = "Remove bot"
 			remove.pressed.connect(NetworkManager.remove_bot.bind(info.id))
 			continue
 		var roles := PackedStringArray()
@@ -259,8 +290,14 @@ func _build_tags() -> void:
 		if own:
 			roles.append("you")
 		if info.is_bot():
-			roles.append("bot")
+			roles.append("%s bot" % PlayerInfo.LEVEL_NAMES[info.level].to_lower())
 		_add_tag_text(tag, ", ".join(roles), 14, OWN_COLOR if own else Color.WHITE)
+
+
+func _add_small_button(parent: Container, text: String) -> Button:
+	var button := _add_button(parent, text, Vector2.ZERO)
+	button.add_theme_font_size_override("font_size", 13)
+	return button
 
 
 func _add_tag_text(parent: Container, text: String, size: int, color: Color) -> Label:

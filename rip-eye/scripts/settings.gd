@@ -15,6 +15,7 @@ var ability := 0
 var weapon := 0
 var colors := SpiderColors.default_colors()
 var map := 0
+var bot_level := PlayerInfo.Level.NORMAL as int
 var last_address := "127.0.0.1"
 var enabled := Engine.get_write_movie_path() == "" and DisplayServer.get_name() != "headless"
 
@@ -44,6 +45,7 @@ func load_settings() -> void:
 	if SpiderColors.is_valid(saved_colors):
 		colors = saved_colors
 	map = clampi(int(cfg.get_value("player", "map", 0)), 0, Level.MAPS.size() - 1)
+	bot_level = clampi(int(cfg.get_value("player", "bot_level", bot_level)), 0, PlayerInfo.LEVEL_NAMES.size() - 1)
 	last_address = str(cfg.get_value("player", "last_address", "127.0.0.1"))
 
 func save_settings() -> void:
@@ -60,6 +62,7 @@ func save_settings() -> void:
 	cfg.set_value("player", "weapon", weapon)
 	cfg.set_value("player", "colors", colors)
 	cfg.set_value("player", "map", map)
+	cfg.set_value("player", "bot_level", bot_level)
 	cfg.set_value("player", "last_address", last_address)
 	cfg.save(SETTINGS_PATH)
 

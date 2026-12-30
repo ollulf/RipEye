@@ -2,8 +2,10 @@ class_name PlayerInfo
 extends RefCounted
 
 enum Ability { WEB, HOOK, THRUSTERS }
+enum Level { EASY, NORMAL, HARD }
 
 const ABILITY_NAMES := ["Web", "Grappling hook", "Thrusters"]
+const LEVEL_NAMES := ["Easy", "Normal", "Hard"]
 const COLORS := [
 	Color("ff5a5a"), Color("4aa8ff"), Color("5fd068"), Color("ffcf6e"),
 	Color("c77dff"), Color("ff9248"), Color("4fe0d0"), Color("ff8ac4"),
@@ -16,6 +18,7 @@ var score := 0
 var streak := 0
 var ability := Ability.WEB
 var weapon := 0
+var level := Level.NORMAL
 var colors := SpiderColors.default_colors()
 
 
@@ -33,11 +36,12 @@ static func from_array(data: Array) -> PlayerInfo:
 	info.ability = data[4]
 	info.colors = data[5]
 	info.weapon = data[6]
+	info.level = data[7]
 	return info
 
 
 func to_array() -> Array:
-	return [id, name, slot, score, ability, colors, weapon]
+	return [id, name, slot, score, ability, colors, weapon, level]
 
 
 func is_bot() -> bool:

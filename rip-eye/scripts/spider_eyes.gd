@@ -6,6 +6,7 @@ const PAUSE_MAX := 5.5
 const CLOSE_TIME := 0.06
 const SHUT_TIME := 0.05
 const OPEN_TIME := 0.11
+const WAVE_STEP := 0.028
 const DOUBLE_CHANCE := 0.2
 const DOUBLE_PAUSE := 0.12
 const WATCH_RANGE := 70.0
@@ -38,6 +39,7 @@ var _glance := Basis.IDENTITY
 var _glance_left := 0.0
 var _search_left := 0.0
 var _enemy: Spider
+var _order: Array[int] = []
 var _pupils: Array[float] = []
 var _dizzy_left := 0.0
 var _dizzy_turn := 0.0
@@ -52,6 +54,8 @@ func _ready() -> void:
 		_pupils.append(material.get_shader_parameter(&"pupil"))
 		_rest.append((material.get_shader_parameter(&"gaze") as Vector3).normalized())
 	_gaze = _rest.duplicate()
+	_order.assign(range(_eyes.size()))
+	_order.sort_custom(func(a: int, b: int) -> bool: return _eyes[a].position.x < _eyes[b].position.x)
 	_pause = randf_range(0.0, PAUSE_MAX)
 
 
@@ -145,6 +149,8 @@ func _spin(delta: float) -> void:
 func blink() -> void:
 	var twice := randf() < DOUBLE_CHANCE
 	_pause = randf_range(PAUSE_MIN, PAUSE_MAX)
+	if randf() < 0.5:
+		_order.reverse()
 	_tween = create_tween()
 	_add_blink(_tween)
 	if twice:
@@ -153,9 +159,16 @@ func blink() -> void:
 
 
 func _add_blink(tween: Tween) -> void:
-	tween.tween_method(_close, 0.0, 1.0, CLOSE_TIME)
-	tween.tween_interval(SHUT_TIME)
-	tween.tween_method(_close, 1.0, 0.0, OPEN_TIME)
+	var length := CLOSE_TIME + SHUT_TIME + OPEN_TIME + WAVE_STEP * (_order.size() - 1)
+	tween.tween_method(_close_wave, 0.0, length, length)
+
+
+func _close_wave(time: float) -> void:
+	for place in _order.size():
+		var own := time - place * WAVE_STEP
+		var closing := clampf(own / CLOSE_TIME, 0.0, 1.0)
+		var opening := clampf((own - CLOSE_TIME - SHUT_TIME) / OPEN_TIME, 0.0, 1.0)
+		_materials[_order[place]].set_shader_parameter(&"closed", closing - opening)
 
 
 func _close(amount: float) -> void:

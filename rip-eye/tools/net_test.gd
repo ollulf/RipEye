@@ -73,6 +73,8 @@ func _ready() -> void:
 			Settings.ability = PlayerInfo.Ability.THRUSTERS
 		elif arg.begins_with("--bots="):
 			_bots = int(arg.get_slice("=", 1))
+		elif arg.begins_with("--level="):
+			Settings.bot_level = int(arg.get_slice("=", 1))
 		elif arg.begins_with("--time="):
 			GameManager.match_time = float(arg.get_slice("=", 1))
 		elif arg.begins_with("--players="):

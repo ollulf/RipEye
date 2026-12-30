@@ -153,14 +153,46 @@ func add_bot() -> void:
 	players[id] = PlayerInfo.create(id, _free_bot_name(), _free_slot())
 	players[id].ability = PlayerInfo.Ability.values().pick_random()
 	players[id].weapon = randi() % Weapon.LIST.size()
+	players[id].level = Settings.bot_level as PlayerInfo.Level
 	players[id].colors = _free_colors(id)
 	sync_players()
+
+
+func swap_bot_loadout(id: int) -> bool:
+	if not is_host() or not GameManager.is_waiting(id) or not players[id].is_bot():
+		return false
+	var info := players[id]
+	var ability := info.ability
+	var weapon := info.weapon
+	while info.ability == ability and info.weapon == weapon:
+		info.ability = PlayerInfo.Ability.values().pick_random()
+		info.weapon = randi() % Weapon.LIST.size()
+	sync_players()
+	return true
 
 
 func remove_bot(id: int) -> void:
 	if not is_host() or GameManager.state != GameManager.State.LOBBY or not players.has(id) or not players[id].is_bot():
 		return
 	players.erase(id)
+	sync_players()
+
+
+func choose_bot_level(level: int) -> void:
+	if not is_host() or GameManager.state != GameManager.State.LOBBY or not PlayerInfo.Level.values().has(level):
+		return
+	Settings.bot_level = level
+	Settings.save_settings()
+	for info: PlayerInfo in players.values():
+		if info.is_bot():
+			info.level = level as PlayerInfo.Level
+	sync_players()
+
+
+func change_bot_level(id: int) -> void:
+	if not is_host() or GameManager.state != GameManager.State.LOBBY or not players.has(id) or not players[id].is_bot():
+		return
+	players[id].level = (players[id].level + 1) % PlayerInfo.Level.size() as PlayerInfo.Level
 	sync_players()
 
 

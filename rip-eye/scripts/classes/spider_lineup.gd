@@ -22,6 +22,9 @@ const CAMERA_DISTANCES := [17.0, 17.0, 19.5, 22.5, 26.0, 27.0, 28.0, 28.0, 28.0]
 const CAMERA_HEIGHT := 0.28
 const LOOK_HEIGHTS := [2.6, 2.6, 2.6, 2.6, 2.6, 5.2, 5.2, 5.2, 5.2]
 const SWAY := 0.8
+const TURN_PER_PIXEL := 0.011
+const GRAB_HEIGHT := 0.4
+const GRAB_RADIUS := 2.9
 const SWAY_SPEED := 0.3
 
 var camera := Camera3D.new()
@@ -29,6 +32,7 @@ var camera := Camera3D.new()
 var _places: Dictionary[int, Node3D] = {}
 var _figures: Dictionary[int, SpiderFigure] = {}
 var _goals: Dictionary[int, Vector3] = {}
+var _turns: Dictionary[int, float] = {}
 var _time := 0.0
 var _distance := 0.0
 var _look := 0.0
@@ -65,6 +69,25 @@ func name_position(id: int) -> Vector2:
 	return camera.unproject_position(_figures[id].global_position + Vector3.UP * NAME_HEIGHT)
 
 
+func player_at(point: Vector2) -> int:
+	var from := camera.project_ray_origin(point)
+	var along := camera.project_ray_normal(point)
+	var found := 0
+	var nearest := INF
+	for id in _figures:
+		var offset := _figures[id].global_position + Vector3.UP * GRAB_HEIGHT - from
+		var distance := offset.dot(along)
+		if distance > 0.0 and distance < nearest and (offset - along * distance).length() < GRAB_RADIUS:
+			nearest = distance
+			found = id
+	return found
+
+
+func turn(id: int, pixels: float) -> void:
+	if _figures.has(id):
+		_turns[id] = wrapf(_turns.get(id, 0.0) + pixels * TURN_PER_PIXEL, -PI, PI)
+
+
 func _process(delta: float) -> void:
 	if not visible or _places.is_empty():
 		return
@@ -73,7 +96,7 @@ func _process(delta: float) -> void:
 	for id in _places:
 		var place := _places[id]
 		place.position = place.position.lerp(_goals[id], weight)
-		_figures[id].rotation.y = PI + place.position.x * TURN_IN / SPACING
+		_figures[id].rotation.y = PI + place.position.x * TURN_IN / SPACING + _turns.get(id, 0.0)
 		_figures[id].dance(delta)
 	weight = 1.0 - exp(-CAMERA_SPEED * delta)
 	_distance = lerpf(_distance, CAMERA_DISTANCES[_places.size()], weight)
@@ -110,6 +133,7 @@ func _add(info: PlayerInfo, at_once: bool) -> void:
 	var figure := SpiderFigure.new()
 	figure.position.y = SpiderFigure.STAND_HEIGHT
 	figure.energy = ENERGY
+	figure.loosen()
 	place.add_child(figure)
 	add_child(place)
 	_places[info.id] = place
@@ -126,3 +150,4 @@ func _drop(id: int) -> void:
 	_places.erase(id)
 	_figures.erase(id)
 	_goals.erase(id)
+	_turns.erase(id)

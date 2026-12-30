@@ -145,6 +145,7 @@ func _build_place(index: int) -> void:
 	figure.rotation.y = PI
 	figure.energy = ENERGIES[place]
 	figure.hop = HOPS[place]
+	figure.loosen()
 	spot.add_child(figure)
 	figure.show_spider(info.colors, info.ability, info.weapon)
 	if place == 0:

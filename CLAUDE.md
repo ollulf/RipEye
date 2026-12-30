@@ -34,12 +34,13 @@ Godot 4.5 3D multiplayer game (GDScript, GL Compatibility, Jolt), spiders with r
 - Traces: `scripts/marks.gd` (node `Marks` in `arena.tscn`) lays scorch marks and web scraps on layer 1 from the signals of `GameManager`, on each peer by itself. A mark is a small mesh wrapped onto the surface with rays, 48 rays a frame; at most 48 marks, 12 to 30 s each.
 - `scenes/crown.tscn`: origin at bottom centre; place on `Pivot/Body`: (-0.44, 1.1, -1.0), turned (4, 0, 18) degrees.
 - Points: a hit gives `HIT_POINTS` (1), a hit on the crown `CROWN_POINTS` (2). `GameManager.crown_id` is the sole leader with at least one point, worked out on every peer; on your own spider the crown sits on the abdomen. `HitFeed` shows hit messages, call-outs and their sounds.
-- `SpiderFigure` (`scripts/classes/spider_figure.gd`) is a spider for show without physics: colours, launcher, crown and the dance (`energy`, `hop`). `SpiderPreview`, the lobby and the podium use it.
-- Lobby: `SpiderLineup` puts every player on a block at `Level.MAPS[n].stage`; `lobby.gd` draws names and Remove buttons over it and crossfades (`_cross_fade`) when the map or the screen changes. `MapBackdrop` keeps the last map loaded.
+- `SpiderFigure` (`scripts/classes/spider_figure.gd`) is a spider for show without physics: colours, launcher, crown and the dance (`energy`, `hop`). `SpiderPreview`, the lobby and the podium use it. `loosen()` shifts it against the beat, so a group doesn't dance in step.
+- Lobby: `SpiderLineup` puts every player on a block at `Level.MAPS[n].stage`; `lobby.gd` draws names and bot buttons over it, turns a spider while it is dragged (only on this peer) and crossfades (`_cross_fade`) when the map or the screen changes. `MapBackdrop` keeps the last map loaded.
 - Podium: `scripts/podium.gd` in `arena.tscn` opens `WIN_TIME` (2 s) after `match_finished`, hides everything else in the arena except the level, and works on a copy of the results. `RESULT_TIME` (8 s) covers both. A new map needs `stage` and `stage_turn`: flat, about 30 m wide, free for 28 m towards the camera.
 - New 3D models are made directly through the Blender MCP.
 - Loadout: Start opens `State.LOADOUT` for `LOADOUT_TIME` (10 s, `LoadoutPanel`); at 0 the host locks the choices, waits for every peer (`_loadout_ready`) and loads the arena. The preview spider dances to `Music.menu_beat()`; `MENU_BPM` belongs to the menu track.
 - Behind the loadout screen `MapBackdrop` shows the chosen map (`Level.MAPS[n].view`) without script, collision or physics; the lobby starts loading it in the background. `SpiderPreview.new(true)` is see-through.
+- Bots have a level (`PlayerInfo.level`: Easy, Normal, Hard), set in the lobby for all (`Settings.bot_level`) or one by one; `BotBrain.LEVELS` holds the values. They always hunt and take a new ability and launcher at every respawn (`NetworkManager.swap_bot_loadout`).
 - Bots fire salvos with launchers whose `bot_salvo_max` is above 1 (`BotBrain._continue_salvo`).
 - The last 15 seconds play `time_*` sounds from `match_hud.gd`.
 - Kill cam: while dead the camera stays at the place of death and looks at the killer; once the view is blocked for 0.4 s it follows them (`Spider._watch`). `die` gets the killer.
@@ -49,7 +50,7 @@ Godot 4.5 3D multiplayer game (GDScript, GL Compatibility, Jolt), spiders with r
 - Maps: `Level.MAPS` lists name and scene; the host picks one in the lobby (`NetworkManager.map`), and `arena.gd` loads it. Every map needs `Static`, `Props` (bodies with a `Mesh` child) and `Spawns`; nodes under `Decor` have no collision. `scenes/workshop.tscn` uses `models/workshop/` and `materials/workshop/`, 1 m stands for 1 cm.
 - The workshop is flat coloured: `shaders/flat.gdshader` with one colour per material, no textures.
 - Colours: each player picks fur, stripes and launcher in the lobby (`ColorPanel` with `SpiderPreview`); `SpiderColors` holds swatches and schemes and applies them. `PlayerInfo.colors` holds three indices, saved in `Settings`, sent with `_register`; bots get a free scheme.
-- Eyes: `shaders/googly_eye.gdshader`; `scripts/spider_eyes.gd` blinks all eyes of a spider together at random and turns them to the closest living enemy in front within 70 m, otherwise lets them glance around, on each peer by itself.
+- Eyes: `shaders/googly_eye.gdshader`; `scripts/spider_eyes.gd` blinks the eyes of a spider at random in a fast wave from one side to the other (`WAVE_STEP`) and turns them to the closest living enemy in front within 70 m, otherwise lets them glance around, on each peer by itself.
 - The terrain surface is `textures/terrain_height.res` (shader) and `models/terrain_shape.res` (collision); both must change together.
 
 ## Networking
@@ -58,7 +59,7 @@ Godot 4.5 3D multiplayer game (GDScript, GL Compatibility, Jolt), spiders with r
 - `life` counts a spider's respawns, so positions sent before a respawn are ignored.
 - `scripts/network_manager.gd` (autoload): host, join, leave, player list. `_create_host_peer`, `_create_client_peer` and `_on_peer_connected` (timeout) are the only places that know ENet; Steam replaces those (plus the address field in the start menu).
 - `scripts/game_manager.gd` (autoload): match flow (lobby, loading, playing, finished) and every match RPC. Keep RPCs on autoloads, because scenes load at different times on each peer.
-- Bots are players with a negative id (`PlayerInfo.is_bot`), added by the host in the lobby. The host simulates their spider (`Spider.is_simulated`, `steering`) and `scripts/bot_brain.gd` (moods: hunt, stroll, rest) steers it with the same requests a player sends; other peers see a normal remote spider. A joining player takes the place of a bot when the game is full.
+- Bots are players with a negative id (`PlayerInfo.is_bot`), added by the host in the lobby. The host simulates their spider (`Spider.is_simulated`, `steering`) and `scripts/bot_brain.gd` steers it with the same requests a player sends; other peers see a normal remote spider. A joining player takes the place of a bot when the game is full.
 - `scripts/connection_watch.gd` (autoload): host and clients ping each other twice a second and give up after 6 s of silence, 60 s while loading. Who loads longer than 10 s gets the running match through `GameManager.catch_up`.
 - Playing over the internet works through Tailscale: the host's lobby shows that address (`NetworkManager.tailscale_address`), others enter it as host address. UDP port 24565.
 - Windows build: `<godot> --headless --path rip-eye --export-release Windows <file>.exe` (`export_presets.cfg`, one file, without `tools/`).
@@ -74,6 +75,7 @@ Start one host and two bots in separate processes (the host sets a match of 25 s
 - `--loadout=<seconds>` on the host sets the loadout countdown (1 s in tests), `--cancel-after=<seconds>` cancels it once, `--leave-loadout=<seconds>` leaves during it, `--late-choice` changes the loadout in the last moment.
 - `--weapon=<n>` picks the launcher (0 Standard, 1 Double, 2 Big).
 - `--hook` gives a test player the grappling hook and `--thrusters` the thrusters, otherwise it has the web.
+- `--level=<n>` on the host sets the bot level (0 Easy, 1 Normal, 2 Hard).
 - `--bots=<n>` on the host adds bots, `--time=<seconds>` changes the match length; a very short one tests the tie; with bots `--players=1` is enough and no second process is needed.
 - `--map=<n>` on the host picks the map (0 box, 1 workshop).
 - `--address=<address>` on a joining player connects somewhere other than this computer, for example a Tailscale address.

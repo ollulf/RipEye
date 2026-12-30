@@ -1,16 +1,13 @@
 class_name BotBrain
 extends Node
 
-enum Mood { HUNT, STROLL, REST }
-
-const HUNT_TIME_MIN := 7.0
-const HUNT_TIME_MAX := 14.0
-const CALM_TIME_MIN := 4.0
-const CALM_TIME_MAX := 9.0
-const REST_CHANCE := 0.35
-const STROLL_SPEED := 0.5
+const LEVELS := [
+	{"reaction": 1.7, "pause": 1.6, "aim": 1.8, "lead": 0.35, "turn": 2.8, "web": 0.08, "struggle": 1.6},
+	{"reaction": 1.0, "pause": 1.0, "aim": 1.0, "lead": 0.6, "turn": 4.0, "web": 0.15, "struggle": 1.0},
+	{"reaction": 0.45, "pause": 0.6, "aim": 0.5, "lead": 0.95, "turn": 7.0, "web": 0.35, "struggle": 0.6},
+]
+const STROLL_SPEED := 1.0
 const STROLL_REACHED := 15.0
-const DISTURB_DISTANCE := 20.0
 const THINK_TIME := 0.35
 const VIEW_RANGE := 130.0
 const FIRE_RANGE := 85.0
@@ -19,7 +16,6 @@ const CHASE_DISTANCE := 38.0
 const RETREAT_DISTANCE := 14.0
 const SWITCH_BONUS := 12.0
 const HIDDEN_PENALTY := 45.0
-const REACTION_TIME := 1.0
 const FIRE_PAUSE_MIN := 1.0
 const FIRE_PAUSE_MAX := 2.4
 const SALVO_GAP := 0.16
@@ -27,9 +23,6 @@ const SALVO_REST := 0.4
 const SALVO_SPREAD := 1.2
 const AIM_ERROR := 0.095
 const AIM_ERROR_MIN := 1.4
-const LEAD_SHARE := 0.6
-const TURN_SPEED := 4.0
-const WEB_CHANCE := 0.15
 const HOOK_MIN_DISTANCE := 30.0
 const HOOK_PAUSE_MIN := 5.0
 const HOOK_PAUSE_MAX := 11.0
@@ -47,8 +40,8 @@ const DETOUR_TIME := 1.4
 const DETOUR_ANGLE_MIN := 0.9
 const DETOUR_ANGLE_MAX := 1.9
 
-var _mood := Mood.HUNT
-var _mood_left := 0.0
+var _level: Dictionary = LEVELS[PlayerInfo.Level.NORMAL]
+var _swapped := false
 var _stroll_goal := Vector3.ZERO
 var _spider: Spider
 var _rivals: Dictionary[int, Spider]
@@ -71,17 +64,14 @@ var _side := 1.0
 var _aim_error := Vector3.ZERO
 
 
-func setup(spider: Spider, rivals: Dictionary[int, Spider]) -> void:
+func setup(spider: Spider, rivals: Dictionary[int, Spider], level: PlayerInfo.Level) -> void:
+	_level = LEVELS[level]
 	_spider = spider
 	_rivals = rivals
 	_think_left = randf_range(0.0, THINK_TIME)
 	_jump_left = randf_range(JUMP_PAUSE_MIN, JUMP_PAUSE_MAX)
 	_miss_again()
-	if randf() < 0.5:
-		_calm_down()
-	else:
-		_hunt()
-	GameManager.rocket_exploded.connect(_on_rocket_exploded)
+	_pick_stroll_goal()
 
 
 func _physics_process(delta: float) -> void:
@@ -91,7 +81,9 @@ func _physics_process(delta: float) -> void:
 	if _spider.dead:
 		_target = null
 		_salvo_left = 0
+		_swapped = _swapped or NetworkManager.swap_bot_loadout(_spider.player_id)
 		return
+	_swapped = false
 	_think_left -= delta
 	if _think_left <= 0.0:
 		_think_left = THINK_TIME
@@ -100,19 +92,12 @@ func _physics_process(delta: float) -> void:
 		_wait_for_rivals(delta)
 		return
 	_seen_for = _seen_for + delta if _sees_target else 0.0
-	_change_mood(delta)
-	if _mood == Mood.HUNT:
-		_look(_aim_point(), delta)
-	elif _mood == Mood.STROLL:
-		_look(_stroll_goal, delta)
+	_look(_aim_point(), delta)
 	if _spider.stuck:
 		_struggle(delta)
-	elif _mood == Mood.STROLL:
-		_stroll(delta)
-	elif _mood == Mood.HUNT:
+	else:
 		_move(delta)
-	if _mood == Mood.HUNT:
-		_attack(delta)
+	_attack(delta)
 
 
 func _wait_for_rivals(delta: float) -> void:
@@ -121,30 +106,6 @@ func _wait_for_rivals(delta: float) -> void:
 		return
 	_look(_stroll_goal, delta)
 	_stroll(delta)
-
-
-func _hunt() -> void:
-	_mood = Mood.HUNT
-	_mood_left = randf_range(HUNT_TIME_MIN, HUNT_TIME_MAX)
-	_seen_for = 0.0
-
-
-func _calm_down() -> void:
-	_salvo_left = 0
-	_mood = Mood.REST if randf() < REST_CHANCE else Mood.STROLL
-	_mood_left = randf_range(CALM_TIME_MIN, CALM_TIME_MAX)
-	_pick_stroll_goal()
-
-
-func _change_mood(delta: float) -> void:
-	_mood_left -= delta
-	if _mood == Mood.HUNT:
-		if _mood_left <= 0.0:
-			_calm_down()
-		return
-	var disturbed := _sees_target and _spider.global_position.distance_to(_target.global_position) < DISTURB_DISTANCE
-	if _mood_left <= 0.0 or disturbed or _spider.stuck:
-		_hunt()
 
 
 func _pick_stroll_goal() -> void:
@@ -157,11 +118,6 @@ func _stroll(delta: float) -> void:
 	if Vector2(offset.x, offset.z).length() < STROLL_REACHED:
 		_pick_stroll_goal()
 	_walk(offset.normalized(), STROLL_SPEED, delta)
-
-
-func _on_rocket_exploded(_id: int, at: Vector3, _weapon: int) -> void:
-	if _mood != Mood.HUNT and at.distance_to(_spider.global_position) < DISTURB_DISTANCE:
-		_hunt()
 
 
 func _think() -> void:
@@ -200,7 +156,7 @@ func _look(at: Vector3, delta: float) -> void:
 	var goal := at - _spider.global_position
 	if goal.length() < 0.1:
 		return
-	var weight := 1.0 - exp(-TURN_SPEED * delta)
+	var weight: float = 1.0 - exp(-_level.turn * delta)
 	var look := _spider.look_direction()
 	if look.dot(goal.normalized()) > -0.99:
 		look = look.slerp(goal.normalized(), weight)
@@ -213,7 +169,7 @@ func _look(at: Vector3, delta: float) -> void:
 func _aim_point(speed := _spider.weapon.speed) -> Vector3:
 	var at := _target.global_position
 	var flight := _spider.global_position.distance_to(at) / speed
-	return at + _target.motion * flight * LEAD_SHARE + _aim_error
+	return at + _target.motion * flight * _level.lead + _aim_error
 
 
 func _move(delta: float) -> void:
@@ -274,7 +230,7 @@ func _walk(wish: Vector3, speed: float, delta: float) -> void:
 func _struggle(delta: float) -> void:
 	_struggle_left -= delta
 	if _struggle_left <= 0.0:
-		_struggle_left = randf_range(STRUGGLE_PAUSE_MIN, STRUGGLE_PAUSE_MAX)
+		_struggle_left = randf_range(STRUGGLE_PAUSE_MIN, STRUGGLE_PAUSE_MAX) * _level.struggle
 		_spider.jump()
 
 
@@ -287,7 +243,7 @@ func _attack(delta: float) -> void:
 		if _spider.ammo < _spider.weapon.bot_reload_below:
 			GameManager.reload_requested.emit(_spider.player_id)
 		return
-	if _seen_for < REACTION_TIME or _fire_left > 0.0 or _target.is_safe():
+	if _seen_for < _level.reaction or _fire_left > 0.0 or _target.is_safe():
 		return
 	var distance := _spider.global_position.distance_to(_target.global_position)
 	if distance > FIRE_RANGE:
@@ -295,8 +251,8 @@ func _attack(delta: float) -> void:
 	if _spider.ammo < _spider.weapon.bot_salvo_min and _spider.reload_left <= 0.0:
 		GameManager.reload_requested.emit(_spider.player_id)
 		return
-	_fire_left = randf_range(FIRE_PAUSE_MIN, FIRE_PAUSE_MAX)
-	if distance < WEB_RANGE and _spider.ability == PlayerInfo.Ability.WEB and _spider.web_left <= 0.0 and not _target.stuck and randf() < WEB_CHANCE:
+	_fire_left = randf_range(FIRE_PAUSE_MIN, FIRE_PAUSE_MAX) * _level.pause
+	if distance < WEB_RANGE and _spider.ability == PlayerInfo.Ability.WEB and _spider.web_left <= 0.0 and not _target.stuck and randf() < _level.web:
 		GameManager.web_requested.emit(_spider.player_id, _aim_point(WebBall.WEB_SPEED))
 	elif _spider.can_fire():
 		_salvo_left = randi_range(_spider.weapon.bot_salvo_min, _spider.weapon.bot_salvo_max)
@@ -314,7 +270,7 @@ func _continue_salvo(delta: float) -> void:
 	if not _sees_target or _target.is_safe() or not _spider.can_fire():
 		_salvo_left = 0
 	else:
-		var scatter := Vector3(randfn(0.0, 1.0), randfn(0.0, 0.5), randfn(0.0, 1.0)) * SALVO_SPREAD if _spider.weapon.bot_salvo_max > 1 else Vector3.ZERO
+		var scatter: Vector3 = Vector3(randfn(0.0, 1.0), randfn(0.0, 0.5), randfn(0.0, 1.0)) * SALVO_SPREAD * _level.aim if _spider.weapon.bot_salvo_max > 1 else Vector3.ZERO
 		GameManager.fire_requested.emit(_spider.player_id, randf() < 0.5, _aim_point() + scatter)
 		_salvo_left -= 1
 		_salvo_gap = SALVO_GAP
@@ -324,5 +280,5 @@ func _continue_salvo(delta: float) -> void:
 
 func _miss_again() -> void:
 	var distance := _spider.global_position.distance_to(_target.global_position) if is_instance_valid(_target) else 0.0
-	var spread := AIM_ERROR_MIN + distance * AIM_ERROR
+	var spread: float = (AIM_ERROR_MIN + distance * AIM_ERROR) * _level.aim
 	_aim_error = Vector3(randfn(0.0, 1.0), randfn(0.0, 0.5), randfn(0.0, 1.0)) * spread
